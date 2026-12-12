@@ -173,10 +173,15 @@ Column {
         }
     }
 
+    // The hover card stays loaded once closed (phase ""): the meter
+    // follows it, or its capture stream keeps the mic (and its LED) on.
+    readonly property bool shown: (QsWindow.window?.phase ?? "open") !== ""
+
     PwNodePeakMonitor {
         id: mic
-        node: Audio.sourceMuted ? null : Audio.source
-        enabled: !Audio.sourceMuted
+        readonly property bool live: root.shown && !Audio.sourceMuted
+        node: live ? Audio.source : null
+        enabled: live
     }
 
     Item {
