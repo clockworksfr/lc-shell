@@ -120,17 +120,21 @@ Space mood: floating islands of tinted glass (no blur), stars, comets and orbits
 | ok | #7EE0B5 | #23805B |
 | glass (top highlight) | #14FFFFFF | #99FFFFFF |
 | star | #B0FFFFFF | #8A3A4680 |
+| moon | #F4E9C8 | #E0A81E |
+| dawn / dusk (horizon light) | #F2A7D8 / #FF9E6B | #E77FB8 / #F08A4B |
 
 - **Fonts**: Outfit (300 for large figures, slightly widened: `heroScale` 1.04) · Geist Mono. Sizes 12 / 14 / 17 / 28.
 - **Shapes**: radii control 16, tile 22, panel 24, card 24; 1 px borders; spacing 6 / 10 / 14 / 20 / 28 / 36; drawer fillet 14.
 - **Bar**: floating islands, margin 10, height 44 (vertical 52), radius 22, opacity 0.86, border 1, padding 16, spacing 20, screen corners 18. Frame off by default (thickness 8, inner radius 22).
 - **Components**:
-  - workspaces as a constellation of dots, with a four-pointed accent star for the active one;
+  - workspaces as one drawn figure (`Star`, `StarLink`), the same in the bar and the module: the active star in the accent, the others bigger with their windows, a faint point when empty, urgent in red; in the bar, the numbers replace the stars under the pointer;
+  - a real sky (`theme/Sun.qml`, computed locally): the moon's phase beside the day and in the clock card; at the foot of the panels, a light fading an hour either side of sunrise (`dawn`) and sunset (`dusk`), where the weather or the schedule has a place;
   - glass module panels (gradient, accent-tinted edge) and a glass highlight on islands and panels;
   - round “sphere” covers with a halo;
-  - orbit gauges (a planet at the value);
+  - orbit gauges (a planet at the value), one orbit per component in the system module;
   - comet progress (2 px line, glowing head);
-  - round buttons with a gradient, quick-settings tiles with an `accent` → `accent2` gradient when on;
+  - the `accent` → `accent2` gradient on the one main thing of a card (play, today); quick-settings tiles as lit glass when on (accent tint, edge and icon);
+  - rain as falling stars, longer as it rains harder; a shooting star across a notification popup, once;
   - thin glowing spectrum lines;
   - app icons tinted with the accent.
 
@@ -217,7 +221,7 @@ Both variants: green LCD `lcdInk` #C6F37A on `lcd` #1A2410, amber LCD `lcdAmberI
   - module frames as aluminium plates with four flat screws, a sheen and a centred silk title;
   - square covers with 3 px corners;
   - rotary-knob gauges and LED ladders (green, yellow from 70%, red from 85%); track progress in plain orange LEDs;
-  - the system module as one ladder per core where each gets 12 px, else one line per component with its value in a Nixie window;
+  - the system module as one ladder per core where each gets 12 px (and the cell is 460 px wide), else one line per component with its value in a Nixie window;
   - potentiometers (`VolumeKnob`) for volume and microphone in the sound card, volume and brightness beside the quick settings, and a patch cable (`PatchCable`) to the output in use, unplugged when muted;
   - an oscilloscope spectrum on a dark CRT;
   - square keys (orange when primary);

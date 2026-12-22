@@ -24,6 +24,8 @@ import qs.theme
 ModuleBase {
     id: root
 
+    // Rows: the spectrum over them where it has room.
+    readonly property bool withSpectrum: shape === "box" || shape === "tall" || (shape === "wide" && look === "matrix") || (look === "constellation" && (((shape === "wide" || shape === "strip") && ch >= 130) || (shape === "narrow" && ch >= 240)))
     readonly property string look: theme.style.module ?? "classic"
     readonly property real gain: options.preVolume ? 1 : Audio.muted ? 0 : Math.pow(Audio.volume, 3)
 
@@ -273,14 +275,14 @@ ModuleBase {
         spacing: root.gap / 2
 
         AudioSpectrum {
-            visible: root.shape === "box" || root.shape === "tall" || (root.look === "matrix" && root.shape === "wide")
+            visible: root.withSpectrum
             Layout.fillWidth: true
             Layout.fillHeight: true
             count: Math.max(12, Math.min(32, Math.floor(width / 18)))
         }
 
         Item {
-            visible: !(root.shape === "box" || root.shape === "tall" || (root.look === "matrix" && root.shape === "wide"))
+            visible: !root.withSpectrum
             Layout.fillHeight: true
         }
 
@@ -300,7 +302,7 @@ ModuleBase {
         }
 
         Item {
-            visible: !(root.shape === "box" || root.shape === "tall" || (root.look === "matrix" && root.shape === "wide"))
+            visible: !root.withSpectrum
             Layout.fillHeight: true
         }
     }

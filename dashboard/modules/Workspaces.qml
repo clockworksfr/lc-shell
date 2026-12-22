@@ -12,7 +12,7 @@ import qs.theme
 // on it by its rules, plus any other open there, and empty ones (dimmed)
 // up to 6 to keep the bearings. Tap: go there. In each theme's language:
 //   classic        tiles; the active one filled; a dot per window
-//   constellation  connected stars (active ✦ with a halo, busy ✧, empty ·)
+//   constellation  connected stars (active large with a halo, busy by windows, empty a point)
 //   facade         7-segment figures in display cells (unlit / busy / lit)
 //   modulaire      hardware keys with a LED (busy green, active orange)
 //   matrix         outlined pills with a LED (active: a glowing bar)
@@ -66,6 +66,11 @@ ModuleBase {
                 }
             }
         }
+    }
+
+    // Constellation: how high each star sits, -1..1, the same figure always.
+    function figureShift(index: int): real {
+        return [0.2, -0.7, 0.5, -0.3, 0.8, -0.5, 0.1, -0.9, 0.4][index % 9];
     }
 
     Grid {
@@ -188,49 +193,37 @@ ModuleBase {
                     }
                 }
 
-                // constellation: a star, connected to the next busy one.
-                Text {
-                    visible: root.look === "constellation"
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    anchors.verticalCenter: parent.verticalCenter
-                    anchors.verticalCenterOffset: -cell.height * 0.1
-                    text: cell.active ? "✦" : cell.busy ? "✧" : "·"
-                    color: cell.active ? root.theme.color.accent : cell.busy ? root.theme.color.ink : root.theme.color.soft
-                    font.pixelSize: Math.min(cell.height, cell.width) * (cell.active ? 0.42 : 0.32)
+                // constellation: one drawn figure, the same as in the bar. The
+                // more windows, the bigger the star; empty: a faint point.
+                readonly property bool lone: grid.columns === 1 && root.shape !== "tiny"
+                function starAt(i: int, slot: var): point {
+                    const shift = root.shape === "tiny" ? 0 : root.figureShift(i);
+                    return lone ? Qt.point(width * 0.42 + shift * Math.min(width * 0.14, 24), height / 2)
+                        : Qt.point(width / 2, height * (root.shape === "tiny" ? 0.38 : 0.42) + shift * Math.min(height * 0.15, width * 0.25));
+                }
+                readonly property point here: starAt(index, modelData)
+                readonly property bool linked: root.look === "constellation" && index < root.slots.length - 1 && (lone || index % grid.columns < grid.columns - 1) && root.shape !== "tiny"
+                readonly property real starSize: Math.min(height, width) * (active ? 0.36 : busy ? 0.2 + 0.03 * Math.min(windows, 4) : 0.07)
 
-                    layer.enabled: cell.active
-                    layer.effect: MultiEffect {
-                        autoPaddingEnabled: true
-                        shadowEnabled: true
-                        shadowColor: Qt.alpha(root.theme.color.accent, 0.8)
-                        shadowBlur: 1.0
-                        blurMax: 24
-                        shadowHorizontalOffset: 0
-                        shadowVerticalOffset: 0
-                    }
+                StarLink {
+                    readonly property point next: cell.starAt(cell.index + 1, null)
+                    readonly property bool lit: (cell.busy || cell.active) && root.windowsOn(root.slots[cell.index + 1]?.id ?? -1) > 0
+                    visible: cell.linked && width > 0
+                    from: cell.here
+                    to: cell.lone ? Qt.point(next.x, next.y + cell.height + grid.spacing) : Qt.point(next.x + cell.width + grid.spacing, next.y)
+                    gap: Math.min(cell.height, cell.width) * 0.2
+                    color: Qt.alpha(root.theme.color.accent, lit ? 0.65 : 0.25)
                 }
 
-                Rectangle {
-                    // Dashed link to the next workspace with windows.
-                    visible: root.look === "constellation" && (cell.busy || cell.active) && cell.index < root.slots.length - 1 && cell.index % grid.columns < grid.columns - 1
-                    anchors.verticalCenter: parent.verticalCenter
-                    anchors.verticalCenterOffset: -cell.height * 0.1
-                    x: parent.width * 0.62
-                    width: parent.width * 0.76 + grid.spacing
-                    height: 1
-                    color: "transparent"
-
-                    Row {
-                        spacing: 4
-                        Repeater {
-                            model: Math.floor(parent.parent.width / 7)
-                            Rectangle {
-                                width: 3
-                                height: 1
-                                color: Qt.alpha(root.theme.color.accent, 0.6)
-                            }
-                        }
-                    }
+                Star {
+                    visible: root.look === "constellation"
+                    x: cell.here.x - width / 2
+                    y: cell.here.y - height / 2
+                    width: Math.max(5, cell.starSize)
+                    height: width
+                    waist: cell.busy || cell.active ? 0.18 : 0.6
+                    halo: cell.active
+                    color: cell.urgent ? root.theme.color.urgent : cell.active ? root.theme.color.accent : cell.busy ? root.theme.color.ink : root.theme.color.soft
                 }
 
                 // The number.
@@ -252,15 +245,18 @@ ModuleBase {
                     ThemedText {
                         visible: root.look !== "facade"
                         anchors.horizontalCenter: parent.horizontalCenter
+                        // Constellation: under its star (beside it in a column).
+                        anchors.horizontalCenterOffset: root.look === "constellation" && cell.lone ? cell.width * 0.2 : 0
                         anchors.verticalCenter: parent.verticalCenter
-                        anchors.verticalCenterOffset: root.look === "constellation" ? cell.height * 0.26 : root.look === "modulaire" ? cell.height * 0.12 : root.look === "matrix" ? wsPill.height * 0.11 : 0
+                        anchors.verticalCenterOffset: root.look === "constellation" ? (cell.lone ? 0 : cell.here.y - cell.height / 2 + Math.max(cell.starSize * 0.75, Math.min(cell.height, cell.width) * 0.2) + font.pixelSize * 0.7) : root.look === "modulaire" ? cell.height * 0.12 : root.look === "matrix" ? wsPill.height * 0.11 : 0
                         text: cell.modelData.name
                         font.family: root.look === "classic" ? root.theme.font.display : root.look === "modulaire" ? root.theme.font.family : root.look === "matrix" ? root.theme.font.display : root.theme.font.family
                         font.weight: root.look === "constellation" ? Font.Light : root.look === "modulaire" ? Font.DemiBold : Font.Bold
-                        font.pixelSize: root.look === "constellation" ? cell.figureSize * 0.55 : root.look === "modulaire" ? Math.min(cell.height * 0.42, cell.width * 0.5, 64) : root.look === "matrix" ? Math.min(wsPill.height * 0.5, wsPill.width * 0.5) : cell.figureSize
+                        font.pixelSize: root.look === "constellation" ? Math.max(12, Math.min(cell.figureSize * 0.55, 30)) : root.look === "modulaire" ? Math.min(cell.height * 0.42, cell.width * 0.5, 64) : root.look === "matrix" ? Math.min(wsPill.height * 0.5, wsPill.width * 0.5) : cell.figureSize
                         color: root.look === "classic" ? (cell.active ? root.theme.color.onAccent : root.theme.color.ink)
                             : root.look === "modulaire" ? Qt.alpha("#EFEDE6", cell.active || cell.urgent ? 1 : cell.busy ? 0.7 : 0.3)
                             : root.look === "matrix" ? (cell.active || cell.busy ? root.theme.color.ink : root.theme.color.soft)
+                            : root.look === "constellation" && (cell.active || cell.busy) ? root.theme.color.ink
                             : root.theme.color.soft
                     }
                 }

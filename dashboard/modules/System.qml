@@ -38,8 +38,9 @@ ModuleBase {
         ...(igpu ? [{ label: "iGPU", value: igpu.busy, detail: igpu.temp ? `${Math.round(igpu.temp)}°` : "", color: theme.color.series4 ?? theme.color.soft }] : [])
     ]
     readonly property bool ringLook: look === "modulaire" || look === "matrix"
-    // Modulaire: a readable column of LEDs per core (12 px or more).
-    readonly property bool coresFit: cw * 0.67 / Math.max(1, SystemStats.cores.length) >= 12
+    // Modulaire: a readable column of LEDs per core (12 px or more), and
+    // room for the labels and the LCD line.
+    readonly property bool coresFit: cw >= 460 && cw * 0.67 / Math.max(1, SystemStats.cores.length) >= 12
     readonly property string layout: shape === "tiny" ? "tiny"
         : (look === "modulaire" || look === "constellation" || look === "matrix") && shape === "wide" && ch < 130 ? "strip"
         : look === "modulaire" && !large && !coresFit ? (shape === "strip" ? "strip" : "rows")
@@ -260,7 +261,7 @@ ModuleBase {
         }
     }
 
-    // orbits (constellation): CPU / GPU / RAM on concentric orbits.
+    // orbits (constellation): one concentric orbit per component.
     RowLayout {
         visible: root.layout === "orbits"
         anchors.fill: parent
@@ -274,17 +275,18 @@ ModuleBase {
             readonly property real size: Math.min(height, width)
 
             Layout.fillHeight: true
+            Layout.fillWidth: legend.capped
             Layout.preferredWidth: Math.min(height, root.cw * (root.cw < 340 ? 0.45 : 0.55))
 
             Repeater {
-                model: root.stats.slice(0, 3)
+                model: root.stats
 
                 Item {
                     id: orbit
 
                     required property var modelData
                     required property int index
-                    readonly property real r: orbits.size * [0.18, 0.3, 0.42][index]
+                    readonly property real r: orbits.size * (0.42 - (root.stats.length - 1 - index) * (root.stats.length > 3 ? 0.095 : 0.12))
                     readonly property real cx: orbits.width / 2
                     readonly property real cy: orbits.height / 2
 
@@ -347,7 +349,11 @@ ModuleBase {
         }
 
         ColumnLayout {
+            id: legend
+            // Wide cells: the values stay near their names.
+            readonly property bool capped: root.cw > 560
             Layout.fillWidth: true
+            Layout.maximumWidth: capped ? Math.max(root.cw * 0.44, 300) : -1
             Layout.alignment: Qt.AlignVCenter
             spacing: root.gap / 2
 
@@ -355,6 +361,7 @@ ModuleBase {
                 model: root.stats
 
                 RowLayout {
+                    id: legendRow
                     required property var modelData
                     Layout.fillWidth: true
 
@@ -373,7 +380,18 @@ ModuleBase {
                         color: root.theme.color.soft
                     }
 
+                    // The temperature or the memory used, where there's room.
                     ThemedText {
+                        visible: root.cw >= 380 && !!text && (!root.showTemps || legendRow.modelData.label === "RAM")
+                        text: legendRow.modelData.detail
+                        font.pixelSize: root.t4 * 1.1
+                        color: root.theme.color.soft
+                    }
+
+                    ThemedText {
+                        Layout.preferredWidth: root.t2 * 3
+                        horizontalAlignment: Text.AlignRight
+                        color: legendRow.modelData.value > 0.9 ? root.theme.color.urgent : root.theme.color.ink
                         text: I18n.percent(parent.modelData.value)
                         font.family: root.theme.font.display
                         font.weight: Font.Light

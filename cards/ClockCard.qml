@@ -105,6 +105,26 @@ Column {
             font.pixelSize: 20
             font.features: ({ "tnum": 1 })
         }
+
+        // Constellation: tonight's moon and its name.
+        Row {
+            visible: root.theme.style.module === "constellation"
+            anchors.verticalCenter: hero.verticalCenter
+            leftPadding: 18
+            spacing: 8
+
+            Moon {
+                anchors.verticalCenter: parent.verticalCenter
+                width: 20
+            }
+
+            ThemedText {
+                anchors.verticalCenter: parent.verticalCenter
+                text: I18n.tr(`moon.${Sun.moonName}`)
+                font.pixelSize: 13
+                color: root.theme.color.soft
+            }
+        }
     }
 
     // Month: title (click: back to today), previous / next.

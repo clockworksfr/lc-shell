@@ -138,6 +138,50 @@ Rectangle {
         }
     }
 
+    // Constellation: a shooting star crosses the popup, once.
+    Item {
+        anchors.fill: parent
+        anchors.margins: 1
+        clip: true
+        visible: fall.running
+
+        Rectangle {
+            id: shooting
+
+            property real at: 0
+            width: 90
+            height: 1.5
+            radius: 1
+            rotation: 12
+            antialiasing: true
+            x: -width + (parent.width + width) * at
+            y: 6 + parent.width * 0.21 * at * 0.9
+            opacity: Math.sin(Math.PI * at)
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop {
+                    position: 0
+                    color: "transparent"
+                }
+                GradientStop {
+                    position: 1
+                    color: root.theme.color.accent
+                }
+            }
+        }
+
+        NumberAnimation {
+            id: fall
+            target: shooting
+            property: "at"
+            from: 0
+            to: 1
+            duration: 900
+            easing.type: Easing.InOutSine
+            running: root.popup && root.look === "constellation" && !Motion.reduced
+        }
+    }
+
     // Facade / modulaire: the card is their screen (VFD, amber LCD).
     // Modulaire: an amber LCD around the texts only (keys under it).
     Display {

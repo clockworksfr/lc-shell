@@ -25,7 +25,7 @@ Grid {
         .filter(ws => ws.id > 0 && ws.monitor?.name === root.screen?.name)
         .sort((a, b) => a.id - b.id)
 
-    // "stars" draws like "dots", with a star for the active workspace.
+    // "stars" (Constellation): drawn stars joined in a figure.
     readonly property bool stars: theme.style.workspaces === "stars"
     readonly property bool dots: theme.style.workspaces === "dots" || theme.style.workspaces === "numbered" || stars
     // "numbered" (Matrix): a dot and its number per workspace, empty ones
@@ -53,8 +53,8 @@ Grid {
     }
     readonly property int cell: (crossSize > 0 ? crossSize : theme.bar.height - theme.space.s)
 
+    spacing: stars ? 0 : sequencer ? 16 : numbered ? 10 : dots ? theme.space.s : theme.space.xs
     columns: vertical ? 1 : segments ? 2 : Math.max(1, numbered ? numberedIds.length : workspaces.length)
-    spacing: sequencer ? 16 : numbered ? 10 : dots ? theme.space.s : theme.space.xs
     horizontalItemAlignment: Grid.AlignHCenter
     verticalItemAlignment: Grid.AlignVCenter
 
@@ -201,7 +201,7 @@ Grid {
     }
 
     Repeater {
-        model: root.numbered || root.segments ? [] : root.workspaces
+        model: root.numbered || root.segments || root.stars ? [] : root.workspaces
 
         Rectangle {
             id: item
@@ -213,12 +213,10 @@ Grid {
                 : root.theme.color.soft
             readonly property int pill: modelData.active ? 27 : 8
 
-            readonly property bool star: root.stars && modelData.active
-
-            implicitWidth: star ? 16 : root.dots ? (root.vertical ? 8 : pill) : Math.max(root.cell, label.implicitWidth + root.theme.space.s * 2)
-            implicitHeight: star ? 16 : root.dots ? (root.vertical ? pill : 8) : Math.min(root.cell, 32)
+            implicitWidth: root.dots ? (root.vertical ? 8 : pill) : Math.max(root.cell, label.implicitWidth + root.theme.space.s * 2)
+            implicitHeight: root.dots ? (root.vertical ? pill : 8) : Math.min(root.cell, 32)
             radius: root.dots ? root.theme.radius.full : root.theme.radius.control
-            color: star ? "transparent" : root.dots ? dotColor : modelData.active ? root.theme.color.surface2 : "transparent"
+            color: root.dots ? dotColor : modelData.active ? root.theme.color.surface2 : "transparent"
 
             // The active dot glows where the theme glows (Matrix in dark).
             layer.enabled: root.dots && modelData.active && Qt.color(root.theme.color.glow ?? "#00000000").a > 0
@@ -230,15 +228,6 @@ Grid {
                 blurMax: 18
                 shadowHorizontalOffset: 0
                 shadowVerticalOffset: 0
-            }
-
-            // Four-pointed star for the active workspace ("stars" style).
-            ThemedText {
-                anchors.centerIn: parent
-                visible: item.star
-                text: "✦"
-                color: item.modelData.urgent ? root.theme.color.urgent : root.theme.color.accent
-                font.pixelSize: 18
             }
 
             Behavior on implicitWidth {
@@ -271,6 +260,79 @@ Grid {
                 height: Math.max(parent.height, root.theme.hit)
                 cursorShape: Qt.PointingHandCursor
                 onClicked: Hyprland.dispatch(`hl.dsp.focus({ workspace = ${item.modelData.id} })`)
+                onWheel: wheel => Hyprland.dispatch(`hl.dsp.focus({ workspace = "${wheel.angleDelta.y > 0 ? "m-1" : "m+1"}" })`)
+            }
+        }
+    }
+
+    // --- Constellation: the module's figure, small ---
+
+    HoverHandler {
+        id: over
+        enabled: root.stars
+    }
+
+    Repeater {
+        model: root.stars ? root.workspaces.length : 0
+
+        Item {
+            id: starItem
+
+            required property int index
+            readonly property var ws: root.workspaces[index] ?? null
+            readonly property bool active: ws?.active ?? false
+            readonly property int windows: ws ? Hyprland.toplevels.values.filter(t => t.workspace === ws).length : 0
+            readonly property color ink: ws?.urgent ? root.theme.color.urgent : active ? root.theme.color.accent : windows > 0 ? root.theme.color.ink : root.theme.color.soft
+            function at(i: int): point {
+                const shift = [0.2, -0.7, 0.5, -0.3, 0.8, -0.5, 0.1, -0.9, 0.4][i % 9] * 6;
+                return root.vertical ? Qt.point(width / 2 + shift, height / 2) : Qt.point(width / 2, height / 2 + shift);
+            }
+
+            implicitWidth: 25
+            implicitHeight: 25
+
+            StarLink {
+                readonly property point next: starItem.at(starItem.index + 1)
+                visible: starItem.index < root.workspaces.length - 1 && width > 0 && !over.hovered
+                from: starItem.at(starItem.index)
+                to: root.vertical ? Qt.point(next.x, next.y + starItem.height) : Qt.point(next.x + starItem.width, next.y)
+                gap: 8
+                color: Qt.alpha(root.theme.color.accent, 0.5)
+            }
+
+            Star {
+                visible: !over.hovered
+                x: starItem.at(starItem.index).x - width / 2
+                y: starItem.at(starItem.index).y - height / 2
+                width: starItem.active ? 17 : starItem.windows > 0 ? 8 + Math.min(starItem.windows, 4) * 0.8 : 5
+                height: width
+                waist: starItem.active || starItem.windows > 0 ? 0.18 : 0.6
+                color: starItem.ink
+
+                Behavior on width {
+                    enabled: !Motion.reduced
+                    NumberAnimation {
+                        duration: Motion.ms(root.theme, "base", root.screen?.name ?? "")
+                        easing.type: Easing.OutCubic
+                    }
+                }
+            }
+
+            ThemedText {
+                visible: over.hovered
+                anchors.centerIn: parent
+                text: starItem.ws?.name ?? ""
+                font.pixelSize: 14
+                font.weight: starItem.active ? Font.DemiBold : Font.Normal
+                color: starItem.ink
+            }
+
+            MouseArea {
+                anchors.centerIn: parent
+                width: root.vertical ? Math.max(parent.width, root.theme.hit) : parent.width
+                height: root.vertical ? parent.height : Math.max(parent.height, root.theme.hit)
+                cursorShape: Qt.PointingHandCursor
+                onClicked: if (starItem.ws) Hyprland.dispatch(`hl.dsp.focus({ workspace = ${starItem.ws.id} })`)
                 onWheel: wheel => Hyprland.dispatch(`hl.dsp.focus({ workspace = "${wheel.angleDelta.y > 0 ? "m-1" : "m+1"}" })`)
             }
         }

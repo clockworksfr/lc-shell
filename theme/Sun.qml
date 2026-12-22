@@ -2,9 +2,54 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import qs.services
 
-// Sunrise and sunset, computed locally (sunrise equation, ~1 min accuracy).
+// Sunrise and sunset, computed locally (sunrise equation, ~1 min accuracy),
+// and tonight's sky (no network): the moon's phase, and how close dawn or
+// dusk is where the weather (or the theme schedule) is set. Without a place:
+// no dawn, no dusk.
 Singleton {
+    id: root
+
+    property date now: new Date()
+
+    readonly property var place: {
+        const s = Config.appearance.schedule ?? {};
+        const p = Config.get("weather.location") ?? (s.latitude !== undefined ? s : null);
+        return p && p.latitude !== undefined && p.longitude !== undefined ? p : null;
+    }
+    readonly property bool southern: (place?.latitude ?? 1) < 0
+    readonly property var today: place ? times(now, place.latitude, place.longitude) : null
+
+    // 0..1, 1 at sunrise / sunset, 0 an hour away from it.
+    readonly property real dawn: near(today?.sunrise)
+    readonly property real dusk: near(today?.sunset)
+
+    // 0 new, 0.25 first quarter, 0.5 full, 0.75 last quarter: days since a
+    // known new moon (2000-01-06 18:14 UTC) over the mean lunation.
+    readonly property real moon: {
+        const days = (now.getTime() - Date.UTC(2000, 0, 6, 18, 14)) / 86400000;
+        const turns = days / 29.530588853;
+        return turns - Math.floor(turns);
+    }
+    // moon.0 (new) to moon.7 (waning crescent); new, full and the quarters
+    // last two days, the crescents and gibbous moons the rest.
+    readonly property int moonName: {
+        const quarter = Math.round(moon * 4);
+        return Math.abs(moon - quarter / 4) < 1 / 29.53 ? (quarter % 4) * 2 : Math.floor(moon * 4) * 2 + 1;
+    }
+
+    function near(instant: var): real {
+        return instant ? Math.max(0, 1 - Math.abs(now.getTime() - instant.getTime()) / 3600000) : 0;
+    }
+
+    Timer {
+        interval: 60000
+        running: true
+        repeat: true
+        onTriggered: root.now = new Date()
+    }
+
     function times(date: date, latitude: real, longitude: real): var {
         const rad = Math.PI / 180;
         // The local calendar day (its noon), not the current instant: the

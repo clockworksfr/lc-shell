@@ -30,6 +30,11 @@ Item {
     readonly property bool titled: !!title && height > 200
     readonly property real titleHeight: !titled ? 0 : tier === "poster" ? 48 : tier === "large" ? 38 : titleText.implicitHeight + 6
 
+    // Constellation: around sunrise and sunset, the sky's light at the foot
+    // of the glass.
+    readonly property color horizon: look !== "constellation" ? theme.color.surface
+        : Qt.tint(Qt.tint(theme.color.surface, Qt.alpha(theme.color.dawn ?? theme.color.surface, 0.2 * Sun.dawn)), Qt.alpha(theme.color.dusk ?? theme.color.surface, 0.2 * Sun.dusk))
+
     // Façade dark: a metal front (light keeps its plain panel).
     readonly property bool facadeMetal: look === "facade" && dark
 
@@ -51,7 +56,7 @@ Item {
             }
             GradientStop {
                 position: 1
-                color: root.theme.color.surface
+                color: root.horizon
             }
         }
 

@@ -61,7 +61,7 @@ Item {
     // right, all vertically centered.
     readonly property bool inline: !bare && look !== "matrix" && height < 110 && width >= height * 1.6
     readonly property bool showSub: !bare && !!sub && look !== "matrix" && (inline ? height >= 64 : width >= 150 && height >= 110)
-    readonly property color onInk: look === "classic" || look === "constellation" ? theme.color.bg : theme.color.ink
+    readonly property color onInk: look === "classic" ? theme.color.bg : theme.color.ink
 
     // The tile (every look but modulaire's switch and matrix's pill).
     Rectangle {
@@ -71,11 +71,14 @@ Item {
         anchors.fill: parent
         radius: root.look === "facade" ? 4 : root.look === "classic" ? root.theme.radius.tile : root.theme.radius.control * 1.5
         color: root.look === "modulaire" ? "transparent" : area.pressed ? Qt.darker(fill, 1.12) : fill
-        border.width: root.look === "facade" || root.look === "modulaire" ? 0 : root.on && (root.look === "classic" || root.look === "constellation") ? 0 : 1
-        border.color: root.theme.color.line
-        gradient: root.look === "constellation" && root.on ? starGradient : root.look === "facade" ? facadeKey : null
+        border.width: root.look === "facade" || root.look === "modulaire" ? 0 : root.on && root.look === "classic" ? 0 : 1
+        // Constellation: lit glass. The gradient is for the one main thing
+        // of a card (play, today).
+        border.color: root.look === "constellation" && root.on ? Qt.alpha(root.theme.color.accent, 0.75) : root.theme.color.line
+        gradient: root.look === "facade" ? facadeKey : null
 
         readonly property color fill: root.on && root.look === "classic" ? root.theme.color.accent
+            : root.look === "constellation" && root.on ? Qt.tint(root.theme.color.surface2, Qt.alpha(root.theme.color.accent, root.theme.variant === "light" ? 0.16 : 0.22))
             : root.theme.color.surface2
 
         // Façade: a metal key.
@@ -105,19 +108,6 @@ Item {
             width: parent.width - 2
             height: 3
             color: root.theme.color.keyEdge ?? "black"
-        }
-
-        Gradient {
-            id: starGradient
-            orientation: Gradient.Horizontal
-            GradientStop {
-                position: 0
-                color: root.theme.color.accent
-            }
-            GradientStop {
-                position: 1
-                color: root.theme.color.accent2 ?? root.theme.color.accent
-            }
         }
 
         // Facade: the key's LED, centered on top. Modulaire: above the
@@ -156,7 +146,7 @@ Item {
             name: root.icon
             filled: root.on
             size: root.iconSize
-            color: root.on ? root.onInk : root.theme.color.ink
+            color: root.on ? (root.look === "constellation" ? root.theme.color.accent : root.onInk) : root.theme.color.ink
         }
 
         // Modulaire: a vertical lever, up when on (greyed on More /

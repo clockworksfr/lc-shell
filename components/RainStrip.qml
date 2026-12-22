@@ -33,7 +33,63 @@ Item {
     // bottom.
     readonly property bool cells: theme.style.module === "facade" || theme.style.module === "modulaire"
 
+    // Constellation: falling stars, longer as it rains harder.
+    readonly property bool meteors: theme.style.module === "constellation"
+
     implicitHeight: 34
+
+    Item {
+        id: shower
+
+        visible: root.meteors
+        width: parent.width
+        height: root.barsHeight
+        readonly property int columns: Math.max(1, Math.floor(root.width / 9))
+
+        Repeater {
+            model: root.meteors ? shower.columns : 0
+
+            Item {
+                id: meteor
+                required property int index
+                readonly property real at: root.start + (index + 0.5) / shower.columns * root.span
+                readonly property int level: root.steps.reduce((l, s) => s.time <= at ? s.level : l, 0)
+                // Not all at the same height: a shower, not a chart's edge.
+                readonly property real fall: level > 0 ? shower.height * [0, 0.42, 0.68, 0.92][level] * (index % 3 === 1 ? 1 : index % 3 === 2 ? 0.8 : 0.9) : 0
+
+                x: (index + 0.5) / shower.columns * shower.width
+                height: shower.height
+
+                Rectangle {
+                    visible: meteor.level > 0
+                    x: -width / 2
+                    anchors.bottom: head.verticalCenter
+                    width: 1.5
+                    height: meteor.fall
+                    gradient: Gradient {
+                        GradientStop {
+                            position: 0
+                            color: Qt.alpha(root.wetColor, 0)
+                        }
+                        GradientStop {
+                            position: 1
+                            color: root.wetColor
+                        }
+                    }
+                }
+
+                Rectangle {
+                    id: head
+                    anchors.bottom: parent.bottom
+                    x: -width / 2
+                    width: meteor.level > 0 ? 4 : 2
+                    height: width
+                    radius: width / 2
+                    color: meteor.level > 0 ? root.wetColor : root.dryColor
+                }
+            }
+        }
+    }
 
     // Matrix: four rows of dots, 1 / 2 / 3 / 4 lit (dry to heavy).
     Row {
@@ -79,7 +135,7 @@ Item {
         height: root.barsHeight
 
         Repeater {
-            model: root.dotted ? 0 : root.steps
+            model: root.dotted || root.meteors ? 0 : root.steps
 
             Rectangle {
                 required property var modelData

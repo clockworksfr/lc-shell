@@ -412,6 +412,14 @@ ModuleBase {
         font.pixelSize: dayName.m.t2
         font.weight: Font.DemiBold
         font.capitalization: Font.Capitalize
+
+        // Constellation: tonight's moon.
+        Moon {
+            visible: (dayName.m.theme.style.module ?? "") === "constellation"
+            x: Math.min(dayName.implicitWidth + dayName.font.pixelSize * 0.5, dayName.width - width)
+            anchors.verticalCenter: parent.verticalCenter
+            width: Math.round(dayName.font.pixelSize * 0.8)
+        }
     }
 
     // 7 equal cells, today lit: matrix outlined pills,
