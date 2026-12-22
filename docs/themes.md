@@ -75,6 +75,14 @@ The shared controls (`components/`: Button, Choice, Switch, Slider, TextField, L
 - Heights follow `theme.hit` (48 px on touch screens).
 - With reduced motion, knobs and rows change place without sliding.
 
+## OSD, launcher and lock screen
+
+They take the modules' frame (`ModulePanel`), gauges (`Gauge`) and display windows (`Display`, `Figure`), so a theme reads the same everywhere:
+
+- **OSD** (`OsdContent`, and the one inside the bar clock): icon, device, gauge, value in the display font, with the room of "100" so nothing moves.
+- **Launcher** (`LauncherPanel`): Façade writes on its display with the number of results in segments, Modulaire on its LCD, Matrix over a line of dots lit as many as the results; the current line ends with a mark (chevron, star, LED, dot).
+- **Lock** (`LockContent`): Classic's day ruler, Constellation's moon, Façade's display lighting up when the lock shows and when the screens wake, Modulaire's Nixie window and LCD field. Lock surfaces have no Quickshell window: everything in them must fall back on `Themes.fallback`.
+
 ## 1. Classic (default)
 
 Clean and neutral: soft rounded shapes, a jade accent, floating islands.

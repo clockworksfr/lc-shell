@@ -129,7 +129,12 @@ Singleton {
         pam.start();
     }
 
+    // The screens come back on (Façade's display lights up).
+    signal screensWoke
+
     function screens(on: bool): void {
+        if (on)
+            screensWoke();
         Hyprland.dispatch(`hl.dsp.dpms({ action = "${on ? "on" : "off"}" })`);
     }
 

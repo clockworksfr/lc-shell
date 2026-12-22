@@ -1,10 +1,8 @@
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
-import qs.components
 import qs.services
 import qs.theme
-import qs.i18n
 
 // Volume / mic / brightness popup. Config (layout.json, module "osd"):
 //   position: "bottom" | "top", margin: distance from the edge in px
@@ -18,7 +16,6 @@ PanelWindow {
     property int edgeOffset: 0
 
     readonly property bool atTop: config.position === "top"
-    readonly property string title: Osd.kind ? I18n.tr(`osd.${Osd.kind}`) : ""
 
     // Only one edge anchored: layer shell centers the window horizontally.
     anchors.top: atTop
@@ -26,8 +23,8 @@ PanelWindow {
     margins.top: atTop ? (config.margin ?? 80) + edgeOffset : 0
     margins.bottom: atTop ? 0 : (config.margin ?? 80) + edgeOffset
 
-    implicitWidth: 360
-    implicitHeight: content.implicitHeight + win.theme.space.m * 2
+    implicitWidth: content.implicitWidth
+    implicitHeight: content.implicitHeight
     color: "transparent"
 
     exclusionMode: ExclusionMode.Ignore
@@ -65,61 +62,16 @@ PanelWindow {
             }
         }
 
-        radius: win.theme.radius.panel
-        color: win.theme.color.surface
+        color: "transparent"
 
-        Column {
+        OsdContent {
             id: content
 
             anchors.fill: parent
-            anchors.margins: win.theme.space.m
-            spacing: win.theme.space.s
-
-            Item {
-                width: parent.width
-                implicitHeight: titleText.implicitHeight
-
-                ThemedText {
-                    id: titleText
-                    anchors.left: parent.left
-                    text: win.title
-                }
-
-                ThemedText {
-                    anchors.right: parent.right
-                    text: Osd.muted ? I18n.tr("common.muted") : I18n.percent(Osd.value)
-                    color: Osd.muted ? win.theme.color.soft : win.theme.color.ink
-                }
-            }
-
-            // Track; values above 100 % (volume boost) fill in the urgent color.
-            Rectangle {
-                width: parent.width
-                height: 6
-                radius: win.theme.radius.full
-                color: win.theme.color.bg
-
-                Rectangle {
-                    width: parent.width * Math.min(Osd.value, 1)
-                    height: parent.height
-                    radius: parent.radius
-                    color: Osd.muted ? win.theme.color.soft : Osd.value > 1 ? win.theme.color.urgent : win.theme.color.accent
-
-                    Behavior on width {
-                        NumberAnimation {
-                            duration: 80
-                        }
-                    }
-                }
-            }
-
-            ThemedText {
-                width: parent.width
-                text: Osd.label
-                color: win.theme.color.soft
-                font.pixelSize: win.theme.font.sizeS
-                elide: Text.ElideRight
-            }
+            kind: Osd.kind
+            value: Osd.value
+            muted: Osd.muted
+            label: Osd.label
         }
     }
 }

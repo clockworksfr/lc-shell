@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Effects
 import Quickshell
 import qs.components
+import qs.components.dashboard
 import qs.i18n
 import qs.services
 import qs.theme
@@ -197,27 +198,13 @@ TextWidget {
                 color: root.theme.color.soft
             }
 
-            Rectangle {
+            Gauge {
                 visible: !osdRow.leds
                 anchors.verticalCenter: parent.verticalCenter
                 width: root.osdGauge
-                height: 6
-                radius: 3
-                color: root.theme.color.line
-
-                Rectangle {
-                    width: parent.width * Math.max(0, Math.min(1, Osd.value))
-                    height: parent.height
-                    radius: parent.radius
-                    color: Osd.muted ? root.theme.color.soft : root.theme.color.accent
-
-                    Behavior on width {
-                        NumberAnimation {
-                            duration: 80
-                            easing.type: Easing.Linear
-                        }
-                    }
-                }
+                value: Osd.value
+                instant: true
+                color: Osd.muted ? root.theme.color.soft : Osd.value > 1 ? root.theme.color.urgent : root.theme.color.accent
             }
         }
     }

@@ -3,6 +3,7 @@ import QtQuick.Effects
 import Quickshell
 import Quickshell.Widgets
 import qs.components
+import qs.components.dashboard
 import qs.i18n
 import qs.services
 import qs.theme
@@ -17,6 +18,37 @@ Item {
 
     readonly property var theme: QsWindow.window?.theme ?? Themes.fallback
     readonly property var config: Lock.config
+
+    readonly property string look: theme.style.module ?? "classic"
+    readonly property bool hardware: look === "facade" || look === "modulaire"
+    // Text on the panel (Façade's ink is its phosphor).
+    readonly property color plain: look === "facade" ? theme.color.cardInk ?? theme.color.ink : theme.color.ink
+    readonly property color dim: look === "facade" ? theme.color.cardSoft ?? theme.color.soft : theme.color.soft
+
+    // Façade: the display lights up when the lock shows and when the
+    // screens come back on. Lit unless that animation runs.
+    property bool lit: true
+    SequentialAnimation {
+        id: powerOn
+        PropertyAction { target: root; property: "lit"; value: false }
+        PauseAnimation { duration: 320 }
+        PropertyAction { target: root; property: "lit"; value: true }
+        PauseAnimation { duration: 60 }
+        PropertyAction { target: root; property: "lit"; value: false }
+        PauseAnimation { duration: 110 }
+        PropertyAction { target: root; property: "lit"; value: true }
+        onStopped: root.lit = true
+    }
+    function lightUp(): void {
+        if (look === "facade" && !Motion.reduced)
+            powerOn.restart();
+    }
+    Connections {
+        target: Lock
+        function onScreensWoke(): void {
+            root.lightUp();
+        }
+    }
 
     property ShellScreen screen
     property bool preview: false
@@ -72,8 +104,8 @@ Item {
         width: Math.min(420, root.width - 48)
         height: column.implicitHeight + pad * 2
         radius: root.theme.radius.panel + 8
-        color: Qt.alpha(root.theme.color.surface, 0.82)
-        border.width: 1
+        color: root.look === "classic" ? Qt.alpha(root.theme.color.surface, 0.82) : "transparent"
+        border.width: root.look === "classic" ? 1 : 0
         border.color: Qt.alpha(root.theme.color.ink, 0.12)
 
         // Appears with a small rise.
@@ -119,7 +151,12 @@ Item {
             }
         }
 
-        Glass {}
+        // The theme's module frame (metal, glass, aluminium, dot grid).
+        ModulePanel {
+            visible: root.look !== "classic"
+            anchors.fill: parent
+            opacity: root.hardware ? 1 : 0.9
+        }
 
         Column {
             id: column
@@ -129,20 +166,40 @@ Item {
             width: panel.width - panel.pad * 2
             spacing: root.compact ? root.theme.space.s : root.theme.space.m
 
-            HeroText {
+            Figure {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: I18n.locale.toString(clock.date, "HH:mm")
+                inDisplay: true
                 pixelSize: root.compact ? 64 : 84
+                color: root.lit ? root.theme.color.nixie ?? root.theme.color.ink : "transparent"
+            }
+
+            // Classic: the day's ruler.
+            DayRuler {
+                visible: root.look === "classic"
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: parent.width * 0.8
+                now: clock.date
             }
 
             ThemedText {
+                id: dateText
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: {
                     const s = I18n.locale.toString(clock.date, I18n.tr("format.dateLong"));
                     return s.charAt(0).toUpperCase() + s.slice(1);
                 }
-                color: root.theme.color.soft
+                color: root.dim
                 font.pixelSize: root.theme.font.sizeL
+
+                // Constellation: tonight's moon.
+                Moon {
+                    visible: root.look === "constellation"
+                    anchors.left: parent.right
+                    anchors.leftMargin: 10
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 16
+                }
             }
 
             Item {
@@ -158,8 +215,8 @@ Item {
                 visible: root.showAvatar
                 width: root.compact ? 64 : 84
                 height: width
-                radius: width / 2
-                color: root.theme.color.accent
+                radius: root.hardware ? 5 : width / 2
+                color: root.theme.color.vivid ?? root.theme.color.accent
 
                 Text {
                     anchors.centerIn: parent
@@ -186,6 +243,7 @@ Item {
             ThemedText {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: Lock.fullName
+                color: root.plain
                 font.weight: Font.DemiBold
                 font.pixelSize: root.theme.font.sizeL
             }
@@ -201,8 +259,14 @@ Item {
 
                 width: parent.width
                 height: 50
-                radius: root.theme.radius.full
-                color: root.theme.color.surface2
+                // Façade writes on its display, Modulaire on its LCD, Matrix in
+                // an outlined pill.
+                readonly property bool lcd: root.look === "modulaire"
+                readonly property color ink: lcd ? root.theme.color.lcdInk ?? root.theme.color.ink : root.theme.color.ink
+                readonly property color soft: root.hardware ? Qt.alpha(ink, 0.65) : root.theme.color.soft
+
+                radius: root.hardware ? 4 : root.theme.radius.full
+                color: lcd ? root.theme.color.lcd ?? root.theme.color.surface2 : root.look === "facade" ? root.theme.color.screen ?? root.theme.color.surface2 : root.look === "matrix" ? "transparent" : root.theme.color.surface2
                 border.width: password.activeFocus || Lock.status === "failed" ? 2 : 1
                 border.color: Lock.status === "failed" || Lock.status === "error" ? root.theme.color.urgent : password.activeFocus ? root.theme.color.accent : root.theme.color.line
 
@@ -213,7 +277,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     name: "lock"
                     size: 20
-                    color: root.theme.color.soft
+                    color: field.soft
                 }
 
                 TextInput {
@@ -227,7 +291,7 @@ Item {
                     horizontalAlignment: TextInput.AlignHCenter
                     echoMode: TextInput.Password
                     passwordCharacter: "•"
-                    color: root.theme.color.ink
+                    color: field.ink
                     font.family: root.theme.font.family
                     font.pixelSize: root.theme.font.sizeL
                     font.letterSpacing: 2
@@ -245,7 +309,7 @@ Item {
                     // Empty field: no caret over the hint (the hint stays).
                     cursorDelegate: Rectangle {
                         width: 2
-                        color: root.theme.color.ink
+                        color: field.ink
                         visible: password.activeFocus && password.text.length > 0
                     }
 
@@ -253,7 +317,7 @@ Item {
                         anchors.centerIn: parent
                         visible: !password.text
                         text: Lock.checking ? I18n.tr("lock.checking") : I18n.tr("lock.password")
-                        color: root.theme.color.soft
+                        color: field.soft
                     }
                 }
 
@@ -267,16 +331,25 @@ Item {
                     width: 38
                     height: 38
                     radius: 19
-                    color: password.text ? root.theme.color.accent : "transparent"
+                    color: password.text && !root.hardware ? root.theme.color.accent : "transparent"
+
+                    KeyCap {
+                        id: submitKey
+                        visible: root.hardware
+                        anchors.fill: parent
+                        pressed: submitArea.pressed
+                        lit: !!password.text
+                    }
 
                     Icon {
                         anchors.centerIn: parent
                         name: Lock.checking ? "schedule" : "chevron_right"
                         size: 22
-                        color: password.text ? root.theme.color.onAccent : root.theme.color.soft
+                        color: root.hardware ? submitKey.ink : password.text ? root.theme.color.onAccent : root.theme.color.soft
                     }
 
                     MouseArea {
+                        id: submitArea
                         anchors.fill: parent
                         cursorShape: Qt.PointingHandCursor
                         onClicked: root.send()
@@ -300,7 +373,7 @@ Item {
                         return I18n.tr(Lock.afterLock === "suspend" ? "lock.suspendIn" : "lock.screensOffIn", { n: Lock.countdown });
                     return root.preview ? I18n.tr("lock.preview") : " ";
                 }
-                color: Lock.status === "failed" || Lock.status === "error" ? root.theme.color.urgent : Lock.capsLock ? root.theme.color.warn : root.theme.color.soft
+                color: Lock.status === "failed" || Lock.status === "error" ? root.theme.color.urgent : Lock.capsLock ? root.theme.color.warn : root.dim
             }
         }
     }
@@ -348,14 +421,22 @@ Item {
 
                 height: 44
                 width: asking ? confirmText.implicitWidth + 44 + root.theme.space.m : 44
-                radius: 22
-                color: asking ? root.theme.color.urgent : powerArea.containsMouse ? Qt.alpha(root.theme.color.surface3, 0.9) : Qt.alpha(root.theme.color.surface, 0.7)
-                border.width: 1
+                radius: root.hardware ? 4 : 22
+                color: asking ? root.theme.color.urgent : root.hardware ? "transparent" : powerArea.containsMouse ? Qt.alpha(root.theme.color.surface3, 0.9) : Qt.alpha(root.theme.color.surface, 0.7)
+                border.width: root.hardware ? 0 : 1
                 border.color: Qt.alpha(root.theme.color.ink, 0.12)
+
+                KeyCap {
+                    id: powerKey
+                    visible: root.hardware && !power.asking
+                    anchors.fill: parent
+                    pressed: powerArea.pressed
+                    hovered: powerArea.containsMouse
+                }
 
                 Behavior on width {
                     NumberAnimation {
-                        duration: 160
+                        duration: Motion.reduced ? 0 : 160
                         easing.type: Easing.OutCubic
                     }
                 }
@@ -366,7 +447,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     name: power.modelData.icon
                     size: 22
-                    color: power.asking ? "#FFFFFF" : root.theme.color.ink
+                    color: power.asking ? "#FFFFFF" : root.hardware ? powerKey.ink : root.theme.color.ink
                 }
 
                 ThemedText {
@@ -440,5 +521,9 @@ Item {
 
     // The real lock gets the keyboard: focus the field. The preview waits
     // for a click (no stray keystrokes to PAM).
-    Component.onCompleted: if (!preview) password.forceActiveFocus()
+    Component.onCompleted: {
+        if (!preview)
+            password.forceActiveFocus();
+        lightUp();
+    }
 }
