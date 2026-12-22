@@ -112,7 +112,7 @@ ModuleBase {
         id: flick
 
         // Themes with screws, no title row: clear of the corners.
-        readonly property bool screws: ["facade", "modulaire"].includes(root.theme.style.module) && root.inner.y <= root.pad
+        readonly property bool screws: root.theme.style.module === "modulaire" && root.inner.y <= root.pad
 
         anchors.fill: parent
         anchors.margins: screws ? 12 : 0

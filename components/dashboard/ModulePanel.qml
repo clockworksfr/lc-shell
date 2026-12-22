@@ -181,7 +181,7 @@ Item {
         color: Qt.alpha("white", 0.12)
     }
 
-    // Flat screws in the corners: Façade 10 px, 18 px in; Modulaire 8 px,
+    // Flat screws in the corners: Façade 9 px, 11 px in; Modulaire 8 px,
     // 10 px in (as its hover cards).
     Repeater {
         model: root.look === "facade" || root.look === "modulaire" ? 4 : 0
@@ -189,8 +189,9 @@ Item {
         Rectangle {
             required property int index
             readonly property bool mod: root.look === "modulaire"
-            readonly property real inset: mod ? 10 : 18
-            width: mod ? 8 : 10
+            // Façade: in the margin, clear of the screens (smaller on small cells).
+            readonly property real inset: mod ? 10 : root.titled ? 11 * root.tierScale : 7
+            width: mod ? 8 : root.titled ? 9 * root.tierScale : 6
             height: width
             radius: width / 2
             x: index % 2 === 0 ? inset - width / 2 : root.width - inset - width / 2
@@ -211,7 +212,7 @@ Item {
         elide: Text.ElideRight
         // Modulaire: centered, but never under a chip on the right;
         // Façade: at 40 (clear of the screw).
-        x: root.look === "modulaire" ? Math.max(18, Math.min((parent.width - width) / 2, parent.width - root.titleReserve - 10 - width)) : root.look === "facade" ? 40 * root.tierScale : 18 * root.tierScale
+        x: root.look === "modulaire" ? Math.max(18, Math.min((parent.width - width) / 2, parent.width - root.titleReserve - 10 - width)) : root.look === "facade" ? 26 * root.tierScale : 18 * root.tierScale
         y: (root.look === "modulaire" ? 12 : root.look === "facade" ? 11 : 10) * root.tierScale
         label: true
         text: root.look === "modulaire" || root.look === "facade" ? root.title.toUpperCase() : root.title

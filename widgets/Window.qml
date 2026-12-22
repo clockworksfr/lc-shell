@@ -5,6 +5,7 @@ import Quickshell.Widgets
 import qs.components
 import qs.i18n
 import qs.services
+import qs.theme
 
 // Active window of this screen: app icon and window title.
 // Sizes: compact = app name, normal = title, extended = app — title.
@@ -102,7 +103,7 @@ Item {
             visible: !root.vertical
             width: Math.min(implicitWidth, root.maxWidth - (root.lcd ? 20 : 26))
             elide: Text.ElideRight
-            font.family: root.lcd ? (root.theme.font.lcd ?? root.theme.font.mono) : (root.theme?.font.family ?? "sans-serif")
+            font.family: root.lcd ? Themes.screenFont(root.theme, root.theme.font.lcd ?? root.theme.font.mono, 15) : (root.theme?.font.family ?? "sans-serif")
             font.capitalization: root.lcd ? Font.AllUppercase : Font.MixedCase
             font.pixelSize: root.lcd ? 15 : root.theme?.font.sizeM ?? 14
             // Titles can be private (mail subjects, chats): app name only

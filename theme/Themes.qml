@@ -140,8 +140,16 @@ Singleton {
 
     // Text for the theme's screen font: segments have no accented letters
     // (each would fall back to another font), so they are written plain.
-    function screenText(theme: var, text: string): string {
-        return theme.font.segments ? text.normalize("NFD").replace(/[\u0300-\u036f]/g, "") : text;
+    // Its spaces are a fifth of an em: three of them part the words.
+    // `px`: the text's size; too small for segments, it stays as it is.
+    function screenText(theme: var, text: string, px = 100): string {
+        return theme.font.segments && px >= segmentsFrom ? text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ /g, "   ") : text;
+    }
+    // Segment letters read from this size; smaller text on a screen takes
+    // the theme's plain family.
+    readonly property int segmentsFrom: 18
+    function screenFont(theme: var, family: string, px: real): string {
+        return theme.font.segments && family === theme.font.lcd && px < segmentsFrom ? theme.font.family : family;
     }
 
     function deepMerge(base: var, over: var): var {

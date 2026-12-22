@@ -63,7 +63,8 @@ ModuleBase {
         parent: root
         // Beside the title only when there's room for both.
         visible: root.inner.y > root.pad + 1 && (Players.list.length > 1 || Players.locked) && root.width >= width + 150
-        x: root.width - width - 14
+        // Façade: clear of the screw.
+        x: root.width - width - (root.theme.style.module === "facade" ? 28 : 14)
         y: 3
         width: chipRow.implicitWidth + 22
         height: 30
@@ -190,11 +191,13 @@ ModuleBase {
                 Layout.fillWidth: true
                 elide: Text.ElideRight
                 text: `SRC ▸ ${track.m.player?.identity ?? ""}${Players.list.length > 1 ? ` ${Players.list.indexOf(track.m.player) + 1}/${Players.list.length}` : ""}`
-                font.family: track.textFont
+                font.family: Themes.screenFont(theme, track.textFont, track.m.t4)
                 font.capitalization: Font.AllUppercase
                 font.pixelSize: track.m.t4
                 color: track.ink
                 opacity: 0.8
+                // Façade: no more height than the segments they replace.
+                Layout.preferredHeight: theme.font.segments ? font.pixelSize * 1.02 : -1
             }
 
             ThemedText {
@@ -202,8 +205,8 @@ ModuleBase {
                 elide: Text.ElideRight
                 maximumLineCount: track.brief ? 1 : 2
                 wrapMode: track.brief ? Text.NoWrap : Text.Wrap
-                text: track.screenText(track.m.player?.trackTitle || track.m.player?.identity || "")
-                font.family: track.m.dotFont(track.textFont, titleSize)
+                text: Themes.screenText(theme, track.m.player?.trackTitle || track.m.player?.identity || "", track.kind === "none" && !theme.font.lyric ? 0 : titleSize)
+                font.family: Themes.screenFont(theme, track.m.dotFont(track.textFont, titleSize), titleSize)
                 font.capitalization: track.caps
                 // A bit smaller: more of the title fits before the ellipsis.
                 readonly property real titleSize: track.m.t2 * (track.big ? 0.98 : 0.8)
@@ -215,12 +218,14 @@ ModuleBase {
             ThemedText {
                 Layout.fillWidth: true
                 elide: Text.ElideRight
-                text: track.screenText(track.m.player?.trackArtist ?? "")
-                // Matrix: dots for the title alone.
-                font.family: track.m.theme.style.module === "matrix" ? track.m.theme.font.family : track.textFont
+                text: track.m.player?.trackArtist ?? ""
+                // Matrix, Façade: dots and segments for the title alone.
+                font.family: ["matrix", "facade"].includes(theme.style.module) ? theme.font.family : track.textFont
                 font.capitalization: track.caps
                 font.pixelSize: track.m.t3 * (track.big ? 1 : 0.9)
                 color: track.soft
+                // Façade: no more height than the segments they replace.
+                Layout.preferredHeight: theme.font.segments ? font.pixelSize * 1.02 : -1
             }
 
             AudioSpectrum {
@@ -832,8 +837,8 @@ ModuleBase {
                         required property var modelData
                         width: parent.width
                         elide: Text.ElideRight
-                        text: Themes.screenText(root.theme, modelData.text)
-                        font.family: root.theme.font.lyric ?? root.theme.font.family
+                        text: Themes.screenText(root.theme, modelData.text, root.t3)
+                        font.family: Themes.screenFont(theme, root.theme.font.lyric ?? root.theme.font.family, root.t3 * (modelData.current ? 1.15 : 1))
                         font.capitalization: root.theme.font.lyricCaps ? Font.AllUppercase : Font.MixedCase
                         font.pixelSize: root.t3 * (modelData.current ? 1.15 : 1)
                         font.weight: modelData.current ? Font.DemiBold : Font.Normal

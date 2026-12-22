@@ -46,7 +46,7 @@ Item {
         color: area.pressed ? Qt.darker(fill, 1.15) : fill
         border.width: root.look === "matrix" && !root.primary ? 1.5 : root.look === "facade" ? 2 : root.primary || root.look === "modulaire" ? 0 : 1
         border.color: root.look === "matrix" ? root.theme.color.ink : root.look === "facade" ? root.theme.color.keyEdge : root.theme.color.line
-        gradient: root.look === "constellation" && root.primary ? starGradient : root.look === "modulaire" ? (root.primary ? orangeKey : blackKey) : null
+        gradient: root.look === "constellation" && root.primary ? starGradient : root.look === "modulaire" ? (root.primary ? orangeKey : blackKey) : root.look === "facade" ? metalKey : null
 
         readonly property color fill: root.primary
             ? (root.look === "facade" ? root.theme.color.surface3 : root.theme.color.signal ?? root.theme.color.accent)
@@ -74,6 +74,27 @@ Item {
                 position: 1
                 color: "#C95B1B"
             }
+        }
+
+        // Façade: the quick settings' metal keys.
+        Gradient {
+            id: metalKey
+            GradientStop {
+                position: 0
+                color: (area.pressed ? root.theme.color.keyPressed : root.theme.color.keyTop) ?? "transparent"
+            }
+            GradientStop {
+                position: 1
+                color: root.theme.color.keyBottom ?? "transparent"
+            }
+        }
+        Rectangle {
+            visible: root.look === "facade"
+            x: 2
+            y: 2
+            width: parent.width - 4
+            height: 1
+            color: root.theme.color.keyHighlight ?? "transparent"
         }
 
         // Modulaire: the top edge catches the light (inset 0 2px #FFFFFF22).
@@ -106,7 +127,8 @@ Item {
             width: 6
             height: 6
             radius: 3
-            color: root.primary ? root.theme.color.urgent : Qt.alpha(root.theme.color.urgent, 0.2)
+            // Amber, as every key's; red is for alerts.
+            color: root.primary ? root.theme.color.ledOn ?? root.theme.color.urgent : root.theme.color.ledOff ?? "#222222"
         }
 
         Icon {
@@ -115,7 +137,7 @@ Item {
             name: root.icon
             filled: true
             size: root.look === "modulaire" ? Math.min(root.size * 0.42, 34) : root.size * 0.46
-            color: root.look === "modulaire" ? "#EFEDE6" : root.primary && root.look !== "facade" ? root.theme.color.onAccent : root.theme.color.ink
+            color: root.look === "modulaire" ? "#EFEDE6" : root.primary && root.look !== "facade" ? root.theme.color.onAccent : root.look === "facade" ? root.theme.color.keyInk ?? root.theme.color.ink : root.theme.color.ink
         }
 
         MouseArea {

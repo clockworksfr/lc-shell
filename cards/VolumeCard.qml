@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Services.Pipewire
 import qs.components
+import qs.components.dashboard
 import qs.i18n
 import qs.services
 import qs.theme
@@ -46,7 +47,46 @@ Column {
         switchShown: false
     }
 
+    // Façade: the amplifier's knob, its level in a display window.
+    Item {
+        visible: root.theme.style.module === "facade"
+        width: parent.width
+        height: 128
+
+        VolumeKnob {
+            id: knob
+            anchors.verticalCenter: parent.verticalCenter
+            value: Audio.volume
+            to: Audio.maxVolume
+            muted: Audio.muted
+            onMoved: v => Audio.setVolume(v)
+            onPressedCenter: Audio.toggleMute()
+        }
+
+        Display {
+            anchors.left: knob.right
+            anchors.leftMargin: 18
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            height: 96
+
+            Figure {
+                anchors.centerIn: parent
+                text: Audio.muted ? "--" : `${Math.round(Audio.volume * 100)}`
+                pixelSize: 58
+                color: parent.parent.ink
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: Audio.toggleMute()
+            }
+        }
+    }
+
     CardParts.Level {
+        visible: root.theme.style.module !== "facade"
         icon: Audio.muted ? "volume_off" : "volume_up"
         value: Audio.volume
         to: Audio.maxVolume

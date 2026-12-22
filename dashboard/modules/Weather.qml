@@ -28,8 +28,8 @@ ModuleBase {
     readonly property color softColor: onLcd ? Qt.alpha(theme.color.lcdInk ?? "#1A2410", 0.65) : theme.color.soft
     readonly property string screenFont: theme.font.lcd ?? theme.font.mono
     readonly property bool screenText: onLcd || vfdBlock
-    function plain(text: string): string {
-        return screenText ? Themes.screenText(theme, text) : text;
+    function plain(text: string, px: real): string {
+        return screenText ? Themes.screenText(theme, text, px) : text;
     }
 
     // modulaire: the green LCD under everything.
@@ -104,8 +104,8 @@ ModuleBase {
             fontSizeMode: Text.HorizontalFit
             minimumPixelSize: details.m.t3
             elide: Text.ElideRight
-            text: details.m.now ? details.m.plain(I18n.tr(Weather.condition(details.m.now.code))) : ""
-            font.family: details.m.screenText ? details.m.screenFont : details.m.theme.font.family
+            text: details.m.now ? details.m.plain(I18n.tr(Weather.condition(details.m.now.code)), details.m.t2) : ""
+            font.family: Themes.screenFont(theme, details.m.screenText ? details.m.screenFont : details.m.theme.font.family, details.m.t2)
             font.capitalization: details.m.screenText ? Font.AllUppercase : Font.MixedCase
             font.pixelSize: details.m.t2
             font.weight: Font.DemiBold
@@ -121,7 +121,7 @@ ModuleBase {
             minimumPixelSize: 10
             elide: Text.ElideRight
             text: details.m.today ? `↑${Weather.temp(details.m.today.max)}  ↓${Weather.temp(details.m.today.min)}` : ""
-            font.family: details.m.screenText ? details.m.screenFont : details.m.theme.font.family
+            font.family: Themes.screenFont(theme, details.m.screenText ? details.m.screenFont : details.m.theme.font.family, details.m.t3)
             font.pixelSize: details.m.t3
             font.features: ({ "tnum": 1 })
             color: details.m.softColor
@@ -135,8 +135,8 @@ ModuleBase {
             fontSizeMode: Text.HorizontalFit
             minimumPixelSize: Math.min(10, details.m.t4)
             elide: Text.ElideRight
-            text: details.m.plain(Weather.windLine)
-            font.family: details.m.screenText ? details.m.screenFont : details.m.theme.font.family
+            text: details.m.plain(Weather.windLine, details.m.t4 * 1.1)
+            font.family: Themes.screenFont(theme, details.m.screenText ? details.m.screenFont : details.m.theme.font.family, details.m.t4 * 1.1)
             font.pixelSize: details.m.t4 * 1.1
             font.features: ({ "tnum": 1 })
             color: details.m.softColor
@@ -164,8 +164,8 @@ ModuleBase {
                 wrapMode: Text.WordWrap
                 maximumLineCount: details.m.theme.font.segments ? 3 : 2
                 elide: Text.ElideRight
-                text: details.m.plain(Weather.rainText())
-                font.family: details.m.screenText ? details.m.screenFont : details.m.theme.font.family
+                text: details.m.plain(Weather.rainText(), details.m.t4 * 1.1)
+                font.family: Themes.screenFont(theme, details.m.screenText ? details.m.screenFont : details.m.theme.font.family, details.m.t4 * 1.1)
                 font.pixelSize: details.m.t4 * 1.1
                 font.weight: Weather.rainSoon === "dry" ? Font.Normal : Font.DemiBold
                 color: Weather.rainSoon === "dry" ? details.m.softColor : details.m.onLcd ? details.m.inkColor : (details.m.theme.color.signal ?? details.m.theme.color.accent)
@@ -180,7 +180,7 @@ ModuleBase {
             wetColor: details.m.onLcd ? details.m.inkColor : (details.m.theme.color.signal ?? details.m.theme.color.accent)
             dryColor: Qt.alpha(details.m.onLcd ? details.m.inkColor : details.m.theme.color.ink, 0.25)
             labelColor: details.m.softColor
-            fontFamily: details.m.screenText ? details.m.screenFont : details.m.theme.font.family
+            fontFamily: Themes.screenFont(details.m.theme, details.m.screenText ? details.m.screenFont : details.m.theme.font.family, details.m.t4 * 0.9)
             labelSize: details.m.t4 * 0.9
         }
 
@@ -189,8 +189,8 @@ ModuleBase {
             width: parent.width
             horizontalAlignment: details.align
             elide: Text.ElideRight
-            text: details.m.plain((Weather.location?.name ?? "") + (details.m.now?.station ? ` · ${I18n.tr("weather.stationAt", { time: I18n.locale.toString(new Date(details.m.now.stationTime), "HH:mm") })}` : ""))
-            font.family: details.m.screenText ? details.m.screenFont : details.m.theme.font.family
+            text: details.m.plain((Weather.location?.name ?? "") + (details.m.now?.station ? ` · ${I18n.tr("weather.stationAt", { time: I18n.locale.toString(new Date(details.m.now.stationTime), "HH:mm") })}` : ""), details.m.t4)
+            font.family: Themes.screenFont(theme, details.m.screenText ? details.m.screenFont : details.m.theme.font.family, details.m.t4)
             font.capitalization: details.m.screenText ? Font.AllUppercase : Font.MixedCase
             font.pixelSize: details.m.t4
             color: details.m.softColor
@@ -349,15 +349,18 @@ ModuleBase {
         // facade: the current block in its VFD.
         Display {
             visible: root.vfdBlock
-            x: wideCurrent.x - 10
-            y: Math.min(wideCurrent.y, wideDetails.y) - 10
-            width: wideDetails.x + wideDetails.width - wideCurrent.x + 20
-            height: Math.max(wideCurrent.height, wideDetails.height) + 20
+            // As tall as the hours' window beside it.
+            x: wideCurrent.x - bleed
+            width: wideDetails.x + wideDetails.width - wideCurrent.x + bleed + 10
+            height: parent.height
+            readonly property real bleed: Math.min(10, root.pad - 10)
         }
 
         Current {
             id: wideCurrent
             m: root
+            // Inside its window, even on small cells.
+            x: root.vfdBlock ? Math.max(0, 20 - root.pad) : 0
             anchors.verticalCenter: parent.verticalCenter
             // Never so big that fewer than 4 hours fit: the block is the
             // icon (0.97 × size with its gap) and the figure, measured in the
@@ -520,8 +523,8 @@ ModuleBase {
                     minimumPixelSize: 9
                     elide: Text.ElideRight
                     label: true
-                    text: dg.m.plain(dg.m.screenText ? modelData.label.toUpperCase() : modelData.label)
-                    font.family: dg.m.zoneFont
+                    text: dg.m.plain(dg.m.screenText ? modelData.label.toUpperCase() : modelData.label, dg.m.t4)
+                    font.family: Themes.screenFont(theme, dg.m.zoneFont, dg.m.t4)
                     font.pixelSize: dg.m.t4
                     color: dg.m.softColor
                 }
@@ -531,8 +534,8 @@ ModuleBase {
                     fontSizeMode: Text.HorizontalFit
                     minimumPixelSize: dg.m.t4
                     elide: Text.ElideRight
-                    text: modelData.value
-                    font.family: dg.m.zoneFont
+                    text: dg.m.plain(modelData.value, dg.m.t3 * 1.15)
+                    font.family: Themes.screenFont(theme, dg.m.zoneFont, dg.m.t3 * 1.15)
                     font.pixelSize: dg.m.t3 * 1.15
                     font.weight: Font.DemiBold
                     font.features: ({ "tnum": 1 })
@@ -631,7 +634,7 @@ ModuleBase {
                         anchors.horizontalCenter: parent.horizontalCenter
                         label: true
                         text: I18n.locale.toString(new Date(col.modelData.time), "HH")
-                        font.family: chart.m.zoneFont
+                        font.family: Themes.screenFont(theme, chart.m.zoneFont, chart.m.t4)
                         font.pixelSize: chart.m.t4
                         font.weight: col.index === 0 ? Font.Bold : Font.Normal
                         color: col.index === 0 ? chart.m.signalColor : chart.m.softColor
@@ -649,7 +652,7 @@ ModuleBase {
                     anchors.horizontalCenter: parent.horizontalCenter
                     y: chart.yOf(col.modelData.temp) - height - 8
                     text: Weather.temp(col.modelData.temp)
-                    font.family: chart.m.zoneFont
+                    font.family: Themes.screenFont(theme, chart.m.zoneFont, chart.m.t3)
                     font.pixelSize: chart.m.t3
                     font.features: ({ "tnum": 1 })
                     color: chart.m.inkColor
@@ -705,7 +708,7 @@ ModuleBase {
                     anchors.horizontalCenter: parent.horizontalCenter
                     anchors.bottom: parent.bottom
                     text: col.modelData.rain > 0 ? I18n.percent(col.modelData.rain / 100) : "–"
-                    font.family: chart.m.zoneFont
+                    font.family: Themes.screenFont(theme, chart.m.zoneFont, chart.m.t4)
                     font.pixelSize: chart.m.t4
                     color: col.wet ? chart.m.signalColor : chart.m.softColor
                 }
@@ -732,7 +735,7 @@ ModuleBase {
                 ThemedText {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: I18n.locale.dayName(new Date(modelData.time).getDay(), Locale.ShortFormat)
-                    font.family: dcol.m.zoneFont
+                    font.family: Themes.screenFont(theme, dcol.m.zoneFont, dcol.m.t3)
                     font.capitalization: dcol.m.screenText ? Font.AllUppercase : Font.Capitalize
                     font.pixelSize: dcol.m.t3
                     color: dcol.m.softColor
@@ -748,7 +751,7 @@ ModuleBase {
                 ThemedText {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: Weather.temp(modelData.max)
-                    font.family: dcol.m.zoneFont
+                    font.family: Themes.screenFont(theme, dcol.m.zoneFont, dcol.m.t3 * 1.15)
                     font.pixelSize: dcol.m.t3 * 1.15
                     font.weight: Font.DemiBold
                     font.features: ({ "tnum": 1 })
@@ -758,7 +761,7 @@ ModuleBase {
                 ThemedText {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: Weather.temp(modelData.min)
-                    font.family: dcol.m.zoneFont
+                    font.family: Themes.screenFont(theme, dcol.m.zoneFont, dcol.m.t3)
                     font.pixelSize: dcol.m.t3
                     font.features: ({ "tnum": 1 })
                     color: dcol.m.softColor
@@ -782,7 +785,7 @@ ModuleBase {
                     ThemedText {
                         anchors.verticalCenter: parent.verticalCenter
                         text: I18n.percent(dayRain.parent.modelData.rain / 100)
-                        font.family: dcol.m.zoneFont
+                        font.family: Themes.screenFont(theme, dcol.m.zoneFont, dcol.m.t4)
                         font.pixelSize: dcol.m.t4
                         color: dayRain.tone
                     }
@@ -814,8 +817,8 @@ ModuleBase {
                     width: parent.width * 0.16
                     elide: Text.ElideRight
                     // Segments are too wide for the long names.
-                    text: drow.m.plain(I18n.locale.dayName(new Date(dayRow.modelData.time).getDay(), drow.m.theme.font.segments ? Locale.ShortFormat : Locale.LongFormat))
-                    font.family: drow.m.zoneFont
+                    text: drow.m.plain(I18n.locale.dayName(new Date(dayRow.modelData.time).getDay(), drow.m.theme.font.segments ? Locale.ShortFormat : Locale.LongFormat), drow.m.t3)
+                    font.family: Themes.screenFont(theme, drow.m.zoneFont, drow.m.t3)
                     font.capitalization: drow.m.screenText ? Font.AllUppercase : Font.Capitalize
                     font.pixelSize: drow.m.t3
                     color: drow.m.inkColor
@@ -836,7 +839,7 @@ ModuleBase {
                     x: dayIcon.x + dayIcon.width + drow.m.gap * 0.5
                     width: drow.m.t3 * 3.4
                     text: dayRow.modelData.rain > 0 ? I18n.percent(dayRow.modelData.rain / 100) : ""
-                    font.family: drow.m.zoneFont
+                    font.family: Themes.screenFont(theme, drow.m.zoneFont, drow.m.t4 * 1.1)
                     font.pixelSize: drow.m.t4 * 1.1
                     color: dayRow.modelData.rain >= 50 ? drow.m.signalColor : drow.m.softColor
                 }
@@ -848,7 +851,7 @@ ModuleBase {
                     width: drow.m.t3 * 2.6
                     horizontalAlignment: Text.AlignRight
                     text: Weather.temp(dayRow.modelData.min)
-                    font.family: drow.m.zoneFont
+                    font.family: Themes.screenFont(theme, drow.m.zoneFont, drow.m.t3)
                     font.pixelSize: drow.m.t3
                     font.features: ({ "tnum": 1 })
                     color: drow.m.softColor
@@ -880,7 +883,7 @@ ModuleBase {
                     width: drow.m.t3 * 2.6
                     horizontalAlignment: Text.AlignRight
                     text: Weather.temp(dayRow.modelData.max)
-                    font.family: drow.m.zoneFont
+                    font.family: Themes.screenFont(theme, drow.m.zoneFont, drow.m.t3)
                     font.pixelSize: drow.m.t3
                     font.weight: Font.DemiBold
                     font.features: ({ "tnum": 1 })
@@ -965,8 +968,8 @@ ModuleBase {
                     wrapMode: Text.WordWrap
                     maximumLineCount: 2
                     elide: Text.ElideRight
-                    text: root.plain(Weather.rainText())
-                    font.family: root.zoneFont
+                    text: root.plain(Weather.rainText(), root.t3)
+                    font.family: Themes.screenFont(theme, root.zoneFont, root.t3)
                     font.pixelSize: root.t3
                     color: Weather.rainSoon === "dry" ? root.softColor : root.signalColor
                 }

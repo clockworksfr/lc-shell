@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import qs.components
+import qs.theme
 
 // Base of text blocks. `fullText` on a horizontal bar, `compactText` on a
 // vertical one (short, usually two lines: label then value), centered and
@@ -84,8 +85,8 @@ ThemedText {
     font.weight: sigil && sigilStyle === "phosphor" ? Font.Bold : sigil && sigilStyle === "led" ? Font.DemiBold : Font.Normal
     font.letterSpacing: sigil ? (sigilStyle === "phosphor" ? 1 : 0.6) : 0
     // Façade: a status that's off dims (the VFD's unlit segments).
-    // An unlit annunciator: the VFD's ghost (≈ 9 %).
-    opacity: sigil && sigilStyle === "phosphor" && level === "off" ? 0.12 : 1
+    // Still readable: it can be clicked.
+    opacity: sigil && sigilStyle === "phosphor" && level === "off" ? 0.45 : 1
 
     // The LCD window behind the text.
     Rectangle {
@@ -129,7 +130,7 @@ ThemedText {
         }
     }
     // (Every size: extended keeps one line, in the same mono capitals.)
-    font.family: lcd ? (theme.font.lcd ?? theme.font.mono) : microStatus ? theme.font.mono : theme.font.family
+    font.family: lcd ? Themes.screenFont(theme, theme.font.lcd ?? theme.font.mono, 15) : microStatus ? theme.font.mono : theme.font.family
     font.capitalization: lcd || microStatus || sigil ? Font.AllUppercase : Font.MixedCase
     lineHeight: stacked || microStack ? 0.9 : 1
     horizontalAlignment: Text.AlignHCenter

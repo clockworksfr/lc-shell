@@ -90,7 +90,8 @@ ModuleBase {
                 readonly property bool urgent: !!modelData.ws?.urgent
                 readonly property int windows: root.windowsOn(modelData.id)
                 readonly property bool busy: windows > 0
-                readonly property real figureSize: Math.min(height * 0.42, width * 0.42) * root.hk
+                // Façade: DSEG7 is 0.82 em wide; the digits fill their window.
+                readonly property real figureSize: root.look === "facade" ? Math.min(height * 0.56, width * 0.72 / (0.82 * Math.max(...root.slots.map(s => String(s.name).length))), root.heroMax) : Math.min(height * 0.42, width * 0.42) * root.hk
 
                 width: (grid.width - grid.spacing * (grid.columns - 1)) / grid.columns
                 height: (grid.height - grid.spacing * (grid.rows - 1)) / grid.rows
@@ -239,6 +240,8 @@ ModuleBase {
                     HeroText {
                         visible: root.look === "facade"
                         anchors.centerIn: parent
+                        // Slanted digits lean right of their box.
+                        anchors.horizontalCenterOffset: -cell.figureSize * 0.05
                         text: cell.modelData.name
                         pixelSize: cell.figureSize
                         ghost: false
@@ -418,7 +421,7 @@ ModuleBase {
                 ThemedText {
                     id: cardNumber
                     text: card.modelData.name
-                    font.family: card.onDisplay ? card.textFont : root.theme.font.display
+                    font.family: Themes.screenFont(theme, card.onDisplay ? card.textFont : root.theme.font.display, root.t2 * 1.2)
                     font.pixelSize: root.t2 * 1.2
                     font.weight: Font.Bold
                     color: card.active ? (card.onDisplay ? card.ink : root.theme.color.signal ?? root.theme.color.accent) : card.ink
@@ -481,7 +484,7 @@ ModuleBase {
                     width: parent.width
                     elide: Text.ElideRight
                     text: card.classes.join(" · ")
-                    font.family: card.textFont
+                    font.family: Themes.screenFont(theme, card.textFont, root.t4 * 1.1)
                     font.pixelSize: root.t4 * 1.1
                     color: card.soft
                 }

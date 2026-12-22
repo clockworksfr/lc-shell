@@ -184,7 +184,8 @@ ModuleBase {
         ColumnLayout {
             id: rows
 
-            readonly property real rowHeight: Math.max(root.t3 * 2.2, 30)
+            // A small strip: two rows rather than one.
+            readonly property real rowHeight: root.look === "facade" && root.ch < 90 ? 22 : Math.max(root.t3 * 2.2, 30)
             readonly property int count: Math.min(root.stats.length, Math.max(1, Math.floor((height + spacing) / (rowHeight + spacing))))
 
             anchors.fill: parent
@@ -210,7 +211,7 @@ ModuleBase {
                         label: true
                         text: line.modelData.label
                         // Matrix: too small for dots.
-                        font.family: root.look === "matrix" ? root.theme.font.mono : rowsDisplay.textFont
+                        font.family: Themes.screenFont(theme, root.look === "matrix" ? root.theme.font.mono : rowsDisplay.textFont, root.t4 * 1.2)
                         font.capitalization: root.look === "matrix" ? Font.AllUppercase : rowsDisplay.caps
                         font.pixelSize: root.t4 * 1.2
                         color: root.theme.color.soft
@@ -479,7 +480,7 @@ ModuleBase {
                 horizontalAlignment: Text.AlignHCenter
                 elide: Text.ElideRight
                 text: root.stats.map(s => `${s.label} ${Math.round(s.value * 100)}`).join("  ")
-                font.family: lcd.textFont
+                font.family: Themes.screenFont(theme, lcd.textFont, Math.min(root.t3, lcd.height * 0.5))
                 font.capitalization: lcd.caps
                 font.pixelSize: Math.min(root.t3, lcd.height * 0.5)
                 color: lcd.ink
@@ -618,7 +619,7 @@ ModuleBase {
                         width: parent.width
                         elide: Text.ElideRight
                         text: modelData
-                        font.family: ladderLcd.textFont
+                        font.family: Themes.screenFont(theme, ladderLcd.textFont, Math.min(root.t3, (ladderLcd.height - 20) / 2.9))
                         font.capitalization: Font.AllUppercase
                         font.pixelSize: Math.min(root.t3, (ladderLcd.height - 20) / 2.9)
                         font.weight: Font.Black
@@ -799,7 +800,7 @@ ModuleBase {
             ThemedText {
                 id: hzFigure
                 text: I18n.percent(hzone.value)
-                font.family: hzone.onDisplay ? hzone.textFont : (hzone.m.theme.font.display ?? hzone.m.theme.font.family)
+                font.family: Themes.screenFont(theme, hzone.onDisplay ? hzone.textFont : (hzone.m.theme.font.display ?? hzone.m.theme.font.family), hzone.m.t2)
                 font.pixelSize: hzone.m.t2
                 font.features: ({ "tnum": 1 })
                 color: hzone.onDisplay ? hzone.ink : hzone.m.theme.color.ink
@@ -812,7 +813,8 @@ ModuleBase {
                 width: Math.min(implicitWidth, hzHead.width - x)
                 elide: Text.ElideRight
                 text: I18n.tr("system.avgPeak", { avg: I18n.percent(hzone.m.average(hzone.values)), peak: I18n.percent(Math.max(0, ...hzone.values)) }) + (hzone.temp > 0 ? ` · ${Math.round(hzone.temp)}°` : "")
-                font.family: hzone.textFont
+                // A sentence: never in segments.
+                font.family: Themes.screenFont(theme, hzone.textFont, 0)
                 font.pixelSize: hzone.m.t4 * 1.1
                 font.features: ({ "tnum": 1 })
                 color: hzone.soft
@@ -905,7 +907,7 @@ ModuleBase {
 
                 ThemedText {
                     text: I18n.tr("system.memory", { used: I18n.number(SystemStats.memoryUsedGiB, 1), total: Math.round(SystemStats.memoryTotalGiB) })
-                    font.family: memZone.onDisplay ? memZone.textFont : (root.theme.font.display ?? root.theme.font.family)
+                    font.family: Themes.screenFont(theme, memZone.onDisplay ? memZone.textFont : (root.theme.font.display ?? root.theme.font.family), root.t2 * 0.8)
                     font.pixelSize: root.t2 * 0.8
                     font.features: ({ "tnum": 1 })
                     color: memZone.ink
@@ -956,14 +958,14 @@ ModuleBase {
                         ThemedText {
                             label: true
                             text: gpuZone.onDisplay ? modelData.label.toUpperCase() : modelData.label
-                            font.family: gpuZone.textFont
+                            font.family: Themes.screenFont(theme, gpuZone.textFont, root.t4)
                             font.pixelSize: root.t4
                             color: gpuZone.soft
                         }
 
                         ThemedText {
                             text: modelData.value
-                            font.family: gpuZone.onDisplay ? gpuZone.textFont : (root.theme.font.display ?? root.theme.font.family)
+                            font.family: Themes.screenFont(theme, gpuZone.onDisplay ? gpuZone.textFont : (root.theme.font.display ?? root.theme.font.family), root.t2 * 0.8)
                             font.pixelSize: root.t2 * 0.8
                             font.features: ({ "tnum": 1 })
                             color: gpuZone.ink
@@ -999,7 +1001,7 @@ ModuleBase {
                             width: parent.width - procCpu.width - root.gap
                             elide: Text.ElideRight
                             text: modelData.name
-                            font.family: procZone.onDisplay ? procZone.textFont : root.theme.font.mono
+                            font.family: Themes.screenFont(theme, procZone.onDisplay ? procZone.textFont : root.theme.font.mono, root.t3)
                             font.pixelSize: root.t3
                             color: procZone.ink
                         }
@@ -1009,7 +1011,7 @@ ModuleBase {
                             anchors.right: parent.right
                             anchors.verticalCenter: parent.verticalCenter
                             text: I18n.tr("format.percent", { value: I18n.number(modelData.cpu, 0) })
-                            font.family: procZone.textFont
+                            font.family: Themes.screenFont(theme, procZone.textFont, root.t3)
                             font.pixelSize: root.t3
                             font.features: ({ "tnum": 1 })
                             color: procZone.soft

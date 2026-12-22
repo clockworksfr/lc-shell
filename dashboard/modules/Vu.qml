@@ -519,7 +519,7 @@ ModuleBase {
                     anchors.bottom: parent.bottom
                     label: true
                     text: modelData
-                    font.family: spectrumZone.onDisplay ? spectrumZone.textFont : root.theme.font.mono
+                    font.family: Themes.screenFont(theme, spectrumZone.onDisplay ? spectrumZone.textFont : root.theme.font.mono, root.t4)
                     font.pixelSize: root.t4
                     color: spectrumZone.soft
                 }

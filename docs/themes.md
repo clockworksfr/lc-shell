@@ -159,21 +159,22 @@ A hi-fi amplifier front panel: metal case, condensed silk-screened labels, a VFD
 
 Extra roles: `caution` (saturation inside a screen), `keyTop` / `keyBottom` / `keyPressed` / `keyHighlight` / `keyEdge` / `keyInk` (metal keys, light aluminium in the light variant), `ledOn` / `ledOff`, `screen` / `screenEdge` (display windows), `caseTop` / `caseMid` / `caseBottom` / `caseEdge` / `caseFlat` (the bar's metal case gradient and edge, the frame's thin sides), `plate` (zone plates), and `card`, `cardBlock`, `cardBubble`, `cardInk`, `cardSoft` (hover cards, which use silk text on their own surfaces while keeping the VFD ink for displays, progress and sliders).
 
-- **Fonts**: IBM Plex Sans Condensed · IBM Plex Mono · DSEG7 Classic, bold italic, for large figures (narrowed: `heroScale` 0.74) · DSEG14 Classic for text inside displays and for lyrics, in uppercase. It has no accented letters and no leading: `font.segments` makes `Themes.screenText()` write text without accents and `ThemedText` space wrapped lines. Sizes 12 / 14 / 17 / 28.
+- **Fonts**: IBM Plex Sans Condensed · IBM Plex Mono · DSEG7 Classic, bold italic, for large figures (narrowed: `heroScale` 0.74) · DSEG14 Classic for text inside displays and for lyrics, in uppercase. It has no accented letters and no leading: `font.segments` makes `Themes.screenText()` write text without accents and `ThemedText` space wrapped lines; its spaces are tripled to part the words. Below 18 px (`Themes.screenFont`), and for sentences and artists, text takes Plex. Sizes 12 / 14 / 17 / 28.
 - **Shapes**: radii control 8, tile / panel / card 6; 2 px borders; cards hang straight under the bar (drawer fillet 0).
 - **Bar**: a centred front panel covering 66% of the edge (`length` 0.66), docked, height 44 (vertical 64), radius 6 on the corners away from the edge, opaque, border 2, padding 16, spacing 13, no screen corners. The case is a metal gradient with a black edge and a light top bevel, and each group sits on its own plate.
 - **Components**:
   - the bar clock in DSEG7;
   - workspaces as 7-segment digits in a VFD window, after a silk-screened label (active lit, occupied dim, empty unlit, urgent amber);
-  - statuses as phosphor sigils, dimmed to the ghost colour when off;
+  - statuses as phosphor sigils, at 45% when off;
   - large figures with unlit “88:88” segments behind them and a phosphor glow;
   - VFD display windows with static scan lines;
-  - module frames as front panels (metal gradient, bevels, four flat screws, silk title);
+  - module frames as front panels (metal gradient, bevels, four flat screws in the margin, silk title);
   - “inset” covers in a recessed black frame;
   - bar-graph gauges (unlit cells as ghosts);
-  - a cream VU dial with a damped needle (about 0.25 s) and a red zone from 0 to +3 dB;
+  - the sound card's volume as a rotary knob (`VolumeKnob`: turn, wheel, arrows, middle click mutes) beside a DSEG7 window;
+  - a VU dial, backlit amber in the dark variant and cream in the light one, with a damped needle (about 0.25 s) and a red zone from 0 to +3 dB;
   - segmented spectrum columns;
-  - hardware keys with a LED as buttons and quick-settings tiles (amber LED when on);
+  - metal keys with a LED as buttons and quick-settings tiles (amber LED when on; red is for alerts);
   - app icons tinted.
 
 ## 4. Modulaire

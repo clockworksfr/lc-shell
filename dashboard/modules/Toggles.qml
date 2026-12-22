@@ -282,7 +282,7 @@ ModuleBase {
                                 width: parent.width - x - 6
                                 elide: Text.ElideRight
                                 text: Audio.nodeName(devRow.modelData)
-                                font.family: devZone.textFont
+                                font.family: Themes.screenFont(theme, devZone.textFont, root.t3)
                                 font.pixelSize: root.t3
                                 color: devRow.current ? devZone.ink : devZone.soft
                             }

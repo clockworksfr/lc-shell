@@ -69,7 +69,7 @@ ModuleBase {
         visible: root.inner.y > root.pad + 1 && root.width >= width + 150
         // A small pill on the title row: surface fill,
         // line border, 12 px ink text with its "⌄".
-        x: root.width - width - 14
+        x: root.width - width - (root.theme.style.module === "facade" ? 28 : 14)
         y: 8
         width: chipRow.implicitWidth + 20
         height: 22
@@ -153,7 +153,7 @@ ModuleBase {
             ThemedText {
                 label: true
                 text: `${lane.glyph} ${lane.label}`
-                font.family: lane.onScreen ? lane.laneScreen.textFont : lane.m.theme.font.family
+                font.family: Themes.screenFont(theme, lane.onScreen ? lane.laneScreen.textFont : lane.m.theme.font.family, lane.m.t4)
                 font.pixelSize: lane.m.t4
                 color: lane.soft
             }
@@ -183,7 +183,7 @@ ModuleBase {
             ThemedText {
                 visible: lane.big
                 text: I18n.tr("system.avgPeak", { avg: I18n.bytes(lane.history.length ? lane.history.reduce((a, b) => a + b, 0) / lane.history.length : 0, true), peak: I18n.bytes(Math.max(0, ...lane.history), true) })
-                font.family: lane.onScreen ? lane.laneScreen.textFont : lane.m.theme.font.family
+                font.family: Themes.screenFont(theme, lane.onScreen ? lane.laneScreen.textFont : lane.m.theme.font.family, lane.m.t4 * 1.1)
                 font.pixelSize: lane.m.t4 * 1.1
                 font.features: ({ "tnum": 1 })
                 color: lane.soft
@@ -224,7 +224,7 @@ ModuleBase {
                     anchors.bottom: parent.bottom
                     label: true
                     text: modelData
-                    font.family: lane.onScreen ? lane.laneScreen.textFont : lane.m.theme.font.mono
+                    font.family: Themes.screenFont(theme, lane.onScreen ? lane.laneScreen.textFont : lane.m.theme.font.mono, lane.m.t4)
                     font.pixelSize: lane.m.t4
                     color: lane.soft
                 }

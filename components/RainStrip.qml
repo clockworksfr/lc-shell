@@ -29,6 +29,9 @@ Item {
 
     readonly property bool dotted: theme.style.module === "matrix"
 
+    // Façade: three VFD cells per step, lit from the bottom.
+    readonly property bool cells: theme.style.module === "facade"
+
     implicitHeight: 34
 
     // Matrix: four rows of dots, 1 / 2 / 3 / 4 lit (dry to heavy).
@@ -86,9 +89,43 @@ Item {
                 width: Math.max(2, (next - modelData.time) / root.span * root.width - 2)
                 // Dry: a thin line; light / moderate / heavy rain: 45 / 75 / 100 %.
                 height: modelData.level > 0 ? root.barsHeight * [0, 0.45, 0.75, 1][modelData.level] : 2
+                visible: !root.cells
                 anchors.bottom: parent.bottom
                 radius: Math.min(2, width / 2)
                 color: modelData.level > 0 ? root.wetColor : root.dryColor
+            }
+        }
+    }
+
+    Row {
+        id: cellRow
+
+        visible: root.cells
+        height: root.barsHeight
+        spacing: 2
+        readonly property int columns: Math.max(1, Math.floor((root.width + 2) / 12))
+
+        Repeater {
+            model: root.cells ? cellRow.columns : 0
+
+            Column {
+                id: cellColumn
+                required property int index
+                readonly property real at: root.start + (index + 0.5) / cellRow.columns * root.span
+                readonly property int level: root.steps.reduce((l, s) => s.time <= at ? s.level : l, 0)
+                spacing: 2
+
+                Repeater {
+                    model: 3
+
+                    Rectangle {
+                        required property int index
+                        width: (root.width + 2) / cellRow.columns - 2
+                        height: (cellRow.height - 4) / 3
+                        radius: 1
+                        color: 3 - index <= cellColumn.level ? root.wetColor : root.theme.color.ghost ?? Qt.alpha(root.theme.color.ink, 0.1)
+                    }
+                }
             }
         }
     }

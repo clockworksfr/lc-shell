@@ -12,6 +12,9 @@ Item {
     readonly property var theme: QsWindow.window?.theme ?? Themes.fallback
     property real db: -20
     property string channel: "L"
+    // Backlit in the dark variant, cream paper in the light one.
+    readonly property bool lit: theme.variant !== "light"
+    readonly property color red: lit ? "#A3150F" : "#CC3333"
 
     // −20..+3 dB over a 90° sweep (VU scale, roughly logarithmic).
     function angle(value: real): real {
@@ -30,7 +33,11 @@ Item {
         radius: 6
         border.width: 2
         border.color: "#111111"
-        gradient: Gradient {
+        color: root.lit ? "#3A2208" : "transparent"
+        gradient: root.lit ? null : cream
+
+        Gradient {
+            id: cream
             GradientStop {
                 position: 0
                 color: "#FFF3CF"
@@ -38,6 +45,56 @@ Item {
             GradientStop {
                 position: 1
                 color: "#CDB57B"
+            }
+        }
+    }
+
+    // Dark: the lamp behind the dial, warm at the bottom, fading to the
+    // corners.
+    Shape {
+        visible: root.lit
+        anchors.fill: parent
+        anchors.margins: 2
+        preferredRendererType: Shape.CurveRenderer
+
+        ShapePath {
+            strokeWidth: -1
+            startX: 0
+            startY: 0
+            fillGradient: RadialGradient {
+                centerX: face.width / 2
+                centerY: face.height * 0.86
+                focalX: centerX
+                focalY: centerY
+                centerRadius: Math.max(face.width * 0.66, face.height)
+                GradientStop {
+                    position: 0
+                    color: "#FFE3A0"
+                }
+                GradientStop {
+                    position: 0.55
+                    color: "#EDB95F"
+                }
+                GradientStop {
+                    position: 1
+                    color: "#B9772B"
+                }
+            }
+            PathLine {
+                x: face.width - 4
+                y: 0
+            }
+            PathLine {
+                x: face.width - 4
+                y: face.height - 4
+            }
+            PathLine {
+                x: 0
+                y: face.height - 4
+            }
+            PathLine {
+                x: 0
+                y: 0
             }
         }
     }
@@ -64,7 +121,8 @@ Item {
                 const ctx = getContext("2d");
                 ctx.clearRect(0, 0, width, height);
                 const marks = [-20, -10, -7, -5, -3, -2, -1, 0, 1, 2, 3];
-                const labels = [-20, -10, -5, 0, 3];
+                // Small dials: the ends and the zero.
+                const labels = scale.r < 75 ? [-20, 0, 3] : [-20, -10, -5, 0, 3];
                 ctx.textAlign = "center";
                 ctx.textBaseline = "middle";
                 ctx.font = `${Math.max(9, Math.round(scale.r * 0.11))}px "${root.theme.font.family}"`;
@@ -72,15 +130,15 @@ Item {
                     const a = (root.angle(v) - 90) * Math.PI / 180;
                     const long = v % 5 === 0 || v === 3;
                     const r1 = scale.r, r2 = scale.r - (long ? 10 : 6);
-                    ctx.strokeStyle = v > 0 ? "#CC3333" : "#222222";
+                    ctx.strokeStyle = v > 0 ? `${root.red}` : "#222222";
                     ctx.lineWidth = 2;
                     ctx.beginPath();
                     ctx.moveTo(scale.cx + Math.cos(a) * r1, scale.cy + Math.sin(a) * r1);
                     ctx.lineTo(scale.cx + Math.cos(a) * r2, scale.cy + Math.sin(a) * r2);
                     ctx.stroke();
                     if (labels.includes(v)) {
-                        ctx.fillStyle = v > 0 ? "#CC3333" : "#222222";
-                        const rl = scale.r - 22;
+                        ctx.fillStyle = v > 0 ? `${root.red}` : "#222222";
+                        const rl = scale.r - Math.min(22, scale.r * 0.3);
                         ctx.fillText(v > 0 ? `+${v}` : `${v}`, scale.cx + Math.cos(a) * rl, scale.cy + Math.sin(a) * rl);
                     }
                 }
@@ -94,7 +152,7 @@ Item {
 
             ShapePath {
                 fillColor: "transparent"
-                strokeColor: "#CC3333"
+                strokeColor: root.red
                 strokeWidth: Math.max(3, scale.r * 0.05)
                 PathAngleArc {
                     centerX: scale.cx
@@ -112,6 +170,7 @@ Item {
             // Between the figures' arc and the pivot, clear of "−5".
             y: scale.cy - scale.r * 0.45 - height / 2
             text: "VU"
+            visible: scale.r >= 60
             color: "#222222"
             font.family: root.theme.font.family
             font.weight: Font.Bold

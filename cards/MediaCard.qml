@@ -258,7 +258,7 @@ Column {
                     width: parent.width
                     elide: Text.ElideRight
                     text: line ? (line.text || "♪") : ""
-                    font.family: inScreen ? lyricScreen.textFont : root.theme.font.family
+                    font.family: Themes.screenFont(theme, inScreen ? lyricScreen.textFont : root.theme.font.family, modelData === 0 ? 15 : 13)
                     font.capitalization: inScreen ? Font.AllUppercase : Font.MixedCase
                     font.pixelSize: modelData === 0 ? 15 : 13
                     font.weight: modelData === 0 ? Font.DemiBold : Font.Normal

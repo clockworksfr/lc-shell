@@ -353,6 +353,7 @@ Grid {
                         anchors.margins: -5
                         cursorShape: Qt.PointingHandCursor
                         onClicked: Hyprland.dispatch(`hl.dsp.focus({ workspace = ${digit.modelData} })`)
+                        onWheel: wheel => Hyprland.dispatch(`hl.dsp.focus({ workspace = "${wheel.angleDelta.y > 0 ? "m-1" : "m+1"}" })`)
                     }
                 }
             }

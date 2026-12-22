@@ -49,7 +49,8 @@ ModuleBase {
                 const big = shown[i].index === current;
                 const px = big ? size * 1.25 : size;
                 const room = Math.max(1, w - (dotted ? px * 1.4 : 0));
-                const rows = Math.max(1, Math.ceil((advances[i] ?? 0) * px / 100 * (big ? 1.06 : 1) * 1.08 / room));
+                // Segments: wide words and spaces, ragged ends.
+                const rows = Math.max(1, Math.ceil((advances[i] ?? 0) * px / 100 * (big ? 1.06 : 1) * (theme.font.segments ? 1.25 : 1.08) / room));
                 total += rows * px * (theme.font.segments ? 1.45 : 1.3) + (i > 0 ? size * spacingFactor : 0);
             }
             if (total <= h)
@@ -204,8 +205,8 @@ ModuleBase {
                     rightPadding: leftPadding
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.Wrap
-                    text: Themes.screenText(root.theme, modelData.text)
-                    font.family: root.dotFont(root.theme.font.lyric ?? root.theme.font.family, root.lineSize * 1.25)
+                    text: Themes.screenText(root.theme, modelData.text, root.lineSize * 1.25)
+                    font.family: Themes.screenFont(root.theme, root.dotFont(root.theme.font.lyric ?? root.theme.font.family, root.lineSize * 1.25), root.lineSize * 1.25)
                     font.capitalization: root.theme.font.lyricCaps ? Font.AllUppercase : Font.MixedCase
                     font.pixelSize: distance === 0 ? root.lineSize * 1.25 : root.lineSize
                     font.weight: distance === 0 ? Font.DemiBold : Font.Normal
