@@ -9,7 +9,8 @@ import qs.services
 // Quick settings, for screens without the modules dashboard: network,
 // Bluetooth and the active modes (caffeine, do-not-disturb) side by side,
 // one click target. Click: the quick settings panel (switches, volume,
-// brightness, network and Bluetooth pages). Right click: the switches.
+// brightness, network and Bluetooth pages). Middle click: caffeine. Right
+// click: the switches.
 Item {
     id: root
 
@@ -80,7 +81,7 @@ Item {
         z: 1
         cursorShape: Qt.PointingHandCursor
         acceptedButtons: Qt.LeftButton | Qt.MiddleButton
-        onClicked: popup.toggle()
+        onClicked: mouse => mouse.button === Qt.MiddleButton ? Idle.setCaffeine(!Idle.caffeine, 0) : popup.toggle()
     }
 
     readonly property bool panelOpen: popup.visible

@@ -7,7 +7,7 @@ import qs.services
 import qs.theme
 
 // CPU and GPU (load, temperature, last minute), memory, the 3 busiest
-// processes. Click a process: nothing (read-only); the widget opens btop.
+// processes. Read-only: a middle click on the widget opens the monitor.
 Column {
     id: root
 
@@ -176,11 +176,7 @@ Column {
         }
     }
 
-    ThemedText {
-        width: parent.width
-        wrapMode: Text.WordWrap
-        text: I18n.tr("system.openMonitor")
-        color: root.theme.color.soft
-        font.pixelSize: root.theme.font.sizeS
+    CardParts.Footer {
+        hints: I18n.tr("card.hintsSystem")
     }
 }

@@ -4,7 +4,7 @@ import qs.services
 
 // Temperature and sky (hidden until a place is set in Settings ›
 // General). Compact: temperature; normal: + icon; extended: + condition.
-// Detail in the hover card.
+// Detail in the card (hover, or a click to pin it).
 TextWidget {
     id: root
 
@@ -24,4 +24,17 @@ TextWidget {
 
     icon: now ? Weather.icon(now.code, now.isDay) : ""
     iconText: !now ? "" : size === "extended" && !vertical ? `${Weather.temp(now.temp)} · ${I18n.tr(Weather.condition(now.code))}` : Weather.temp(now.temp)
+
+    // Left: the card, pinned.
+    MouseArea {
+        anchors.fill: parent
+        cursorShape: Qt.PointingHandCursor
+        onClicked: ShellState.pinCard(root)
+    }
+
+    readonly property bool panelOpen: false
+
+    function togglePanel(): void {
+        ShellState.pinCard(root);
+    }
 }

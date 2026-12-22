@@ -87,4 +87,9 @@ Column {
         value: Power.profile
         onPicked: value => Power.setProfile(value)
     }
+
+    CardParts.Footer {
+        page: "system"
+        pageName: I18n.tr("settings.page.system")
+    }
 }

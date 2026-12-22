@@ -18,6 +18,8 @@ Item {
     property color color: value > alarm ? theme.color.urgent : theme.color.accent
     // Inside a one-ink screen: lit cells take `color` (modulaire).
     property bool oneInk: false
+    // Follows a drag at once (Classic otherwise slides to its value).
+    property bool instant: false
     readonly property real v: Math.max(0, Math.min(1, value))
 
     implicitHeight: look === "modulaire" ? 10 : look === "facade" ? 10 : look === "matrix" ? 6 : 6
@@ -36,7 +38,7 @@ Item {
             color: root.color
             // Only in Classic (hidden elsewhere, it still animated).
             Behavior on width {
-                enabled: root.look === "classic"
+                enabled: root.look === "classic" && !root.instant
 
                 NumberAnimation {
                     duration: 300

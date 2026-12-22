@@ -6,7 +6,8 @@ import qs.services
 
 // The most important thing going on, else the time: screen sharing (red),
 // a microphone in use, the playing track, the time. Its card follows
-// (cards/DynamicIslandCard: media or clock).
+// (cards/DynamicIslandCard: media or clock): left click pins it, middle
+// click plays / pauses.
 TextWidget {
     id: root
 
@@ -35,9 +36,19 @@ TextWidget {
     iconText: fullText
     iconFilled: true
 
+    // Left: the card, pinned. Middle: play/pause. Wheel: another player
+    // (while one plays).
     MouseArea {
         anchors.fill: parent
-        cursorShape: root.activity === "media" ? Qt.PointingHandCursor : Qt.ArrowCursor
-        onClicked: if (root.activity === "media") Players.togglePlaying()
+        cursorShape: Qt.PointingHandCursor
+        acceptedButtons: Qt.LeftButton | Qt.MiddleButton
+        onClicked: mouse => mouse.button === Qt.MiddleButton ? Players.togglePlaying() : ShellState.pinCard(root)
+        onWheel: wheel => root.activity === "media" && Players.wheel(wheel.angleDelta.y)
+    }
+
+    readonly property bool panelOpen: false
+
+    function togglePanel(): void {
+        ShellState.pinCard(root);
     }
 }

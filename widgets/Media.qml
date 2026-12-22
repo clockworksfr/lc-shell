@@ -5,8 +5,8 @@ import qs.i18n
 import qs.services
 
 // Active MPRIS player. Hidden when there is none.
-// Left click: play/pause, middle click: switch player; right click: its
-// menu (play, next, previous, other player).
+// Left click: its card, middle click: play/pause, wheel: switch player;
+// right click: its menu (play, next, previous, other player).
 // Options: maxWidth (px, default 400). On a vertical bar: state glyph only.
 TextWidget {
     id: root
@@ -32,7 +32,7 @@ TextWidget {
     readonly property var player: Players.active
     readonly property bool shown: player !== null
 
-    // What a click does, like the icon. "❚❚" rather than U+23F8, which
+    // What a middle click does, like the icon. "❚❚" rather than U+23F8, which
     // renders as a color emoji.
     readonly property string glyph: player?.isPlaying ? "❚❚" : "▶"
     readonly property string track: [player?.trackArtist, player?.trackTitle].filter(s => !!s).join(" — ") || player?.identity || ""
@@ -50,15 +50,18 @@ TextWidget {
     iconFilled: true
     iconText: size === "compact" || vertical ? "" : track
 
+    // Left: the card, pinned. Middle: play/pause. Wheel: another player.
     MouseArea {
         anchors.fill: parent
         cursorShape: Qt.PointingHandCursor
         acceptedButtons: Qt.LeftButton | Qt.MiddleButton
-        onClicked: mouse => {
-            if (mouse.button === Qt.LeftButton)
-                Players.togglePlaying();
-            else
-                Players.cycle();
-        }
+        onClicked: mouse => mouse.button === Qt.MiddleButton ? Players.togglePlaying() : ShellState.pinCard(root)
+        onWheel: wheel => Players.wheel(wheel.angleDelta.y)
+    }
+
+    readonly property bool panelOpen: false
+
+    function togglePanel(): void {
+        ShellState.pinCard(root);
     }
 }

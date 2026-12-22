@@ -20,7 +20,7 @@ Column {
     readonly property string look: theme.style.module ?? "classic"
     readonly property var player: Players.active
     readonly property bool keys: look === "facade" || look === "modulaire"
-    readonly property real ratio: Math.min(1, (player?.position ?? 0) / Math.max(1, player?.length ?? 1))
+    readonly property real ratio: Math.min(1, seek.position / Math.max(1, player?.length ?? 1))
 
     function time(seconds: real): string {
         const s = Math.max(0, Math.floor(seconds));
@@ -96,7 +96,7 @@ Column {
         }
     }
 
-    // Progress in the theme's language; click to seek.
+    // Progress in the theme's language; press or drag to seek.
     Column {
         visible: (root.player?.lengthSupported ?? false) && root.player.length > 0 && root.player.length < 86400
         width: parent.width
@@ -195,12 +195,10 @@ Column {
                 }
             }
 
-            MouseArea {
+            SeekArea {
+                id: seek
                 anchors.fill: parent
-                anchors.margins: -8
-                enabled: root.player?.canSeek ?? false
-                cursorShape: Qt.PointingHandCursor
-                onClicked: mouse => root.player.position = Math.max(0, Math.min(1, (mouse.x - 8) / (width - 16))) * root.player.length
+                player: root.player
             }
         }
 
@@ -210,7 +208,7 @@ Column {
 
             ThemedText {
                 id: elapsed
-                text: root.time(root.player?.position ?? 0)
+                text: root.time(seek.position)
                 color: root.theme.color.soft
                 font.family: root.theme.font.mono
                 font.pixelSize: 11
@@ -219,7 +217,7 @@ Column {
 
             ThemedText {
                 anchors.right: parent.right
-                text: `−${root.time((root.player?.length ?? 0) - (root.player?.position ?? 0))}`
+                text: `−${root.time((root.player?.length ?? 0) - seek.position)}`
                 color: root.theme.color.soft
                 font.family: root.theme.font.mono
                 font.pixelSize: 11
@@ -454,5 +452,10 @@ Column {
                 }
             }
         }
+    }
+
+    CardParts.Footer {
+        visible: !!root.player
+        hints: I18n.tr(Players.list.length > 1 ? "card.hintsMediaPlayers" : "card.hintsMedia")
     }
 }

@@ -132,4 +132,9 @@ Column {
         color: Weather.stale || Weather.failed ? root.theme.color.warn : root.theme.color.soft
         font.pixelSize: root.theme.font.sizeS
     }
+
+    CardParts.Footer {
+        page: "weather"
+        pageName: I18n.tr("settings.page.weather")
+    }
 }

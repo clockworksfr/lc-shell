@@ -50,11 +50,28 @@ Singleton {
     // A pinned player that went away: back to automatic.
     onListChanged: if (pinned && !list.includes(pinned)) auto()
 
-    function cycle(): void {
+    function cycle(step = 1): void {
         if (list.length < 2)
             return;
         const index = list.indexOf(active);
-        pinned = list[(index + 1) % list.length];
+        pinned = list[(index + step + list.length) % list.length];
+    }
+
+    // A widget's wheel: one player per notch (touchpads send many small
+    // steps, a fast spin several notches).
+    property real wheelSum: 0
+    property real wheelAt: 0
+    function wheel(delta: real): void {
+        const now = Date.now();
+        if (now - wheelAt < 200)
+            return;
+        wheelSum = wheelSum * delta < 0 ? delta : wheelSum + delta;
+        if (Math.abs(wheelSum) < 120)
+            return;
+        const step = wheelSum > 0 ? -1 : 1;
+        wheelSum = 0;
+        wheelAt = now;
+        cycle(step);
     }
 
     Instantiator {

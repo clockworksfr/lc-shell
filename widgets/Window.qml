@@ -115,4 +115,17 @@ Item {
             color: root.lcd ? (root.vfd ? root.theme.color.ink : "#C6F37A") : root.theme?.color.soft ?? color
         }
     }
+
+    // Left: the card, pinned.
+    MouseArea {
+        anchors.fill: parent
+        cursorShape: Qt.PointingHandCursor
+        onClicked: ShellState.pinCard(root)
+    }
+
+    readonly property bool panelOpen: false
+
+    function togglePanel(): void {
+        ShellState.pinCard(root);
+    }
 }

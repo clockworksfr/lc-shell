@@ -131,7 +131,7 @@ ModuleBase {
     readonly property bool mini: (shape === "wide" || shape === "strip") && ch < 130 && cw < 520
 
     function time(seconds: real): string {
-        const s = Math.max(0, Math.round(seconds));
+        const s = Math.max(0, Math.floor(seconds));
         return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
     }
 
@@ -240,7 +240,8 @@ ModuleBase {
         }
     }
 
-    // Progress with times, or a "live" bar for streams.
+    // Progress with times (press or drag to seek), or a "live" bar for
+    // streams.
     component Progress: Column {
         id: progress
 
@@ -254,10 +255,20 @@ ModuleBase {
 
         Gauge {
             width: parent.width
-            value: progress.m.timed ? progress.m.position / Math.max(1, progress.m.length) : 1
+            value: progress.m.timed ? seek.position / Math.max(1, progress.m.length) : 1
             oneInk: progress.onDisplay
             color: progress.onDisplay && progress.m.theme.style.module === "modulaire" ? progress.ink : progress.m.timed ? (progress.m.theme.color.signal ?? progress.m.theme.color.accent) : Qt.alpha(progress.m.theme.color.soft, 0.6)
             alarm: 2
+            instant: seek.held
+
+            SeekArea {
+                id: seek
+                anchors.fill: parent
+                // On the amber screen: its own ink.
+                bubble: progress.onDisplay && progress.m.theme.style.module === "modulaire" ? progress.ink : theme.color.ink
+                bubbleInk: progress.onDisplay && progress.m.theme.style.module === "modulaire" ? "#241203" : theme.color.surface
+                player: progress.m.timed ? progress.m.player : null
+            }
         }
 
         Item {
@@ -266,7 +277,7 @@ ModuleBase {
             height: progress.m.t4 * 1.3
 
             ThemedText {
-                text: progress.m.timed ? progress.m.time(progress.m.position) : I18n.tr("media.live")
+                text: progress.m.timed ? progress.m.time(seek.position) : I18n.tr("media.live")
                 label: !progress.m.timed
                 font.family: progress.m.theme.font.mono
                 font.pixelSize: progress.m.t4
@@ -278,7 +289,7 @@ ModuleBase {
             ThemedText {
                 anchors.right: parent.right
                 visible: progress.m.timed
-                text: `−${progress.m.time(progress.m.length - progress.m.position)}`
+                text: `−${progress.m.time(progress.m.length - seek.position)}`
                 font.family: progress.m.theme.font.mono
                 font.pixelSize: progress.m.t4
                 font.features: ({ "tnum": 1 })
@@ -509,6 +520,10 @@ ModuleBase {
             Transport {
                 m: root
                 span: root.modKeys ? parent.width : 0
+                // The keys follow the column, they never hold it open (it
+                // couldn't get narrower again).
+                Layout.fillWidth: root.modKeys
+                Layout.preferredWidth: root.modKeys ? 0 : -1
                 // Never cut at the bottom: bounded by the height and width.
                 size: root.modKeys ? root.modKeyHeight : Math.min(root.buttonSize, root.ch * 0.22, (root.cw * 0.64) / (3.9 * root.keyAspect))
             }

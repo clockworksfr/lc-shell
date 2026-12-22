@@ -5,10 +5,21 @@ import qs.i18n
 import qs.services
 
 // CPU load (compact), + GPU (normal), + temperatures and memory
-// (extended). Red above 90 %. Click: the system monitor
-// (system.monitorCommand, default kitty -e btop). Detail in the card.
+// (extended). Red above 90 %. Left click: the card; middle click: the
+// system monitor (system.monitorCommand, default kitty -e btop).
 TextWidget {
     id: root
+
+    // Right-click menu (the bar's widget menu).
+    readonly property var contextActions: [{ id: "monitor", icon: "memory", text: I18n.tr("ctx.monitor") }]
+    function contextAction(id: string): void {
+        if (id === "monitor")
+            openMonitor();
+    }
+
+    function openMonitor(): void {
+        Quickshell.execDetached(Config.get("system.monitorCommand") ?? ["kitty", "-e", "btop"]);
+    }
 
     // The load changes every second: never move the neighbours.
     stableWidth: true
@@ -31,9 +42,17 @@ TextWidget {
     icon: "memory"
     iconText: size === "compact" || vertical ? `${Math.round(SystemStats.cpu * 100)}` : fullText
 
+    // Left: the card, pinned. Middle: the system monitor.
     MouseArea {
         anchors.fill: parent
         cursorShape: Qt.PointingHandCursor
-        onClicked: Quickshell.execDetached(Config.get("system.monitorCommand") ?? ["kitty", "-e", "btop"])
+        acceptedButtons: Qt.LeftButton | Qt.MiddleButton
+        onClicked: mouse => mouse.button === Qt.MiddleButton ? root.openMonitor() : ShellState.pinCard(root)
+    }
+
+    readonly property bool panelOpen: false
+
+    function togglePanel(): void {
+        ShellState.pinCard(root);
     }
 }

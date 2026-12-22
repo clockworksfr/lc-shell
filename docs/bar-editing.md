@@ -56,10 +56,11 @@ How the bar's layout is stored, how edit mode changes it, and how hover cards be
   - While a card is open, or was closed less than 600 ms ago, another widget's card shows without delay.
   - The drawer **does not close** in between: it slides and resizes to the new widget (theme `base` duration) while the content cross-fades.
 - **Closing**: when the pointer leaves, the card stays for 250 ms (time to reach it) and then slides back into the bar; the pointer on the card keeps it open.
-- **Click**: clicking a widget either **pins** its card or opens the widget's panel, depending on the widget:
-  - clock, volume, network, Wi-Fi, Bluetooth and modes pin their card;
-  - battery, quick settings, lights and notifications toggle a panel;
-  - some widgets act directly: media plays / pauses, workspaces focus the clicked workspace, and system runs `system.monitorCommand` (`kitty -e btop` by default).
+- **Click**: the same button does the same thing on every widget: left (or a touch) opens and keeps open, middle is the quick action, the wheel changes a value, right is the widget's menu.
+  - left pins the card; battery, quick settings, lights and notifications toggle a panel instead;
+  - middle: volume mutes, media and the dynamic island play / pause, network toggles the VPN, Wi-Fi and Bluetooth their power, modes and quick settings caffeine, notifications Do Not Disturb, and system runs `system.monitorCommand` (`kitty -e btop` by default);
+  - wheel: volume, media player, traffic source, calendar month, workspace;
+  - two widgets act directly: workspaces focus the clicked workspace, and tray icons keep their application's own clicks.
 
   A pinned card stays open until a click outside, Esc, or another click on the widget, and takes the keyboard when needed. Opening a widget's panel closes its card.
 - **Surface**: one card surface per bar, a layer surface running along the bar's side.
@@ -80,7 +81,7 @@ How the bar's layout is stored, how edit mode changes it, and how hover cards be
 |---|---|
 | **Workspaces** | Active workspace of this screen: window count and a schematic of its windows at the screen's proportions (focused window outlined); then the screen's other workspaces. |
 | **Clock** | Date and week number, time with seconds, month calendar; arrows or the scroll wheel for other months, a click on the month goes back to today. |
-| **Media** | The theme's cover (84 px) beside the source, title and “Artist · Album”; seekable progress with times; three lines of lyrics (inside the theme's display in Façade and Modulaire); previous / play / next; one chip per player. |
+| **Media** | The theme's cover (84 px) beside the source, title and “Artist · Album”; progress with times, to press or drag; three lines of lyrics (inside the theme's display in Façade and Modulaire); previous / play / next; one chip per player. |
 | **Volume** | Volume, outputs, per-application volumes, input (live level meter, devices). |
 | **Network** | Connection, live download/upload with a 60 s graph, local address. |
 | **Wi-Fi** | Power, the 4 strongest networks; joining a known or open network takes one click (a new secured network: Settings › Network, for its password). |
@@ -88,7 +89,7 @@ How the bar's layout is stored, how edit mode changes it, and how hover cards be
 | **Battery** | Level, state, time left, 6 h history, power profile. |
 | **Notifications** | Count, Do Not Disturb, the 3 latest (grouped by app), “Clear all”. |
 | **Tray** | For the hovered icon: icon, name, status, tooltip, the first actions of its menu as chips, “Open” and “Menu”. Opened without a hovered icon (IPC): every item, one line each. |
-| **System** | CPU and GPU (load, temperature, last minute), memory, the 3 busiest processes. Read-only (the widget opens the system monitor). |
+| **System** | CPU and GPU (load, temperature, last minute), memory, the 3 busiest processes. Read-only (a middle click on the widget opens the system monitor). |
 | **Weather** | Large temperature, condition, feels-like, wind; next 6 hours with chance of rain; place, source and time of the reading (with its date when old). |
 | **Active window** | App, workspace and screen, full title, the app's other windows (click to go there), actions (float, fullscreen, pin, move to a workspace, close; close asks for a second click). Titles are hidden while the screen is shared. |
 | **Modes** | Caffeine and Do Not Disturb (a switch each, with durations under the active one), presentation (both at once). |
@@ -108,6 +109,6 @@ Cards are drawn with the theme's components:
 
 ## Notes on some widgets
 
-- `system`: CPU (compact), + GPU (normal), + temperatures and RAM (extended); red when CPU or GPU load goes above 90%. Click runs `system.monitorCommand` (default `kitty -e btop`).
-- `dynamicIsland`: the most important current activity, otherwise the time: screen sharing (red), microphone in use by an app, track playing (click = play / pause). Its card follows suit.
+- `system`: CPU (compact), + GPU (normal), + temperatures and RAM (extended); red when CPU or GPU load goes above 90%. A middle click runs `system.monitorCommand` (default `kitty -e btop`).
+- `dynamicIsland`: the most important current activity, otherwise the time: screen sharing (red), microphone in use by an app, track playing (middle click = play / pause). Its card follows suit.
 - `tray`: one card per hovered icon.
