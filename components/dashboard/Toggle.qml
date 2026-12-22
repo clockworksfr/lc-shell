@@ -45,7 +45,13 @@ Item {
     readonly property real m: Math.min(width, look === "matrix" ? pill.height : height)
     // Sizes per theme: matrix from the pill's height,
     // modulaire's Michroma smaller, the others from the tile.
-    readonly property real labelSize: look === "matrix" ? clamp(14, pill.height * 0.27, 16)
+    // Matrix: the labels beside it, all at the size of the longest one.
+    property var peers: []
+    readonly property int longest: Math.max(label.length, ...peers.map(p => p.length))
+    readonly property real endPad: Math.max(pill.height * 0.18, bare ? 0 : trailing)
+    readonly property real pillRoom: pill.width - pill.height * 0.24 - Math.min(iconSize, pill.height * 0.5) - pill.height * 0.12 - endPad
+    // (Space Mono: 0.612 em, plus the letter spacing.)
+    readonly property real labelSize: look === "matrix" ? clamp(11, pillRoom / (longest * 0.645), clamp(14, pill.height * 0.27, 16))
         : look === "modulaire" ? clamp(11, m * 0.1, 16)
         : clamp(15, m * 0.17, 24)
     readonly property real iconSize: look === "matrix" ? pill.height * 0.34 : clamp(22, m * 0.3, 46)
@@ -252,11 +258,11 @@ Item {
 
         Row {
             // Centered in what the trailing mark leaves.
-            readonly property real endPad: Math.max(pill.height * 0.25, root.bare ? 0 : root.trailing)
+            readonly property real endPad: root.endPad
 
             anchors.centerIn: parent
-            anchors.horizontalCenterOffset: -(endPad - pill.height * 0.25) / 2
-            spacing: pill.height * 0.16
+            anchors.horizontalCenterOffset: -(endPad - pill.height * 0.18) / 2
+            spacing: pill.height * 0.12
 
             Icon {
                 id: pillIcon
@@ -271,7 +277,7 @@ Item {
             // (two lines of data: "SALON / 70 %").
             Column {
                 // Measured apart (the texts' own widths follow the column).
-                readonly property real room: pill.width - pill.height * (root.trailing > 0 ? 0.25 : 0.35) - pillIcon.width - pill.height * 0.16 - parent.endPad
+                readonly property real room: root.pillRoom
 
                 visible: !root.bare
 

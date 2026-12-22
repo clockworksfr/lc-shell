@@ -51,6 +51,11 @@ Item {
     readonly property real t3: poster ? clamp(28, m * 0.021, 32) : large ? clamp(24, m * 0.026, 28) : clamp(13, m * 0.075, 24)
     readonly property real t4: poster ? clamp(17, m * 0.014, 20) : large ? clamp(15, m * 0.017, 17) : clamp(10, m * 0.055, 15)
     readonly property real hk: theme.font.heroScale ?? 1
+    // Dot letters (Matrix) need 18 px to read: smaller text takes the plain
+    // family.
+    function dotFont(family: string, px: real): string {
+        return theme.style.module === "matrix" && family === theme.font.lyric && px < 18 ? theme.font.family : family;
+    }
     // The main figure's cap on big cells (else it would fill them).
     readonly property real heroMax: poster ? clamp(240, m * 0.24, 440) : large ? clamp(140, m * 0.22, 280) : Infinity
     // Pointer / touch target size.

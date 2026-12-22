@@ -6,7 +6,7 @@ import qs.theme
 
 // Rain within the hour, step by step (the local site's umbrellas, 5–10 min;
 // Open-Meteo's quarter hours): one bar per step, as long as the step and as
-// tall as the rain (dry: a thin line), the times under it.
+// tall as the rain (dry: a thin line), the times under it. Matrix: dots.
 Item {
     id: root
 
@@ -27,14 +27,55 @@ Item {
     readonly property real span: Math.max(1, end - start)
     readonly property real barsHeight: height - labels.height - 3
 
+    readonly property bool dotted: theme.style.module === "matrix"
+
     implicitHeight: 34
+
+    // Matrix: four rows of dots, 1 / 2 / 3 / 4 lit (dry to heavy).
+    Row {
+        id: dots
+
+        visible: root.dotted
+        height: root.barsHeight
+        readonly property real cell: Math.max(4, height / 4)
+        readonly property int columns: Math.max(1, Math.floor(root.width / cell))
+
+        Repeater {
+            model: root.dotted ? dots.columns : 0
+
+            Column {
+                id: dotColumn
+                required property int index
+                readonly property real at: root.start + (index + 0.5) / dots.columns * root.span
+                readonly property int level: root.steps.reduce((l, s) => s.time <= at ? s.level : l, 0)
+
+                Repeater {
+                    model: 4
+
+                    Item {
+                        required property int index
+                        width: root.width / dots.columns
+                        height: dots.height / 4
+
+                        Rectangle {
+                            anchors.centerIn: parent
+                            width: Math.min(parent.width, parent.height) * 0.64
+                            height: width
+                            radius: width / 2
+                            color: 3 - parent.index <= dotColumn.level && dotColumn.level > 0 ? root.wetColor : Qt.alpha(root.theme.color.ink, 3 === parent.index ? 0.3 : 0.1)
+                        }
+                    }
+                }
+            }
+        }
+    }
 
     Item {
         width: parent.width
         height: root.barsHeight
 
         Repeater {
-            model: root.steps
+            model: root.dotted ? 0 : root.steps
 
             Rectangle {
                 required property var modelData

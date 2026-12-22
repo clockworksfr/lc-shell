@@ -39,7 +39,7 @@ ModuleBase {
     ]
     readonly property bool ringLook: look === "modulaire" || look === "matrix"
     readonly property string layout: shape === "tiny" ? "tiny"
-        : (look === "modulaire" || look === "constellation") && shape === "wide" && ch < 130 ? "strip"
+        : (look === "modulaire" || look === "constellation" || look === "matrix") && shape === "wide" && ch < 130 ? "strip"
         : look === "modulaire" && (shape !== "strip" || ch >= 150) ? "ladders"
         : shape === "strip" && !(ringLook && ch >= 150) ? "strip"
         : look === "constellation" && shape !== "narrow" ? "orbits"
@@ -209,8 +209,9 @@ ModuleBase {
                         Layout.preferredWidth: root.t3 * 2.8
                         label: true
                         text: line.modelData.label
-                        font.family: rowsDisplay.textFont
-                        font.capitalization: rowsDisplay.caps
+                        // Matrix: too small for dots.
+                        font.family: root.look === "matrix" ? root.theme.font.mono : rowsDisplay.textFont
+                        font.capitalization: root.look === "matrix" ? Font.AllUppercase : rowsDisplay.caps
                         font.pixelSize: root.t4 * 1.2
                         color: root.theme.color.soft
                     }
@@ -231,7 +232,7 @@ ModuleBase {
                             anchors.right: parent.right
                             text: I18n.percent(line.modelData.value)
                             glow: false
-                            pixelSize: root.t3 * 1.3
+                            pixelSize: root.t3 * (root.look === "matrix" ? 1.6 : 1.3)
                             color: line.modelData.value > 0.9 ? root.theme.color.urgent : root.theme.color.ink
                         }
 
@@ -431,16 +432,17 @@ ModuleBase {
 
                                 Figure {
                                     anchors.horizontalCenter: parent.horizontalCenter
-                                    text: I18n.percent(knob.modelData.value)
+                                    text: `${Math.round(knob.modelData.value * 100)}`
                                     glow: false
-                                    pixelSize: knob.size * 0.16
+                                    pixelSize: knob.size * 0.3
+                                    color: knob.modelData.value > 0.9 ? (root.theme.color.alert ?? root.theme.color.urgent) : root.theme.color.ink
                                 }
 
                                 ThemedText {
                                     anchors.horizontalCenter: parent.horizontalCenter
                                     label: true
-                                    text: knob.modelData.label
-                                    font.pixelSize: root.t4
+                                    text: `${knob.modelData.label} %`
+                                    font.pixelSize: Math.max(11, Math.min(root.t4, knob.size * 0.11))
                                     color: root.theme.color.soft
                                 }
                             }

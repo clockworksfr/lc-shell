@@ -10,6 +10,7 @@ import qs.theme
 // Click to focus, wheel to move to the previous/next one.
 // Look follows theme.style.workspaces: "labels" | "dots" (the active dot
 // is a pill, lying on a horizontal bar, standing on a vertical one).
+// Matrix: that pill slides from a workspace to the next.
 Grid {
     id: root
 
@@ -33,6 +34,9 @@ Grid {
     // "sequencer" (Modulaire): a sequencer step per
     // workspace, a round LED (active orange, urgent red, occupied dim
     // amber, empty brown) and its number in Barlow Condensed.
+    readonly property bool slides: numbered && !sequencer
+    readonly property int activeIndex: numberedIds.findIndex(id => workspaces.find(w => w.id === id)?.active ?? false)
+    readonly property Item activeItem: numberedItems.count > 0 && activeIndex >= 0 ? numberedItems.itemAt(activeIndex) : null
     readonly property bool sequencer: theme.style.workspaces === "sequencer"
     // "segments" (Façade): a silk "CANAL" label, then a
     // VFD window with one 7-segment digit per workspace (active lit,
@@ -50,17 +54,22 @@ Grid {
     readonly property int cell: (crossSize > 0 ? crossSize : theme.bar.height - theme.space.s)
 
     columns: vertical ? 1 : segments ? 2 : Math.max(1, numbered ? numberedIds.length : workspaces.length)
-    spacing: sequencer ? 16 : numbered ? 14 : dots ? theme.space.s : theme.space.xs
+    spacing: sequencer ? 16 : numbered ? 10 : dots ? theme.space.s : theme.space.xs
     horizontalItemAlignment: Grid.AlignHCenter
     verticalItemAlignment: Grid.AlignVCenter
 
     Repeater {
-        model: root.numbered ? root.numberedIds : []
+        id: numberedItems
+
+        // A count, not the list: the items (and the sliding pill) stay when
+        // a workspace appears or goes.
+        model: root.numbered ? root.numberedIds.length : 0
 
         Item {
             id: numberedItem
 
-            required property int modelData
+            required property int index
+            readonly property int modelData: root.numberedIds[index] ?? 0
             readonly property var ws: root.workspaces.find(w => w.id === modelData) ?? null
             readonly property bool active: ws?.active ?? false
             readonly property color ink: ws?.urgent ? root.theme.color.urgent
@@ -68,6 +77,53 @@ Grid {
                 : ws ? root.theme.color.ink
                 : root.theme.color.line
             readonly property color led: ws?.urgent ? "#FF3B30" : active ? "#E8742A" : ws ? "#7A4A2A" : "#3B2A24"
+
+            // The pill lies in the first item (a child of the grid would take
+            // a cell), over the others.
+            z: index === 0 ? 1 : 0
+
+            Rectangle {
+                id: slider
+
+                readonly property Item target: numberedItem.index === 0 && root.slides ? root.activeItem : null
+                property bool placed: false
+
+                visible: !!target
+                x: target ? target.x - numberedItem.x : 0
+                y: (parent.height - height) / 2
+                width: 13
+                height: 6
+                radius: 3
+                color: target?.ink ?? "transparent"
+                onTargetChanged: if (target) Qt.callLater(() => slider.placed = true)
+
+                // Its halo: a blurred copy behind it.
+                Rectangle {
+                    z: -1
+                    anchors.fill: parent
+                    visible: Qt.color(root.theme.color.glow ?? "#00000000").a > 0
+                    radius: parent.radius
+                    color: parent.color
+                    layer.enabled: visible
+                    layer.effect: MultiEffect {
+                        autoPaddingEnabled: true
+                        shadowEnabled: true
+                        shadowColor: root.theme.color.glow ?? "transparent"
+                        shadowBlur: 0.9
+                        blurMax: 14
+                        shadowHorizontalOffset: 0
+                        shadowVerticalOffset: 0
+                    }
+                }
+
+                Behavior on x {
+                    enabled: slider.placed && !Motion.reduced
+                    NumberAnimation {
+                        duration: Motion.ms(root.theme, "slow", root.screen?.name ?? "")
+                        easing.type: Easing.OutCubic
+                    }
+                }
+            }
 
             implicitWidth: numberedRow.implicitWidth
             implicitHeight: numberedRow.implicitHeight
@@ -77,9 +133,9 @@ Grid {
             // (a layer inside the row looped its layout).
             Rectangle {
                 z: -1
-                visible: (numberedItem.active || !!numberedItem.ws?.urgent) && (root.sequencer || Qt.color(root.theme.color.glow ?? "#00000000").a > 0)
-                x: numberedRow.x + dot.x
-                y: numberedRow.y + dot.y
+                visible: ((numberedItem.active && !root.slides) || (!!numberedItem.ws?.urgent && !numberedItem.active)) && (root.sequencer || Qt.color(root.theme.color.glow ?? "#00000000").a > 0)
+                x: numberedRow.x + dotSlot.x + dot.x
+                y: numberedRow.y + dotSlot.y + dot.y
                 width: dot.width
                 height: dot.height
                 radius: dot.radius
@@ -100,27 +156,31 @@ Grid {
             id: numberedRow
             spacing: root.sequencer ? 5 : 6
 
+            // The pill's width whether it's there or not: nothing moves.
+            Item {
+                id: dotSlot
+                anchors.verticalCenter: parent.verticalCenter
+                width: root.sequencer ? 14 : 13
+                height: dot.height
+
             Rectangle {
                 id: dot
-                anchors.verticalCenter: parent.verticalCenter
-                width: root.sequencer ? 14 : numberedItem.active ? 13 : 6
+                anchors.centerIn: parent
+                visible: root.sequencer || !numberedItem.active
+                width: root.sequencer ? 14 : 6
                 height: root.sequencer ? 14 : 6
                 radius: height / 2
                 color: root.sequencer ? numberedItem.led : numberedItem.ink
                 border.width: root.sequencer ? 1 : 0
                 border.color: "#66000000"
-
-                Behavior on width {
-                    NumberAnimation {
-                        duration: Motion.reduced ? 0 : root.theme.motion.duration
-                        easing.type: Easing.OutCubic
-                    }
-                }
+            }
             }
 
             ThemedText {
                 anchors.verticalCenter: parent.verticalCenter
                 text: numberedItem.modelData
+                // The same width in bold: nothing moves.
+                width: root.sequencer ? implicitWidth : Math.ceil(font.pixelSize * 0.62 * String(numberedItem.modelData).length)
                 color: root.sequencer ? root.theme.color.ink : numberedItem.ink
                 font.family: root.sequencer ? root.theme.font.family : root.theme.font.mono
                 font.pixelSize: root.sequencer ? 18 : 12

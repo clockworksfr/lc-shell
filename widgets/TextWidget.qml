@@ -66,7 +66,7 @@ ThemedText {
             dot = `<span style="color:${theme.color.signal ?? theme.color.urgent}">●</span> `;
             parts[1] = parts[1].slice(1).trim();
         }
-        return `<span style="font-size:${Math.round(theme.font.sizeS * 0.82)}px; color:${theme.color.soft}">${esc(parts[0])}</span><br>${dot}${esc(parts.slice(1).join(" "))}`;
+        return `<span style="font-size:${Math.round(theme.font.sizeS * 0.9)}px; color:${theme.color.soft}">${esc(parts[0])}</span><br>${dot}${esc(parts.slice(1).join(" "))}`;
     }
 
     label: stacked && !microStack

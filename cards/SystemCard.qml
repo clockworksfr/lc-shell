@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.components
+import qs.components.dashboard
 import qs.i18n
 import qs.services
 import qs.theme
@@ -123,7 +124,15 @@ Column {
             }
         }
 
+        // Matrix: a line of dots.
+        Gauge {
+            visible: root.theme.style.module === "matrix"
+            width: parent.width
+            value: SystemStats.memory
+        }
+
         Rectangle {
+            visible: root.theme.style.module !== "matrix"
             width: parent.width
             height: 6
             radius: 3

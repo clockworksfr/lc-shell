@@ -128,6 +128,7 @@ ModuleBase {
                 plain: modelData.id === "more" || !!modelData.placeholder
                 icon: modelData.icon
                 label: modelData.label
+                peers: root.shown.map(t => t.label)
                 sub: modelData.sub
                 on: modelData.on
                 onTapped: root.activate(modelData.id)

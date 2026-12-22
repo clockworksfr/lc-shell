@@ -159,6 +159,7 @@ ModuleBase {
                     anchors.rightMargin: slot.dual ? 4 : 0
                     icon: slot.isMore ? "more_horiz" : HueBridge.roomIcon(slot.room?.cls ?? "")
                     label: slot.isMore ? I18n.tr("hue.more") : slot.room?.name ?? ""
+                    peers: HueBridge.rooms.map(r => r.name)
                     sub: slot.isMore ? I18n.tr("hue.moreSub") : slot.room?.on ? I18n.percent(slot.room.brightness / 100) : I18n.tr("hue.off")
                     on: !slot.isMore && !!slot.room?.on
                     plain: slot.isMore

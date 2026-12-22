@@ -247,6 +247,8 @@ Monochrome with dot-matrix numerals and a white accent the user can change, in t
 Ink is the default accent, and `signal` touches (today, the active workspace, play, progress head, slider handle) follow the chosen one. Red is kept for alerts.
 
 - **Fonts**: Space Grotesk · Space Mono · Doto Matrix (static Doto, round dots) for large figures (`heroScale` 0.8) and lyrics. Base sizes.
+- **Dots**: data is drawn in dots (gauges, rings, curves, rain); text only from 18 px up (`ModuleBase.dotFont`), smaller text and secondary lines take Space Grotesk. A load above 90 % turns red.
+- **Workspaces**: the active pill slides from one to the next, in the bar and in the module.
 - **Shapes**: pill-shaped controls (radius 999); tiles, panels and cards radius 28; 1 px outlines; drawer fillet 12.
 - **Bar**: full and docked, height 40 (vertical 56), opaque, no border, spacing 22, screen corners 32. **Frame on** by default (thickness 10, inner radius 24, no outline).
 - **Components**:

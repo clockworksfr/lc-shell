@@ -553,6 +553,7 @@ ModuleBase {
         readonly property real hi: Math.max(...list.map(h => h.temp))
         readonly property real headH: chart.m.t4 * 1.4 + chart.m.t2 * 1.1 + 8
         readonly property real rainH: Math.max(24, height * 0.16)
+        readonly property bool rainInDots: chart.m.theme.style.module === "matrix"
         // The curve's band, between the icons and the rain bars.
         readonly property real bandTop: headH + chart.m.t3 * 1.6
         readonly property real bandBottom: height - rainH - chart.m.t4 * 1.6
@@ -655,7 +656,41 @@ ModuleBase {
                 }
 
                 // Rain chance: a bar from the bottom, its figure under it.
+                // Matrix: five rows of dots, one per 20 %.
+                Grid {
+                    id: rainDots
+
+                    readonly property real cell: (chart.rainH - 10) / 5
+                    readonly property int across: Math.max(2, Math.floor(Math.min(chart.step * 0.5, 40) / cell))
+
+                    visible: chart.rainInDots
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.bottom: rainLabel.top
+                    anchors.bottomMargin: 4
+                    columns: across
+
+                    Repeater {
+                        model: chart.rainInDots ? rainDots.across * 5 : 0
+
+                        Item {
+                            required property int index
+                            readonly property int level: 5 - Math.floor(index / rainDots.across)
+                            width: rainDots.cell
+                            height: rainDots.cell
+
+                            Rectangle {
+                                anchors.centerIn: parent
+                                width: parent.width * 0.64
+                                height: width
+                                radius: width / 2
+                                color: parent.level <= Math.ceil(col.modelData.rain / 20) ? (col.wet ? chart.m.signalColor : Qt.alpha(chart.m.inkColor, 0.4)) : Qt.alpha(chart.m.inkColor, 0.08)
+                            }
+                        }
+                    }
+                }
+
                 Rectangle {
+                    visible: !chart.rainInDots
                     anchors.horizontalCenter: parent.horizontalCenter
                     anchors.bottom: rainLabel.top
                     anchors.bottomMargin: 4

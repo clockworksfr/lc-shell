@@ -203,10 +203,11 @@ ModuleBase {
                 maximumLineCount: track.brief ? 1 : 2
                 wrapMode: track.brief ? Text.NoWrap : Text.Wrap
                 text: track.screenText(track.m.player?.trackTitle || track.m.player?.identity || "")
-                font.family: track.textFont
+                font.family: track.m.dotFont(track.textFont, titleSize)
                 font.capitalization: track.caps
                 // A bit smaller: more of the title fits before the ellipsis.
-                font.pixelSize: track.m.t2 * (track.big ? 0.98 : 0.8)
+                readonly property real titleSize: track.m.t2 * (track.big ? 0.98 : 0.8)
+                font.pixelSize: titleSize
                 font.weight: Font.DemiBold
                 color: track.ink
             }
@@ -215,7 +216,8 @@ ModuleBase {
                 Layout.fillWidth: true
                 elide: Text.ElideRight
                 text: track.screenText(track.m.player?.trackArtist ?? "")
-                font.family: track.textFont
+                // Matrix: dots for the title alone.
+                font.family: track.m.theme.style.module === "matrix" ? track.m.theme.font.family : track.textFont
                 font.capitalization: track.caps
                 font.pixelSize: track.m.t3 * (track.big ? 1 : 0.9)
                 color: track.soft

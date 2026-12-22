@@ -205,7 +205,7 @@ ModuleBase {
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.Wrap
                     text: Themes.screenText(root.theme, modelData.text)
-                    font.family: root.theme.font.lyric ?? root.theme.font.family
+                    font.family: root.dotFont(root.theme.font.lyric ?? root.theme.font.family, root.lineSize * 1.25)
                     font.capitalization: root.theme.font.lyricCaps ? Font.AllUppercase : Font.MixedCase
                     font.pixelSize: distance === 0 ? root.lineSize * 1.25 : root.lineSize
                     font.weight: distance === 0 ? Font.DemiBold : Font.Normal

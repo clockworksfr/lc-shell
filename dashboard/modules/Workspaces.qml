@@ -149,6 +149,7 @@ ModuleBase {
 
                 // matrix: an outlined pill.
                 Rectangle {
+                    id: wsPill
                     visible: root.look === "matrix"
                     anchors.centerIn: parent
                     height: Math.min(parent.height, Math.max(56, Math.min(96, parent.height * 0.7)))
@@ -156,14 +157,14 @@ ModuleBase {
                     radius: height / 2
                     color: "transparent"
                     border.width: 1
-                    border.color: cell.urgent ? "#E5323A" : cell.active ? root.theme.color.ink : root.theme.color.line
+                    border.color: cell.urgent ? "#E5323A" : cell.active && !root.slides ? root.theme.color.ink : root.theme.color.line
                 }
 
                 // LED (modulaire, matrix).
                 Rectangle {
-                    visible: root.look === "modulaire" || root.look === "matrix"
+                    visible: root.look === "modulaire" || (root.look === "matrix" && !(cell.active && root.slides))
                     anchors.horizontalCenter: parent.horizontalCenter
-                    y: parent.height * (root.look === "matrix" ? 0.24 : 0.14)
+                    y: root.look === "matrix" ? wsPill.y + wsPill.height * 0.16 : parent.height * 0.14
                     width: root.look === "matrix" && cell.active ? 22 : root.look === "matrix" ? 8 : 10
                     height: root.look === "matrix" ? 8 : 10
                     radius: height / 2
@@ -248,11 +249,11 @@ ModuleBase {
                         visible: root.look !== "facade"
                         anchors.horizontalCenter: parent.horizontalCenter
                         anchors.verticalCenter: parent.verticalCenter
-                        anchors.verticalCenterOffset: root.look === "constellation" ? cell.height * 0.26 : root.look === "modulaire" || root.look === "matrix" ? cell.height * 0.08 : 0
+                        anchors.verticalCenterOffset: root.look === "constellation" ? cell.height * 0.26 : root.look === "modulaire" ? cell.height * 0.08 : root.look === "matrix" ? wsPill.height * 0.11 : 0
                         text: cell.modelData.name
                         font.family: root.look === "classic" ? root.theme.font.display : root.look === "modulaire" ? root.theme.font.family : root.look === "matrix" ? root.theme.font.display : root.theme.font.family
                         font.weight: root.look === "constellation" ? Font.Light : root.look === "modulaire" ? Font.DemiBold : Font.Bold
-                        font.pixelSize: root.look === "constellation" ? cell.figureSize * 0.55 : root.look === "modulaire" ? Math.min(22, cell.figureSize * 0.7) : cell.figureSize * (root.look === "matrix" ? 0.75 : 1)
+                        font.pixelSize: root.look === "constellation" ? cell.figureSize * 0.55 : root.look === "modulaire" ? Math.min(22, cell.figureSize * 0.7) : root.look === "matrix" ? Math.min(wsPill.height * 0.5, wsPill.width * 0.5) : cell.figureSize
                         color: root.look === "classic" ? (cell.active ? root.theme.color.onAccent : root.theme.color.ink)
                             : root.look === "modulaire" ? "#EFEDE6"
                             : root.look === "matrix" ? (cell.active || cell.busy ? root.theme.color.ink : root.theme.color.soft)
@@ -279,6 +280,77 @@ ModuleBase {
                         }
                     }
                 }
+            }
+        }
+    }
+
+    // Matrix: the active outline and its light slide to the new workspace.
+    readonly property bool slides: look === "matrix" && !large && shape !== "tiny"
+
+    Rectangle {
+        id: activePill
+
+        readonly property int index: root.slides ? root.slots.findIndex(s => s.ws?.active) : -1
+        readonly property int line: Math.floor(Math.max(0, index) / root.columns)
+        readonly property int column: Math.max(0, index) % root.columns
+        readonly property real cellW: (grid.width - grid.spacing * (root.columns - 1)) / root.columns
+        readonly property real cellH: (grid.height - grid.spacing * (grid.rows - 1)) / grid.rows
+        // Not on the first placement, nor while the cell is resized.
+        property bool moving: false
+        onIndexChanged: {
+            moving = index >= 0 && visible;
+            settled.restart();
+        }
+
+        visible: index >= 0
+        // The cells' pill (above).
+        height: Math.min(cellH, Math.max(56, Math.min(96, cellH * 0.7)))
+        width: Math.min(cellW, height * 1.6)
+        x: column * (cellW + grid.spacing) + (cellW - width) / 2
+        y: line * (cellH + grid.spacing) + (cellH - height) / 2
+        radius: height / 2
+        color: "transparent"
+        border.width: 1
+        border.color: root.theme.color.ink
+
+        Timer {
+            id: settled
+            interval: 400
+            onTriggered: activePill.moving = false
+        }
+
+        Behavior on x {
+            enabled: activePill.moving && !Motion.reduced
+            NumberAnimation {
+                duration: Motion.ms(root.theme, "slow", root.screen?.name ?? "")
+                easing.type: Easing.OutCubic
+            }
+        }
+        Behavior on y {
+            enabled: activePill.moving && !Motion.reduced
+            NumberAnimation {
+                duration: Motion.ms(root.theme, "slow", root.screen?.name ?? "")
+                easing.type: Easing.OutCubic
+            }
+        }
+
+        Rectangle {
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: parent.height * 0.16
+            width: 22
+            height: 8
+            radius: 4
+            color: root.theme.color.ink
+
+            layer.enabled: Qt.color(root.theme.color.glow ?? "#00000000").a > 0
+            layer.effect: MultiEffect {
+                autoPaddingEnabled: true
+                shadowEnabled: true
+                shadowColor: root.theme.color.glow ?? "transparent"
+                shadowBlur: 0.81
+                blurMax: 15
+                shadowHorizontalOffset: 0
+                shadowVerticalOffset: 0
             }
         }
     }
