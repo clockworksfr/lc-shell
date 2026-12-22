@@ -2,6 +2,7 @@ import QtQuick
 import qs.widgets
 import qs.components
 import qs.services
+import qs.theme
 
 // One zone of the bar (left/start, center, right/end): a row (horizontal
 // bar) or column (vertical bar) of groups; each group is an island in
@@ -99,13 +100,13 @@ Item {
 
                 Behavior on growStart {
                     NumberAnimation {
-                        duration: zone.theme.motion.duration
+                        duration: Motion.reduced ? 0 : zone.theme.motion.duration
                         easing.type: Easing.OutCubic
                     }
                 }
                 Behavior on growEnd {
                     NumberAnimation {
-                        duration: zone.theme.motion.duration
+                        duration: Motion.reduced ? 0 : zone.theme.motion.duration
                         easing.type: Easing.OutCubic
                     }
                 }

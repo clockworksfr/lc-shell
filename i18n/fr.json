@@ -999,5 +999,6 @@
   "settings.shotDir.keywords": "capture dossier screenshot",
   "settings.touch.keywords": "tactile doigt",
   "settings.windowBorders.keywords": "contour cadre fenêtre",
-  "settings.configFile.keywords": "json fichier export"
+  "settings.configFile.keywords": "json fichier export",
+  "settings.undoAccent": "Couleur d'accent modifiée"
 }

@@ -37,17 +37,14 @@ Column {
         return [...new Set(positions.map(p => p === "left" || p === "right" ? "vertical" : "horizontal"))];
     }
 
-    function saveBar(bar: var, text: string): void {
+    function saveBar(bar: var, text: string, group: string): void {
         const change = () => {
             if (targetScreen)
                 Config.setScreen(targetScreen, "bar", Object.keys(bar).length > 0 ? bar : undefined);
             else
                 Config.set("modes.normal.bar", bar);
         };
-        if (text)
-            Settings.track([targetScreen ? "screens" : "modes.normal.bar"], text, change);
-        else
-            change();
+        Settings.track([targetScreen ? "screens" : "modes.normal.bar"], text, change, group);
     }
 
     // User settings only: the defaults are merged under them.
@@ -63,8 +60,8 @@ Column {
             bar.themes = bar.themes ?? {};
             bar.themes[barTheme.id] = Object.assign({}, bar.themes[barTheme.id] ?? {}, { [key]: value });
         }
-        // Not while the opacity slides.
-        saveBar(bar, key === "opacity" ? "" : I18n.tr("settings.undoBar"));
+        // One undo for the whole slide of the opacity.
+        saveBar(bar, I18n.tr("settings.undoBar"), key === "opacity" ? "opacity" : "");
     }
 
     // Back to the theme's own look: this theme's values and older ones made
@@ -78,7 +75,7 @@ Column {
             if (Object.keys(bar.themes).length === 0)
                 delete bar.themes;
         }
-        saveBar(bar, I18n.tr("settings.undoBarReset"));
+        saveBar(bar, I18n.tr("settings.undoBarReset"), "");
     }
 
     spacing: theme.space.s

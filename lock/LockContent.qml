@@ -97,7 +97,7 @@ Item {
                 target: rise
                 property: "y"
                 to: 0
-                duration: 320
+                duration: Motion.reduced ? 0 : 320
                 easing.type: Easing.OutCubic
             }
         }
@@ -105,10 +105,10 @@ Item {
         // Wrong password: a short shake.
         SequentialAnimation {
             id: shake
-            NumberAnimation { target: rise; property: "x"; to: -12; duration: 50 }
-            NumberAnimation { target: rise; property: "x"; to: 10; duration: 70 }
-            NumberAnimation { target: rise; property: "x"; to: -6; duration: 70 }
-            NumberAnimation { target: rise; property: "x"; to: 0; duration: 60 }
+            NumberAnimation { target: rise; property: "x"; to: -12; duration: Motion.reduced ? 0 : 50 }
+            NumberAnimation { target: rise; property: "x"; to: 10; duration: Motion.reduced ? 0 : 70 }
+            NumberAnimation { target: rise; property: "x"; to: -6; duration: Motion.reduced ? 0 : 70 }
+            NumberAnimation { target: rise; property: "x"; to: 0; duration: Motion.reduced ? 0 : 60 }
         }
 
         Connections {

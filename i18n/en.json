@@ -996,5 +996,6 @@
   "settings.shotDir.keywords": "capture folder screenshot",
   "settings.touch.keywords": "touchscreen finger",
   "settings.windowBorders.keywords": "outline frame window",
-  "settings.configFile.keywords": "json file export"
+  "settings.configFile.keywords": "json file export",
+  "settings.undoAccent": "Accent color changed"
 }

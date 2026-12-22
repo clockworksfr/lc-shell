@@ -36,14 +36,14 @@ Item {
     Accessible.checked: selected
     Accessible.onPressAction: picked()
 
-    // In use: a ring in the ink; under the pointer or focused: fainter.
+    // In use: a ring in the ink; under the pointer: fainter.
     Rectangle {
         anchors.fill: view
         anchors.margins: -4
         radius: view.radius + 4
         color: "transparent"
         border.width: 2
-        border.color: root.selected ? root.theme.color.ink : root.activeFocus ? root.theme.color.accent : area.containsMouse ? Qt.alpha(root.theme.color.ink, 0.3) : "transparent"
+        border.color: root.selected ? root.theme.color.ink : area.containsMouse ? Qt.alpha(root.theme.color.ink, 0.3) : "transparent"
     }
 
     Rectangle {
@@ -256,6 +256,17 @@ Item {
                     }
                 }
             }
+        }
+    }
+
+    // Focused by the keyboard.
+    Item {
+        anchors.fill: view
+
+        FocusRing {
+            control: root
+            radius: view.radius + 4
+            gap: 8
         }
     }
 

@@ -73,13 +73,19 @@ Singleton {
     // { text, run } or null.
     property var undoable: null
 
-    function offerUndo(text: string, run: var): void {
-        undoable = { text: text, run: run };
+    function offerUndo(text: string, run: var, group: string): void {
+        undoable = { text: text, run: run, group: group };
         undoTimer.restart();
     }
 
-    // Runs `change` and offers to put these user settings back.
-    function track(paths: var, text: string, change: var): void {
+    // Runs `change` and offers to put these user settings back. Changes in
+    // a row of the same `group` (a slider moving) are undone together.
+    function track(paths: var, text: string, change: var, group: string): void {
+        if (group && undoable?.group === group) {
+            change();
+            undoTimer.restart();
+            return;
+        }
         const read = path => path.split(".").reduce((o, k) => o?.[k], Config.user);
         const before = paths.map(path => {
             const value = read(path);
@@ -92,7 +98,7 @@ Singleton {
         offerUndo(text, () => {
             for (const [path, value] of before)
                 Config.set(path, value);
-        });
+        }, group ?? "");
     }
 
     function undo(): void {

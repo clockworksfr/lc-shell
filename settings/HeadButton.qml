@@ -14,12 +14,21 @@ Rectangle {
 
     signal clicked
 
-    width: 32
-    height: 32
-    radius: 16
+    width: Math.max(32, theme.hit)
+    height: width
+    radius: width / 2
+    activeFocusOnTab: true
+    Keys.onSpacePressed: clicked()
+    Keys.onReturnPressed: clicked()
+    Accessible.onPressAction: clicked()
     color: headArea.containsMouse ? head.theme.color.surface3 : "transparent"
     Accessible.role: Accessible.Button
     Accessible.name: name
+
+    FocusRing {
+        gap: 0
+        radius: head.radius
+    }
 
     Icon {
         anchors.centerIn: parent

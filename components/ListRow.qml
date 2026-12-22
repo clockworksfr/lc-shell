@@ -17,6 +17,13 @@ Rectangle {
 
     signal clicked
 
+    activeFocusOnTab: true
+    Keys.onSpacePressed: clicked()
+    Keys.onReturnPressed: clicked()
+    Accessible.role: Accessible.Button
+    Accessible.name: [title, subtitle, trailing].filter(t => t).join(", ")
+    Accessible.onPressAction: clicked()
+
     width: parent?.width ?? 0
     implicitHeight: Math.max(theme.hit, column.implicitHeight + theme.space.s * 2)
     radius: theme.radius.control
@@ -58,6 +65,11 @@ Rectangle {
         text: root.trailing
         color: root.theme.color.soft
         font.pixelSize: root.theme.font.sizeS
+    }
+
+    FocusRing {
+        control: root
+        gap: 0
     }
 
     MouseArea {

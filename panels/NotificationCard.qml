@@ -104,7 +104,7 @@ Rectangle {
         }
 
         SequentialAnimation on opacity {
-            running: root.mod && root.critical
+            running: root.mod && root.critical && !Motion.reduced
             loops: Animation.Infinite
             PropertyAction {
                 value: 1

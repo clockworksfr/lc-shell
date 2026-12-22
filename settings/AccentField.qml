@@ -17,6 +17,10 @@ Field {
     readonly property bool custom: !!current && !presets.some(p => p.toLowerCase() === current.toLowerCase())
     property bool open: false
 
+    function choose(accent: string): void {
+        Settings.track([`appearance.accents.${themeId}`], I18n.tr("settings.undoAccent"), () => Themes.setAccent(themeId, accent), `accent:${themeId}`);
+    }
+
     component Swatch: Item {
         id: swatch
 
@@ -25,14 +29,20 @@ Field {
         property string name
         signal tapped
 
-        width: 30
-        height: 30
+        width: Math.max(30, root.theme.hit)
+        height: width
+        activeFocusOnTab: true
+        Keys.onSpacePressed: tapped()
+        Keys.onReturnPressed: tapped()
+        Accessible.onPressAction: tapped()
         Accessible.role: Accessible.RadioButton
         Accessible.name: name
         Accessible.checked: selected
 
         Rectangle {
-            anchors.fill: parent
+            anchors.centerIn: parent
+            width: 30
+            height: 30
             radius: 15
             color: "transparent"
             border.width: swatch.selected ? 2 : 0
@@ -47,6 +57,11 @@ Field {
             color: swatch.fill
             border.width: 1
             border.color: root.theme.color.line
+        }
+
+        FocusRing {
+            radius: 15
+            gap: 1
         }
 
         MouseArea {
@@ -66,7 +81,7 @@ Field {
                 fill: root.own
                 selected: !root.current
                 name: I18n.tr("settings.accentTheme")
-                onTapped: Themes.setAccent(root.themeId, "")
+                onTapped: root.choose("")
             }
 
             Repeater {
@@ -77,7 +92,7 @@ Field {
                     fill: modelData
                     selected: modelData.toLowerCase() === root.current.toLowerCase()
                     name: modelData
-                    onTapped: Themes.setAccent(root.themeId, modelData)
+                    onTapped: root.choose(modelData)
                 }
             }
 
@@ -113,7 +128,7 @@ Field {
                 val = c.hsvValue;
             }
             function apply(): void {
-                Themes.setAccent(root.themeId, Themes.hex(Qt.hsva(hue, sat, val, 1)));
+                root.choose(Themes.hex(Qt.hsva(hue, sat, val, 1)));
             }
 
             visible: root.open
@@ -242,7 +257,7 @@ Field {
                     const value = /^#?([0-9a-f]{6})$/i.exec(text.trim());
                     invalid = !value;
                     if (value)
-                        Themes.setAccent(root.themeId, `#${value[1]}`);
+                        root.choose(`#${value[1]}`);
                 }
             }
         }

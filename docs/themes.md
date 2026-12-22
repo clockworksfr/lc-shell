@@ -59,6 +59,22 @@ Theme-only keys: `caseColor` (a case colour instead of `surface`), `rails` (perf
 | `ghostDigits` | unlit segments (“88:88”) behind large figures |
 | `scanlines`, `screws`, `brushed` | VFD scan lines, screws on module plates, brushed aluminium |
 
+## Controls
+
+The shared controls (`components/`: Button, Choice, Switch, Slider, TextField, ListRow) behave the same everywhere and are drawn in each theme's language:
+
+| | Button, Choice | Switch | TextField | Keyboard focus |
+|---|---|---|---|---|
+| Classic | filled segments | pill | filled | a line |
+| Constellation | the accents' gradient | gradient, stars when off | filled, outlined | a line and its halo |
+| Façade | metal keys with a LED | a metal key uncovering an amber lamp | the display | amber line |
+| Modulaire | molded keys, orange when chosen | a lever beside its LED | a small LCD | orange line |
+| Matrix | outlined pills, filled when chosen | outlined pill, dots | outlined pill | a ring of dots |
+
+- Tab goes from control to control, Space or Enter presses, arrows change a choice or a slider. A click doesn't take the focus, so the ring (`FocusRing`) only shows with the keyboard.
+- Heights follow `theme.hit` (48 px on touch screens).
+- With reduced motion, knobs and rows change place without sliding.
+
 ## 1. Classic (default)
 
 Clean and neutral: soft rounded shapes, a jade accent, floating islands.

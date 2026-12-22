@@ -24,6 +24,20 @@ Item {
 
     signal moved(real value)
 
+    function step(by: real): void {
+        moved(Math.max(from, Math.min(to, value + by)));
+    }
+
+    activeFocusOnTab: true
+    Keys.onLeftPressed: step(-wheelStep)
+    Keys.onRightPressed: step(wheelStep)
+    Keys.onDownPressed: step(-wheelStep)
+    Keys.onUpPressed: step(wheelStep)
+    Accessible.role: Accessible.Slider
+    Accessible.name: parent?.parent?.label ?? ""
+    Accessible.onIncreaseAction: step(wheelStep)
+    Accessible.onDecreaseAction: step(-wheelStep)
+
     readonly property real ratio: Math.max(0, Math.min(1, (value - from) / (to - from)))
     // Façade in cards: a segmented VFD bar, no cap.
     readonly property bool segmented: look === "facade" && !!theme.color.vfd
@@ -74,7 +88,7 @@ Item {
                 width: 2
                 height: 2
                 radius: 1
-                color: (index + 0.5) / root.dots <= root.ratio ? (root.dimmed ? root.theme.color.soft : root.theme.color.accent) : root.theme.color.surface3
+                color: (index + 0.5) / root.dots <= root.ratio ? (root.dimmed ? root.theme.color.soft : root.theme.color.accent) : Qt.alpha(root.theme.color.ink, 0.28)
             }
         }
     }
@@ -134,11 +148,11 @@ Item {
                 id: capGradient
                 GradientStop {
                     position: 0
-                    color: root.look === "facade" ? "#5A5E61" : "#777C80"
+                    color: root.look === "facade" ? root.theme.color.keyTop ?? "#5A5E61" : "#777C80"
                 }
                 GradientStop {
                     position: 1
-                    color: root.look === "facade" ? "#3A3E41" : "#45494C"
+                    color: root.look === "facade" ? root.theme.color.keyBottom ?? "#3A3E41" : "#45494C"
                 }
             }
 
@@ -148,7 +162,8 @@ Item {
                 anchors.centerIn: parent
                 width: parent.width - 8
                 height: 2
-                color: root.dimmed ? Qt.alpha("#E9E7E1", 0.4) : "#E9E7E1"
+                readonly property color grip: root.look === "facade" ? root.theme.color.keyInk ?? "#E9E7E1" : "#E9E7E1"
+                color: root.dimmed ? Qt.alpha(grip, 0.4) : grip
             }
             Rectangle {
                 visible: root.fader
@@ -161,14 +176,23 @@ Item {
         }
     }
 
+    FocusRing {
+        control: root
+        gap: 5
+        radius: 4
+    }
+
     MouseArea {
         anchors.fill: parent
+        // As tall as a finger on touch screens.
+        anchors.topMargin: Math.min(0, (root.height - root.theme.hit) / 2)
+        anchors.bottomMargin: anchors.topMargin
         cursorShape: Qt.PointingHandCursor
         onPressed: mouse => root.moved(root.valueAt(mouse.x))
         onPositionChanged: mouse => {
             if (pressed)
                 root.moved(root.valueAt(mouse.x));
         }
-        onWheel: wheel => root.moved(Math.max(root.from, Math.min(root.to, root.value + (wheel.angleDelta.y > 0 ? root.wheelStep : -root.wheelStep))))
+        onWheel: wheel => root.step(wheel.angleDelta.y > 0 ? root.wheelStep : -root.wheelStep)
     }
 }

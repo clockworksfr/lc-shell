@@ -70,8 +70,15 @@ Grid {
                 menu.openAt(x, y);
             }
 
+            // As wide as the bar and up to the neighbours: easier to hit.
             MouseArea {
+                readonly property real across: Math.max(0, (Math.max(root.crossSize, slot.size) - slot.size) / 2)
+                readonly property real along: root.spacing / 2
                 anchors.fill: parent
+                anchors.topMargin: -(root.vertical ? along : across)
+                anchors.bottomMargin: anchors.topMargin
+                anchors.leftMargin: -(root.vertical ? across : along)
+                anchors.rightMargin: anchors.leftMargin
                 acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
                 cursorShape: Qt.PointingHandCursor
                 onClicked: mouse => {

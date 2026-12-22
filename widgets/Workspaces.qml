@@ -112,7 +112,7 @@ Grid {
 
                 Behavior on width {
                     NumberAnimation {
-                        duration: root.theme.motion.duration
+                        duration: Motion.reduced ? 0 : root.theme.motion.duration
                         easing.type: Easing.OutCubic
                     }
                 }
@@ -183,13 +183,13 @@ Grid {
 
             Behavior on implicitWidth {
                 NumberAnimation {
-                    duration: root.theme.motion.duration
+                    duration: Motion.reduced ? 0 : root.theme.motion.duration
                     easing.type: Easing.OutCubic
                 }
             }
             Behavior on implicitHeight {
                 NumberAnimation {
-                    duration: root.theme.motion.duration
+                    duration: Motion.reduced ? 0 : root.theme.motion.duration
                     easing.type: Easing.OutCubic
                 }
             }

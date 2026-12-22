@@ -21,7 +21,7 @@ import qs.theme
 PanelWindow {
     id: win
 
-    property var theme: Themes.resolve(Themes.themeFor("normal"), false, "normal")
+    property var theme: Themes.resolve(Themes.themeFor("normal"), Config.forScreen(screen).touch, "normal")
 
     // Screen chosen at opening (not following focus afterwards).
     screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
@@ -86,6 +86,22 @@ PanelWindow {
         border.width: 1
         border.color: win.theme.color.line
         clip: true
+
+        // Tab reached a control out of sight: scrolled into view.
+        readonly property Item focused: Window.activeFocusItem
+        onFocusedChanged: {
+            let item = focused;
+            while (item && item !== page)
+                item = item.parent;
+            if (!item)
+                return;
+            const y = focused.mapToItem(flick.contentItem, 0, 0).y;
+            const margin = 24;
+            if (y - margin < flick.contentY)
+                flick.contentY = Math.max(0, y - margin);
+            else if (y + focused.height + margin > flick.contentY + flick.height)
+                flick.contentY = Math.min(flick.maxY, y + focused.height + margin - flick.height);
+        }
 
         // Escape: the search first, then the window.
         Keys.onEscapePressed: Settings.query ? Settings.query = "" : Settings.opened = false
@@ -324,7 +340,7 @@ PanelWindow {
                 id: glide
                 target: flick
                 property: "contentY"
-                duration: 160
+                duration: Motion.reduced ? 0 : 160
                 easing.type: Easing.OutCubic
             }
 
@@ -338,7 +354,9 @@ PanelWindow {
                 source: `${Settings.page[0].toUpperCase()}${Settings.page.slice(1)}Page.qml`
 
                 // Page change: fade in with a small rise.
+                // The keyboard stays in the window: back to the search.
                 onLoaded: {
+                    searchField.takeFocus();
                     opacity = 0;
                     pageShift.from = win.theme.space.s + Motion.travel(8);
                     pageEnter.start();
@@ -513,6 +531,9 @@ PanelWindow {
 
         signal clicked
 
+        Accessible.role: Accessible.Button
+        Accessible.name: title
+        Accessible.onPressAction: clicked()
         width: parent?.width ?? 0
         height: Math.max(win.theme.hit + 8, subtitle ? 48 : 36)
         radius: win.theme.radius.control

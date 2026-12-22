@@ -33,6 +33,12 @@ Item {
 
     signal tapped
 
+    Accessible.role: plain ? Accessible.Button : Accessible.CheckBox
+    Accessible.name: label
+    Accessible.checkable: !plain
+    Accessible.checked: on
+    Accessible.onPressAction: tapped()
+
     function clamp(low: real, value: real, high: real): real {
         return Math.max(low, Math.min(high, value));
     }

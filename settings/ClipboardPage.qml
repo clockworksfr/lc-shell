@@ -165,25 +165,25 @@ Column {
 
                         Behavior on x {
                             NumberAnimation {
-                                duration: root.theme.motion.duration
+                                duration: Motion.reduced ? 0 : root.theme.motion.duration
                                 easing.type: Easing.OutCubic
                             }
                         }
                         Behavior on y {
                             NumberAnimation {
-                                duration: root.theme.motion.duration
+                                duration: Motion.reduced ? 0 : root.theme.motion.duration
                                 easing.type: Easing.OutCubic
                             }
                         }
                         Behavior on width {
                             NumberAnimation {
-                                duration: root.theme.motion.duration
+                                duration: Motion.reduced ? 0 : root.theme.motion.duration
                                 easing.type: Easing.OutCubic
                             }
                         }
                         Behavior on height {
                             NumberAnimation {
-                                duration: root.theme.motion.duration
+                                duration: Motion.reduced ? 0 : root.theme.motion.duration
                                 easing.type: Easing.OutCubic
                             }
                         }

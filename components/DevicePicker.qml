@@ -32,6 +32,16 @@ Column {
         width: root.width
         implicitHeight: Math.max(root.theme.hit, head.implicitHeight + root.theme.space.s)
         radius: root.theme.radius.control
+        activeFocusOnTab: root.choice
+        Keys.onSpacePressed: root.expanded = !root.expanded
+        Keys.onReturnPressed: root.expanded = !root.expanded
+        Accessible.role: Accessible.ComboBox
+        Accessible.name: Audio.nodeName(root.current)
+
+        FocusRing {
+            gap: 0
+        }
+
         color: root.choice && (headArea.containsMouse || root.expanded) ? root.theme.color.surface2 : "transparent"
 
         Row {
@@ -123,6 +133,18 @@ Column {
                     required property PwNode modelData
                     readonly property bool selected: modelData === root.current
 
+                    function pick(): void {
+                        if (!selected)
+                            root.picked(modelData);
+                        root.expanded = false;
+                    }
+
+                    activeFocusOnTab: root.expanded
+                    Keys.onSpacePressed: pick()
+                    Keys.onReturnPressed: pick()
+                    Accessible.role: Accessible.RadioButton
+                    Accessible.name: name.text
+                    Accessible.checked: selected
                     width: list.width
                     implicitHeight: Math.max(root.theme.hit, name.implicitHeight + root.theme.space.s)
                     radius: root.theme.radius.control
@@ -151,16 +173,16 @@ Column {
                         elide: Text.ElideRight
                     }
 
+                    FocusRing {
+                        gap: 0
+                    }
+
                     MouseArea {
                         id: rowArea
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            if (!row.selected)
-                                root.picked(row.modelData);
-                            root.expanded = false;
-                        }
+                        onClicked: row.pick()
                     }
                 }
             }
