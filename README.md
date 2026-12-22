@@ -213,6 +213,7 @@ Edit them in Settings › Dashboard, or with the dashboard editor: drag, resize,
 | `lyrics` | Synced lyrics |
 | `system` | CPU, GPU, RAM, temperatures and processes |
 | `network` | Traffic graphs and connection |
+| `notes` | Notepad, saved in `~/.config/lc/notes.md` |
 | `vu` | VU meter of the default output |
 | `toggles` | Quick settings |
 | `hue` | Philips Hue rooms and scenes (pair the bridge in Settings › Lights) |

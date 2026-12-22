@@ -817,6 +817,8 @@
   "weather.rain.level2": "Moderate rain",
   "weather.rain.level3": "Heavy rain",
   "module.network": "Network",
+  "module.notes": "Notes",
+  "notes.placeholder": "A quick note…",
   "module.network.short": "Network",
   "network.all": "All",
   "network.allLong": "All interfaces (total)",

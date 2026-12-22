@@ -176,7 +176,10 @@ Rectangle {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
-        anchors.leftMargin: root.mod ? 30 : root.pad
+        // Modulaire: from the LCD's edge, the texts 14 px in (the keys
+        // under it stay at the edge, inside the layer that makes the glow).
+        anchors.leftMargin: root.mod ? 16 : root.pad
+        leftPadding: root.mod ? 14 : 0
         anchors.rightMargin: root.mod ? 30 : root.pad
         anchors.topMargin: root.mod ? 50 : root.pad
         spacing: root.theme.space.m
@@ -209,7 +212,7 @@ Rectangle {
 
         Column {
             id: textColumn
-            width: parent.width - iconBox.width - (iconBox.visible ? parent.spacing : 0) - (close.visible ? close.width + parent.spacing : 0)
+            width: parent.width - parent.leftPadding - iconBox.width - (iconBox.visible ? parent.spacing : 0) - (close.visible ? close.width + parent.spacing : 0)
             spacing: root.look === "matrix" ? 8 : root.theme.space.xs
 
             // Header: who and when, in the theme's way (modulaire: the silk
@@ -292,7 +295,7 @@ Rectangle {
                 visible: root.actions.length > 0 || root.mod
                 // Modulaire: keys 12 px under the LCD (out of its padding).
                 topPadding: root.look === "matrix" ? 6 : root.mod ? 24 : 0
-                x: root.mod ? -14 : 0
+                x: root.mod ? -content.leftPadding : 0
                 spacing: root.look === "matrix" ? 10 : root.theme.space.s
 
                 Repeater {

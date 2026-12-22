@@ -62,7 +62,7 @@ A screen has at most one bar, on any edge (`position`: `top`, `bottom`, `left`, 
 
 ## Dashboards
 
-- **Contents**: a dashboard is a grid of **modules** and **window cells**, drawn on the `bottom` layer, under windows. Modules: clock, weather, media, lyrics, system, network, VU, quick settings, Hue, workspaces, theme switch.
+- **Contents**: a dashboard is a grid of **modules** and **window cells**, drawn on the `bottom` layer, under windows. Modules: clock, weather, media, lyrics, system, network, notes, VU, quick settings, Hue, workspaces, theme switch.
 - **Presets and workspaces**: dashboards are saved as **presets** (`dashboards.presets`) and bound to **workspaces** (`dashboards.workspaces`: workspace name → preset).
   - When a workspace bound to a preset is active, its screen shows that dashboard, whatever the screen.
   - Switching workspace switches dashboard. A workspace without a preset has no dashboard.

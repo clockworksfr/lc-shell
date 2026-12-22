@@ -68,7 +68,17 @@ PanelWindow {
     exclusionMode: ExclusionMode.Normal
     WlrLayershell.layer: WlrLayer.Bottom
     WlrLayershell.namespace: "lc-dashboard"
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+    // Keyboard only while a module is being typed in (notes): never on
+    // hover (follow_mouse focuses on-demand layers), and a click outside
+    // gives it back (the grab below).
+    property bool typing: false
+    WlrLayershell.keyboardFocus: typing ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+
+    HyprlandFocusGrab {
+        active: win.typing
+        windows: [win]
+        onCleared: win.typing = false
+    }
 
     Connections {
         target: Showcase

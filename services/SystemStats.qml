@@ -94,8 +94,11 @@ Singleton {
                 [ -r "$d/gpu_busy_percent" ] || continue
                 t=$(cat "$d"/hwmon/hwmon*/temp1_input 2>/dev/null | head -n1)
                 c=$(basename "$(dirname "$d")")
-                # Integrated = the one driving the laptop panel.
+                # Integrated = the one driving the laptop panel, or an APU:
+                # amdgpu gives those neither mem_busy_percent nor a VRAM
+                # vendor (a desktop has no eDP, its iGPU is often card0).
                 k=discrete; ls -d /sys/class/drm/$c-eDP-* >/dev/null 2>&1 && k=integrated
+                [ -e "$d/mem_busy_percent" ] || [ -e "$d/mem_info_vram_vendor" ] || k=integrated
                 echo "gpu $c $(cat "$d/gpu_busy_percent") \${t:-0} $k"
             done
             for h in /sys/class/hwmon/hwmon*; do

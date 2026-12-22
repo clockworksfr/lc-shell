@@ -20,7 +20,12 @@ Column {
     property int foldAfter: 0
     property bool unfolded: false
     readonly property var networks: NetworkService.wifiEnabled ? NetworkService.wifiNetworks.slice().sort((a, b) => (b.connected - a.connected) || (b.known - a.known) || (b.signalStrength - a.signalStrength)).slice(0, 24) : []
-    readonly property var shownNetworks: foldAfter > 0 && !unfolded ? networks.slice(0, foldAfter) : networks
+    // The network waiting for its passphrase stays listed even when a scan
+    // folds it away (its row would be destroyed with what was typed).
+    readonly property var shownNetworks: {
+        const shown = foldAfter > 0 && !unfolded ? networks.slice(0, foldAfter) : networks;
+        return pskTarget && !shown.includes(pskTarget) && NetworkService.wifiNetworks.includes(pskTarget) ? [...shown, pskTarget] : shown;
+    }
 
     width: 360
     spacing: theme.space.s
@@ -71,8 +76,14 @@ Column {
         color: root.theme.color.soft
     }
 
+    // A ScriptModel, not the bare array: scans and signal changes re-sort the
+    // list every few seconds, and a JS array model recreates every row, which
+    // emptied the passphrase field while typing. ScriptModel keeps the rows
+    // of the networks still listed.
     Repeater {
-        model: root.shownNetworks
+        model: ScriptModel {
+            values: root.shownNetworks
+        }
 
         Column {
             id: entry

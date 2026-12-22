@@ -820,6 +820,8 @@
   "weather.rain.level2": "Pluie modérée",
   "weather.rain.level3": "Pluie forte",
   "module.network": "Réseau",
+  "module.notes": "Notes",
+  "notes.placeholder": "Une note rapide…",
   "module.network.short": "Réseau",
   "network.all": "Toutes",
   "network.allLong": "Toutes les interfaces (total)",
