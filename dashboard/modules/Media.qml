@@ -54,7 +54,7 @@ ModuleBase {
         onPicked: id => id === "auto" ? Players.auto() : Players.choose(Players.list[parseInt(id)])
     }
 
-    titleReserve: chip.visible ? chip.width + 14 : 0
+    titleReserve: chip.visible ? chip.width + (theme.style.module === "modulaire" ? 28 : 14) : 0
 
     // The chip in the title row: current source; a lock when pinned.
     Item {
@@ -63,8 +63,8 @@ ModuleBase {
         parent: root
         // Beside the title only when there's room for both.
         visible: root.inner.y > root.pad + 1 && (Players.list.length > 1 || Players.locked) && root.width >= width + 150
-        // Façade: clear of the screw.
-        x: root.width - width - (root.theme.style.module === "facade" ? 28 : 14)
+        // Clear of the screw.
+        x: root.width - width - (["facade", "modulaire"].includes(root.theme.style.module) ? 28 : 14)
         y: 3
         width: chipRow.implicitWidth + 22
         height: 30
@@ -219,8 +219,8 @@ ModuleBase {
                 Layout.fillWidth: true
                 elide: Text.ElideRight
                 text: track.m.player?.trackArtist ?? ""
-                // Matrix, Façade: dots and segments for the title alone.
-                font.family: ["matrix", "facade"].includes(theme.style.module) ? theme.font.family : track.textFont
+                // Dots and segments for the title alone.
+                font.family: ["matrix", "facade", "modulaire"].includes(theme.style.module) ? theme.font.family : track.textFont
                 font.capitalization: track.caps
                 font.pixelSize: track.m.t3 * (track.big ? 1 : 0.9)
                 color: track.soft
@@ -263,8 +263,9 @@ ModuleBase {
         Gauge {
             width: parent.width
             value: progress.m.timed ? seek.position / Math.max(1, progress.m.length) : 1
-            oneInk: progress.onDisplay
-            color: progress.onDisplay && progress.m.theme.style.module === "modulaire" ? progress.ink : progress.m.timed ? (progress.m.theme.color.signal ?? progress.m.theme.color.accent) : Qt.alpha(progress.m.theme.color.soft, 0.6)
+            oneInk: progress.onDisplay || progress.m.theme.style.module === "modulaire"
+            // Modulaire: orange LEDs, on its screen or beside it.
+            color: progress.m.theme.style.module === "modulaire" && (progress.onDisplay || progress.m.timed) ? (progress.onDisplay ? progress.ink : progress.m.theme.color.vivid) : progress.m.timed ? (progress.m.theme.color.signal ?? progress.m.theme.color.accent) : Qt.alpha(progress.m.theme.color.soft, 0.6)
             alarm: 2
             instant: seek.held
 
@@ -313,9 +314,9 @@ ModuleBase {
         property bool full: true
         // Façade: the names under the keys.
         property bool legends: true
-        // Modulaire: three equal keys across this width.
+        // Modulaire: three equal keys (or play alone) across this width.
         property real span: 0
-        readonly property real keyWidth: span > 0 ? (span - 2 * spacing) / 3 : 0
+        readonly property real keyWidth: span <= 0 ? 0 : full ? (span - 2 * spacing) / 3 : span
 
         spacing: span > 0 ? Math.max(8, Math.min(20, span * 0.03)) : transport.size * 0.22
 
@@ -389,6 +390,8 @@ ModuleBase {
             Transport {
                 m: root
                 full: false
+                // Modulaire: alone under the screen, as wide.
+                span: root.modKeys ? root.cw : 0
                 // From the cell: the row's own height follows its keys.
                 size: Math.min(root.buttonSize, root.ch * 0.42)
             }

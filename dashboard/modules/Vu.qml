@@ -374,15 +374,21 @@ ModuleBase {
         Repeater {
             model: 2
 
-            ColumnLayout {
+            GridLayout {
                 id: ladder
+
+                // Lying ladders (tall cells): the name on their left.
+                columns: root.shape === "tall" ? 2 : 1
+                layoutDirection: root.shape === "tall" ? Qt.RightToLeft : Qt.LeftToRight
+                columnSpacing: root.gap / 2
+                rowSpacing: 4
 
                 required property int index
                 readonly property var modelData: root.channels[index]
                 Layout.fillHeight: root.shape !== "tall"
                 Layout.fillWidth: root.shape === "tall" || root.shape === "tiny" || root.shape === "narrow"
                 Layout.preferredWidth: root.shape === "tall" ? -1 : Math.max(28, root.cw * 0.08)
-                spacing: 4
+                Layout.preferredHeight: root.shape === "tall" ? 22 : -1
 
                 LedLadder {
                     vertical: root.shape !== "tall"

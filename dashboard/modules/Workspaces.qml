@@ -166,7 +166,8 @@ ModuleBase {
                     visible: root.look === "modulaire" || (root.look === "matrix" && !(cell.active && root.slides))
                     anchors.horizontalCenter: parent.horizontalCenter
                     y: root.look === "matrix" ? wsPill.y + wsPill.height * 0.16 : parent.height * 0.14
-                    width: root.look === "matrix" && cell.active ? 22 : root.look === "matrix" ? 8 : 10
+                    // Modulaire: the active step's LED is a bar (a shape, not only a color).
+                    width: cell.active ? (root.look === "matrix" ? 22 : Math.min(28, cell.width * 0.5)) : root.look === "matrix" ? 8 : 10
                     height: root.look === "matrix" ? 8 : 10
                     radius: height / 2
                     // Modulaire: a sequencer step: active
@@ -252,13 +253,13 @@ ModuleBase {
                         visible: root.look !== "facade"
                         anchors.horizontalCenter: parent.horizontalCenter
                         anchors.verticalCenter: parent.verticalCenter
-                        anchors.verticalCenterOffset: root.look === "constellation" ? cell.height * 0.26 : root.look === "modulaire" ? cell.height * 0.08 : root.look === "matrix" ? wsPill.height * 0.11 : 0
+                        anchors.verticalCenterOffset: root.look === "constellation" ? cell.height * 0.26 : root.look === "modulaire" ? cell.height * 0.12 : root.look === "matrix" ? wsPill.height * 0.11 : 0
                         text: cell.modelData.name
                         font.family: root.look === "classic" ? root.theme.font.display : root.look === "modulaire" ? root.theme.font.family : root.look === "matrix" ? root.theme.font.display : root.theme.font.family
                         font.weight: root.look === "constellation" ? Font.Light : root.look === "modulaire" ? Font.DemiBold : Font.Bold
-                        font.pixelSize: root.look === "constellation" ? cell.figureSize * 0.55 : root.look === "modulaire" ? Math.min(22, cell.figureSize * 0.7) : root.look === "matrix" ? Math.min(wsPill.height * 0.5, wsPill.width * 0.5) : cell.figureSize
+                        font.pixelSize: root.look === "constellation" ? cell.figureSize * 0.55 : root.look === "modulaire" ? Math.min(cell.height * 0.42, cell.width * 0.5, 64) : root.look === "matrix" ? Math.min(wsPill.height * 0.5, wsPill.width * 0.5) : cell.figureSize
                         color: root.look === "classic" ? (cell.active ? root.theme.color.onAccent : root.theme.color.ink)
-                            : root.look === "modulaire" ? "#EFEDE6"
+                            : root.look === "modulaire" ? Qt.alpha("#EFEDE6", cell.active || cell.urgent ? 1 : cell.busy ? 0.7 : 0.3)
                             : root.look === "matrix" ? (cell.active || cell.busy ? root.theme.color.ink : root.theme.color.soft)
                             : root.theme.color.soft
                     }

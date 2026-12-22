@@ -179,7 +179,7 @@ Extra roles: `caution` (saturation inside a screen), `keyTop` / `keyBottom` / `k
 
 ## 4. Modulaire
 
-A Eurorack synth: brushed aluminium plates screwed into a dark rack case, orange Nixie numerals with a halo, LEDs, small LCD windows, Michroma labels.
+A Eurorack synth: brushed aluminium plates screwed into a dark rack case, orange Nixie numerals with a halo, LEDs, small LCD windows, Michroma panel titles.
 
 | Role | Dark (black anodised) | Light (aluminium) |
 |---|---|---|
@@ -206,17 +206,19 @@ Text roles are dark enough to read on the light aluminium; LEDs and lit marks ke
 
 Both variants: green LCD `lcdInk` #C6F37A on `lcd` #1A2410, amber LCD `lcdAmberInk` #FFB35A on `lcdAmber` #2A1606.
 
-- **Fonts**: Barlow Condensed · Michroma (mono role) · Nixie One for large figures, in `nixie` orange with a glow · Doto LCD for LCD windows and lyrics, in uppercase. Sizes 13 / 15 / 18 / 30.
+- **Fonts**: one role each. Michroma (`title` role) names panels and sections only (it is wide) · Barlow Condensed for everything else, labels and figures included (mono role) · Nixie One for the time and large figures, in `nixie` orange with a glow · Doto LCD for LCD windows and lyrics, in uppercase, from 18 px (`screenFrom`); smaller text on a screen takes Barlow Condensed. Sizes 13 / 15 / 18 / 30.
 - **Shapes**: radii control 8, tile / panel / card 3; 1 px borders; cards hang straight under their plate (drawer fillet 0), as an aluminium plate with four flat screws.
 - **Bar**: a centred rack case covering 66% of the edge (`length` 0.66), docked, height 56 (vertical 72), radius 0, opaque, no border, padding 14, spacing 17, no screen corners. The case colour is #141515, with two perforated, brushed rails along the long edges (6 px, holes every 20 px) and each group on its own aluminium plate.
 - **Components**:
-  - the bar clock in Nixie One;
-  - workspaces as a 9-step sequencer: a round LED per workspace (active orange, urgent red, occupied dim amber, empty brown) and its number in Barlow Condensed;
+  - the bar clock in Nixie One, its date in Barlow Condensed;
+  - workspaces as a 9-step sequencer: a round LED per workspace (active orange, urgent red, occupied dim amber, empty brown) and its number in Barlow Condensed; in the module, the active LED is a bar and the numbers dim with the step;
   - statuses as a LED (on / off / alert) followed by a silk-screened sigil;
   - LCD windows (the media widget in an amber LCD);
   - module frames as aluminium plates with four flat screws, a sheen and a centred silk title;
   - square covers with 3 px corners;
-  - rotary-knob gauges and LED ladders (green, yellow from 70%, red from 85%);
+  - rotary-knob gauges and LED ladders (green, yellow from 70%, red from 85%); track progress in plain orange LEDs;
+  - the system module as one ladder per core where each gets 12 px, else one line per component with its value in a Nixie window;
+  - potentiometers (`VolumeKnob`) for volume and microphone in the sound card, volume and brightness beside the quick settings, and a patch cable (`PatchCable`) to the output in use, unplugged when muted;
   - an oscilloscope spectrum on a dark CRT;
   - square keys (orange when primary);
   - quick settings as vertical levers (up = on) under a green LED;

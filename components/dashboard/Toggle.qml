@@ -44,7 +44,7 @@ Item {
     }
     readonly property real m: Math.min(width, look === "matrix" ? pill.height : height)
     // Sizes per theme: matrix from the pill's height,
-    // modulaire's Michroma smaller, the others from the tile.
+    // modulaire's lever leaves less, the others from the tile.
     // Matrix: the labels beside it, all at the size of the longest one.
     property var peers: []
     readonly property int longest: Math.max(label.length, ...peers.map(p => p.length))
@@ -52,7 +52,7 @@ Item {
     readonly property real pillRoom: pill.width - pill.height * 0.24 - Math.min(iconSize, pill.height * 0.5) - pill.height * 0.12 - endPad
     // (Space Mono: 0.612 em, plus the letter spacing.)
     readonly property real labelSize: look === "matrix" ? clamp(11, pillRoom / (longest * 0.645), clamp(14, pill.height * 0.27, 16))
-        : look === "modulaire" ? clamp(11, m * 0.1, 16)
+        : look === "modulaire" ? clamp(14, m * 0.17, 20)
         : clamp(15, m * 0.17, 24)
     readonly property real iconSize: look === "matrix" ? pill.height * 0.34 : clamp(22, m * 0.3, 46)
     // Modulaire: the lever's scale.
@@ -220,13 +220,13 @@ Item {
                 elide: Text.ElideRight
                 // Shrinks a little before eliding (long names in small tiles).
                 fontSizeMode: Text.HorizontalFit
-                minimumPixelSize: root.look === "modulaire" ? 9 : 11
+                minimumPixelSize: 11
                 text: root.label
                 font.family: root.look === "modulaire" ? root.theme.font.mono : root.theme.font.family
                 font.capitalization: root.look === "facade" || root.look === "modulaire" ? Font.AllUppercase : Font.MixedCase
                 font.pixelSize: root.labelSize
-                font.letterSpacing: root.look === "modulaire" ? root.labelSize * 0.12 : 0
-                font.weight: root.look === "facade" ? Font.Bold : root.look === "constellation" ? Font.Medium : root.look === "modulaire" ? Font.Normal : Font.DemiBold
+                font.letterSpacing: root.look === "modulaire" ? root.labelSize * 0.06 : 0
+                font.weight: root.look === "facade" ? Font.Bold : root.look === "constellation" ? Font.Medium : Font.DemiBold
                 color: root.look === "facade" ? root.theme.color.keyInk : root.on ? root.onInk : root.theme.color.ink
             }
 

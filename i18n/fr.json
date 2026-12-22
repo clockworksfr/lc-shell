@@ -781,6 +781,8 @@
   "modes.active.one": "{n} actif",
   "card.found.one": "{n} trouvé",
   "card.newDevices": "Nouveaux appareils",
+  "card.pot.volume": "Volume",
+  "card.pot.mic": "Micro",
   "card.moreOutputs": "Autres sorties ({n})",
   "card.moreInputs": "Autres entrées ({n})",
   "card.lessDevices": "Replier",

@@ -136,6 +136,64 @@ ModuleBase {
         }
     }
 
+    // Modulaire: beside the tiles, volume and brightness are potentiometers.
+    readonly property bool pots: look === "modulaire" && sideSliders
+
+    Row {
+        visible: root.pots
+        x: parent.width - root.sideWidth
+        width: root.sideWidth
+        anchors.verticalCenter: parent.verticalCenter
+
+        Repeater {
+            model: root.pots ? ["volume", "brightness"] : []
+
+            Item {
+                id: pot
+                required property string modelData
+                readonly property bool volume: modelData === "volume"
+                readonly property bool usable: volume || !!root.brightness
+                width: root.sideWidth / 2
+                height: Math.min(root.ch, 180)
+                opacity: usable ? 1 : 0.4
+
+                VolumeKnob {
+                    id: potKnob
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: Math.min(parent.width - 16, parent.height - potLabel.height - 4)
+                    height: width
+                    enabled: pot.usable
+                    value: pot.volume ? Audio.volume : root.brightness?.brightness ?? 0
+                    to: pot.volume ? Audio.maxVolume : 1
+                    muted: pot.volume && Audio.muted
+                    onMoved: v => pot.volume ? Audio.setVolume(v) : root.brightness?.setBrightness(v)
+                    onPressedCenter: if (pot.volume) Audio.toggleMute()
+                }
+
+                Row {
+                    id: potLabel
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.bottom: parent.bottom
+                    spacing: 6
+
+                    Icon {
+                        anchors.verticalCenter: parent.verticalCenter
+                        name: pot.volume ? (Audio.muted ? "volume_off" : "volume_up") : "light_mode"
+                        size: 18
+                        color: root.theme.color.soft
+                    }
+
+                    ThemedText {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: pot.volume ? (Audio.muted ? I18n.tr("common.muted") : I18n.percent(Audio.volume)) : root.brightness ? I18n.percent(root.brightness.brightness) : "—"
+                        font.pixelSize: root.t3
+                        font.features: ({ "tnum": 1 })
+                    }
+                }
+            }
+        }
+    }
+
     // Volume (the icon mutes) and brightness, under the tiles.
     Column {
         id: levelsColumn
@@ -144,7 +202,7 @@ ModuleBase {
         readonly property bool onDisplay: root.bigLayout && levelsZone.onDisplay
         readonly property color ink: onDisplay ? levelsZone.ink : root.theme.color.ink
         readonly property color soft: onDisplay ? levelsZone.soft : root.theme.color.soft
-        visible: root.sliders
+        visible: root.sliders && !root.pots
         x: root.sideSliders ? parent.width - width : root.bigLayout ? levelsZone.body.x : 0
         y: root.sideSliders ? (parent.height - height) / 2 : root.full ? root.tilesHeight + root.gap * 1.5 : root.bigLayout ? levelsZone.y + levelsZone.body.y + (levelsZone.body.height - height) / 2 : parent.height - height
         width: root.sideSliders ? root.sideWidth : root.bigLayout ? levelsZone.body.width : root.tilesWidth

@@ -190,8 +190,8 @@ Item {
             required property int index
             readonly property bool mod: root.look === "modulaire"
             // Façade: in the margin, clear of the screens (smaller on small cells).
-            readonly property real inset: mod ? 10 : root.titled ? 11 * root.tierScale : 7
-            width: mod ? 8 : root.titled ? 9 * root.tierScale : 6
+            readonly property real inset: mod ? (root.titled ? 10 : 6) : root.titled ? 11 * root.tierScale : 7
+            width: mod ? (root.titled ? 8 : 6) : root.titled ? 9 * root.tierScale : 6
             height: width
             radius: width / 2
             x: index % 2 === 0 ? inset - width / 2 : root.width - inset - width / 2
@@ -216,7 +216,7 @@ Item {
         y: (root.look === "modulaire" ? 12 : root.look === "facade" ? 11 : 10) * root.tierScale
         label: true
         text: root.look === "modulaire" || root.look === "facade" ? root.title.toUpperCase() : root.title
-        font.family: root.look === "modulaire" ? root.theme.font.mono : root.theme.font.family
+        font.family: root.look === "modulaire" ? root.theme.font.title : root.theme.font.family
         font.weight: root.look === "facade" ? Font.Bold : Font.Normal
         // The same size on every module (Michroma is wide: a bit smaller).
         font.pixelSize: (root.look === "modulaire" ? 12 : 14) + (root.tier === "poster" ? (root.look === "modulaire" ? 4 : 5) : root.tier === "large" ? 2 : 0)

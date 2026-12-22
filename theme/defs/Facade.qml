@@ -124,6 +124,7 @@ Singleton {
                 lyricCaps: true,
                 // No accents, no leading (Themes.screenText, ThemedText).
                 segments: true,
+                screenFrom: 18,
                 heroScale: 0.74,
                 sizeS: 12,
                 sizeM: 14,

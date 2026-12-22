@@ -510,6 +510,8 @@ ModuleBase {
         // Small months (the next ones): no days of other months.
         readonly property bool small: offset > 0
         readonly property int thisWeek: month.m.week(month.m.now)
+        // Modulaire: condensed headers, a bit taller.
+        readonly property real narrow: look === "modulaire" ? 1.25 : 1
         readonly property string digits: look === "facade" || look === "modulaire" ? "IBM Plex Mono" : look === "matrix" ? "Space Mono" : month.m.theme.font.family
 
         columns: 8
@@ -580,7 +582,7 @@ ModuleBase {
                         : !slot.inMonth && month.small ? ""
                         : slot.day.getDate()
                     font.family: slot.header || slot.weekCol ? month.m.theme.font.mono : month.digits
-                    font.pixelSize: slot.header || slot.weekCol ? Math.min(month.m.t4, month.daySize * 0.62) : month.daySize
+                    font.pixelSize: slot.header || slot.weekCol ? Math.min(month.m.t4 * month.narrow, month.daySize * 0.62 * month.narrow) : month.daySize
                     font.weight: slot.today ? Font.Bold : Font.Normal
                     font.features: ({ "tnum": 1 })
                     color: slot.today ? (month.m.theme.color.onVivid ?? month.m.theme.color.onAccent)

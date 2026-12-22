@@ -38,8 +38,11 @@ ModuleBase {
         ...(igpu ? [{ label: "iGPU", value: igpu.busy, detail: igpu.temp ? `${Math.round(igpu.temp)}°` : "", color: theme.color.series4 ?? theme.color.soft }] : [])
     ]
     readonly property bool ringLook: look === "modulaire" || look === "matrix"
+    // Modulaire: a readable column of LEDs per core (12 px or more).
+    readonly property bool coresFit: cw * 0.67 / Math.max(1, SystemStats.cores.length) >= 12
     readonly property string layout: shape === "tiny" ? "tiny"
         : (look === "modulaire" || look === "constellation" || look === "matrix") && shape === "wide" && ch < 130 ? "strip"
+        : look === "modulaire" && !large && !coresFit ? (shape === "strip" ? "strip" : "rows")
         : look === "modulaire" && (shape !== "strip" || ch >= 150) ? "ladders"
         : shape === "strip" && !(ringLook && ch >= 150) ? "strip"
         : look === "constellation" && shape !== "narrow" ? "orbits"
@@ -210,8 +213,8 @@ ModuleBase {
                         Layout.preferredWidth: root.t3 * 2.8
                         label: true
                         text: line.modelData.label
-                        // Matrix: too small for dots.
-                        font.family: Themes.screenFont(theme, root.look === "matrix" ? root.theme.font.mono : rowsDisplay.textFont, root.t4 * 1.2)
+                        // Matrix, Modulaire: too small for dots.
+                        font.family: Themes.screenFont(theme, root.ringLook ? root.theme.font.mono : rowsDisplay.textFont, root.t4 * 1.2)
                         font.capitalization: root.look === "matrix" ? Font.AllUppercase : rowsDisplay.caps
                         font.pixelSize: root.t4 * 1.2
                         color: root.theme.color.soft
@@ -226,15 +229,18 @@ ModuleBase {
                     }
 
                     Column {
-                        Layout.preferredWidth: root.t3 * 4.2
+                        // Modulaire: the windows, all of one width.
+                        Layout.preferredWidth: root.t3 * (root.look === "modulaire" ? 5.2 : 4.2)
                         Layout.alignment: Qt.AlignVCenter
 
                         Figure {
                             anchors.right: parent.right
                             text: I18n.percent(line.modelData.value)
                             glow: false
+                            inDisplay: root.look === "modulaire"
+                            width: inDisplay ? parent.width : implicitWidth
                             pixelSize: root.t3 * (root.look === "matrix" ? 1.6 : 1.3)
-                            color: line.modelData.value > 0.9 ? root.theme.color.urgent : root.theme.color.ink
+                            color: line.modelData.value > 0.9 ? root.theme.color.urgent : root.look === "modulaire" ? root.theme.color.nixie : root.theme.color.ink
                         }
 
                         ThemedText {
@@ -607,8 +613,8 @@ ModuleBase {
                 Repeater {
                     model: [
                         [
-                            SystemStats.cpuTemp > 0 ? `CPU ${Math.round(SystemStats.cpuTemp)}°` : `CPU ${Math.round(SystemStats.cpu * 100)} %`,
-                            root.gpu?.temp ? `GPU ${Math.round(root.gpu.temp)}°` : "",
+                            `CPU ${Math.round(SystemStats.cpu * 100)} %` + (SystemStats.cpuTemp > 0 ? ` ${Math.round(SystemStats.cpuTemp)}°` : ""),
+                            root.gpu ? `GPU ${Math.round(root.gpu.busy * 100)} %` + (root.gpu.temp ? ` ${Math.round(root.gpu.temp)}°` : "") : "",
                             I18n.tr("system.memory", { used: I18n.number(SystemStats.memoryUsedGiB, 1), total: Math.round(SystemStats.memoryTotalGiB) })
                         ].filter(t => !!t).join(" · "),
                         `NET ↓${I18n.bytes(NetworkService.rxRate, true)} ↑${I18n.bytes(NetworkService.txRate, true)}`
@@ -622,7 +628,7 @@ ModuleBase {
                         font.family: Themes.screenFont(theme, ladderLcd.textFont, Math.min(root.t3, (ladderLcd.height - 20) / 2.9))
                         font.capitalization: Font.AllUppercase
                         font.pixelSize: Math.min(root.t3, (ladderLcd.height - 20) / 2.9)
-                        font.weight: Font.Black
+                        font.weight: Math.min(root.t3, (ladderLcd.height - 20) / 2.9) < 18 ? Font.DemiBold : Font.Black
                         color: ladderLcd.ink
                     }
                 }

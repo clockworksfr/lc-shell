@@ -778,6 +778,8 @@
   "settings.dashboardUnused": "Used by no workspace",
   "settings.dashboardRename": "Name",
   "card.newDevices": "New devices",
+  "card.pot.volume": "Volume",
+  "card.pot.mic": "Mic",
   "card.moreOutputs": "Other outputs ({n})",
   "card.moreInputs": "Other inputs ({n})",
   "card.lessDevices": "Fold",

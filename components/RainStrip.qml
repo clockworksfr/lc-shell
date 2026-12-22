@@ -29,8 +29,9 @@ Item {
 
     readonly property bool dotted: theme.style.module === "matrix"
 
-    // Façade: three VFD cells per step, lit from the bottom.
-    readonly property bool cells: theme.style.module === "facade"
+    // Façade, Modulaire: three cells per step on their screen, lit from the
+    // bottom.
+    readonly property bool cells: theme.style.module === "facade" || theme.style.module === "modulaire"
 
     implicitHeight: 34
 
@@ -123,7 +124,7 @@ Item {
                         width: (root.width + 2) / cellRow.columns - 2
                         height: (cellRow.height - 4) / 3
                         radius: 1
-                        color: 3 - index <= cellColumn.level ? root.wetColor : root.theme.color.ghost ?? Qt.alpha(root.theme.color.ink, 0.1)
+                        color: 3 - index <= cellColumn.level ? root.wetColor : Qt.alpha(root.wetColor, 0.1)
                     }
                 }
             }

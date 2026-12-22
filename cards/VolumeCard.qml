@@ -16,6 +16,8 @@ Column {
     property ShellScreen screen
     readonly property var theme: QsWindow.window?.theme ?? Themes.fallback
 
+    readonly property bool mod: theme.style.module === "modulaire"
+
     // "Bluetooth", "HDMI", "USB" from the node's name.
     function kindOf(node: PwNode): string {
         const n = (node?.name ?? "").toLowerCase();
@@ -85,8 +87,84 @@ Column {
         }
     }
 
+    // Modulaire: volume and microphone on potentiometers, patched to the
+    // output in use.
+    Item {
+        visible: root.mod
+        width: parent.width
+        height: 142
+
+        component Pot: Column {
+            id: pot
+            property alias value: potKnob.value
+            property alias to: potKnob.to
+            property alias muted: potKnob.muted
+            property string name
+            signal moved(real value)
+            signal tapped
+
+            spacing: 4
+
+            VolumeKnob {
+                id: potKnob
+                width: 104
+                height: 104
+                onMoved: v => pot.moved(v)
+                onPressedCenter: pot.tapped()
+            }
+
+            ThemedText {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: `${pot.name}  ${pot.muted ? "--" : Math.round(pot.value * 100)}`
+                font.capitalization: Font.AllUppercase
+                font.weight: Font.DemiBold
+                font.letterSpacing: 0.8
+                font.features: ({ "tnum": 1 })
+                color: pot.muted ? root.theme.color.soft : root.theme.color.ink
+
+                MouseArea {
+                    anchors.fill: parent
+                    anchors.margins: -8
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: pot.tapped()
+                }
+            }
+        }
+
+        Pot {
+            id: volPot
+            y: 6
+            name: I18n.tr("card.pot.volume")
+            value: Audio.volume
+            to: Audio.maxVolume
+            muted: Audio.muted
+            onMoved: v => Audio.setVolume(v)
+            onTapped: Audio.toggleMute()
+        }
+
+        PatchCable {
+            anchors.left: volPot.right
+            anchors.right: micPot.left
+            anchors.margins: 10
+            y: 16
+            to: root.iconOf(Audio.sink)
+            plugged: !Audio.muted
+        }
+
+        Pot {
+            id: micPot
+            y: 6
+            anchors.right: parent.right
+            name: I18n.tr("card.pot.mic")
+            value: Audio.sourceVolume
+            muted: Audio.sourceMuted
+            onMoved: v => Audio.setSourceVolume(v)
+            onTapped: Audio.toggleSourceMute()
+        }
+    }
+
     CardParts.Level {
-        visible: root.theme.style.module !== "facade"
+        visible: root.theme.style.module !== "facade" && !root.mod
         icon: Audio.muted ? "volume_off" : "volume_up"
         value: Audio.volume
         to: Audio.maxVolume
@@ -153,6 +231,7 @@ Column {
     }
 
     CardParts.Level {
+        visible: !root.mod
         icon: Audio.sourceMuted ? "mic_off" : "mic"
         value: Audio.sourceVolume
         muted: Audio.sourceMuted

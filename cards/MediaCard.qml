@@ -189,7 +189,7 @@ Column {
                         height: root.look === "matrix" ? 5.2 : 10
                         radius: root.look === "matrix" ? 2.6 : 1
                         color: root.look === "matrix" ? (lit ? root.theme.color.ink : root.theme.color.line)
-                            : root.look === "modulaire" ? (lit ? "#46C46A" : "#3A2C22")
+                            : root.look === "modulaire" ? (lit ? "#E8742A" : "#3A2C22")
                             : (lit ? (root.theme.color.vfd ?? root.theme.color.ink) : Qt.alpha(root.theme.color.vfd ?? root.theme.color.ink, 0.085))
                     }
                 }

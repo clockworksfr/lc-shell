@@ -1,11 +1,12 @@
 import QtQuick
 import Quickshell
+import qs.components.dashboard
 import qs.theme
 
-// A hi-fi amplifier's rotary knob (Façade's sound card): brushed metal, a
-// notch, a ring of cells lit up to the value. Turn it (press and drag
-// around it), wheel, arrow keys; middle click mutes. As Slider, it never writes `value`:
-// handle `moved(value)`.
+// A rotary knob: Façade's amplifier (brushed metal, a notch, a ring of
+// cells), Modulaire's potentiometer (black cap, cream index, a ring of
+// LEDs). Turn it (press and drag around it), wheel, arrow keys; middle
+// click mutes. As Slider, it never writes `value`: handle `moved(value)`.
 Item {
     id: root
 
@@ -21,7 +22,8 @@ Item {
     readonly property real ratio: Math.max(0, Math.min(1, value / to))
     // 270 degrees, the gap at the bottom.
     readonly property real turn: -135 + 270 * ratio
-    readonly property int cells: 28
+    readonly property bool mod: theme.style.module === "modulaire"
+    readonly property int cells: mod ? 21 : 28
 
     implicitWidth: 112
     implicitHeight: 112
@@ -51,17 +53,27 @@ Item {
             rotation: -135 + 270 * index / (root.cells - 1)
 
             Rectangle {
-                width: 4
-                height: 9
-                radius: 1
+                width: root.mod ? 5 : 4
+                height: root.mod ? 5 : 9
+                radius: root.mod ? 2.5 : 1
                 antialiasing: true
-                color: parent.on ? root.theme.color.ink : Qt.alpha(root.theme.color.ink, 0.16)
+                color: root.mod ? (parent.on ? "#E8742A" : root.theme.color.ledOff ?? "#3A2C22") : parent.on ? root.theme.color.ink : Qt.alpha(root.theme.color.ink, 0.16)
             }
         }
     }
 
+    Ring {
+        visible: root.mod
+        anchors.centerIn: parent
+        width: root.width - 26
+        height: width
+        value: root.ratio
+        opacity: root.muted ? 0.6 : 1
+    }
+
     // The skirt and the cap.
     Rectangle {
+        visible: !root.mod
         anchors.centerIn: parent
         width: root.width - 30
         height: width

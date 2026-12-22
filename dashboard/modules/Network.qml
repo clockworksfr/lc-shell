@@ -58,7 +58,7 @@ ModuleBase {
         onPicked: id => NetworkService.setSource(id)
     }
 
-    titleReserve: chip.visible ? chip.width + 14 : 0
+    titleReserve: chip.visible ? chip.width + (theme.style.module === "modulaire" ? 28 : 14) : 0
 
     // The chip in the title row.
     Item {
@@ -69,7 +69,7 @@ ModuleBase {
         visible: root.inner.y > root.pad + 1 && root.width >= width + 150
         // A small pill on the title row: surface fill,
         // line border, 12 px ink text with its "⌄".
-        x: root.width - width - (root.theme.style.module === "facade" ? 28 : 14)
+        x: root.width - width - (["facade", "modulaire"].includes(root.theme.style.module) ? 28 : 14)
         y: 8
         width: chipRow.implicitWidth + 20
         height: 22

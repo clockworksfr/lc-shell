@@ -17,6 +17,7 @@ Column {
     ThemedText {
         text: root.title
         label: true
+        font.family: root.theme.font.title ?? root.theme.font.mono
         color: root.theme.color.soft
         topPadding: root.theme.space.m
     }

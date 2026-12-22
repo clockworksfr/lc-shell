@@ -78,10 +78,14 @@ Singleton {
             },
             font: {
                 family: "Barlow Condensed",
-                mono: "Michroma",
+                // Labels and figures; Michroma (wide) names the panels.
+                mono: "Barlow Condensed",
+                title: "Michroma",
                 display: "Nixie One",
                 // Small LCD windows (clock, system knobs).
                 lcd: "Doto LCD",
+                // Smaller text on a screen takes the family (Themes.screenFont).
+                screenFrom: 18,
                 lyric: "Doto LCD",
                 lyricCaps: true,
                 displayWeight: 400,

@@ -507,7 +507,7 @@ QtObject {
         readonly property bool facade: theme.style.module === "facade"
         topPadding: 6
         // Façade: condensed 700 11 px.
-        font.family: facade ? theme.font.family : theme.font.mono
+        font.family: facade ? theme.font.family : theme.font.title ?? theme.font.mono
         font.weight: facade ? Font.Bold : Font.Normal
         // Modulaire: a Michroma eyebrow, silk at 62 %.
         font.pixelSize: silk ? 9 : facade ? 11 : 10

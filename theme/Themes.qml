@@ -143,13 +143,12 @@ Singleton {
     // Its spaces are a fifth of an em: three of them part the words.
     // `px`: the text's size; too small for segments, it stays as it is.
     function screenText(theme: var, text: string, px = 100): string {
-        return theme.font.segments && px >= segmentsFrom ? text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ /g, "   ") : text;
+        return theme.font.segments && px >= theme.font.screenFrom ? text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ /g, "   ") : text;
     }
-    // Segment letters read from this size; smaller text on a screen takes
-    // the theme's plain family.
-    readonly property int segmentsFrom: 18
+    // Segment and dot letters read from `font.screenFrom` px; smaller text
+    // on a screen takes the theme's plain family.
     function screenFont(theme: var, family: string, px: real): string {
-        return theme.font.segments && family === theme.font.lcd && px < segmentsFrom ? theme.font.family : family;
+        return theme.font.screenFrom && family === theme.font.lcd && px < theme.font.screenFrom ? theme.font.family : family;
     }
 
     function deepMerge(base: var, over: var): var {
