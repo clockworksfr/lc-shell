@@ -295,11 +295,11 @@ ModuleBase {
                 label: modelData.label
                 rate: modelData.rx ? NetworkService.rxRate : NetworkService.txRate
                 history: modelData.rx ? NetworkService.rxHistory : NetworkService.txHistory
-                // Upload: the second accent, or a cool blue where the theme
-                // has a single one (Classic).
+                // Upload: the second accent, or a paler tone of the only
+                // one (Classic).
                 readonly property bool oneInk: root.look === "modulaire" || (root.look === "facade" && root.theme.variant === "light")
                 dashed: oneInk && !modelData.rx
-                lineColor: oneInk ? (root.theme.color.lcdInk ?? root.theme.color.ink) : modelData.rx ? root.theme.color.accent : (root.theme.color.accent2 && Qt.colorEqual(root.theme.color.accent2, root.theme.color.accent) === false ? root.theme.color.accent2 : "#5AA0C8")
+                lineColor: oneInk ? (root.theme.color.lcdInk ?? root.theme.color.ink) : modelData.rx ? root.theme.color.accent : (root.theme.color.accent2 && Qt.colorEqual(root.theme.color.accent2, root.theme.color.accent) === false ? root.theme.color.accent2 : Qt.tint(root.theme.color.surface, Qt.alpha(root.theme.color.accent, root.theme.variant === "light" ? 0.7 : 0.6)))
             }
         }
     }

@@ -15,6 +15,8 @@ import qs.theme
 ModuleBase {
     id: root
 
+    readonly property string look: theme.style.module ?? "classic"
+
     readonly property date now: clock.date
     readonly property string format: options.format ?? "HH:mm"
     readonly property string time: I18n.locale.toString(now, format)
@@ -105,6 +107,15 @@ ModuleBase {
             anchors.horizontalCenter: wideTime.horizontalCenter
         }
 
+        DayRuler {
+            visible: root.look === "classic" && parent.height - wideTime.y - wideTime.height >= height
+            now: root.now
+            width: wideTime.width
+            anchors.top: wideTime.bottom
+            anchors.left: wideTime.left
+            figureSize: root.t4
+        }
+
         Column {
             id: wideDate
 
@@ -173,12 +184,19 @@ ModuleBase {
         Figure {
             text: root.time
             inDisplay: true
-            pixelSize: root.figure(root.roomy ? 0.32 : 0.42, root.perChar(root.time.length))
+            pixelSize: root.figure(root.roomy ? 0.32 : root.look === "classic" ? 0.34 : 0.42, root.perChar(root.time.length))
         }
 
         SecondDots {
             m: root
             width: parent.width
+        }
+
+        DayRuler {
+            visible: root.look === "classic"
+            now: root.now
+            width: parent.width
+            figureSize: root.t4
         }
 
         Column {
@@ -209,7 +227,7 @@ ModuleBase {
             visible: !root.roomy
             width: parent.width
             // Day cells about as tall as wide.
-            height: Math.max(48, Math.min(root.inner.height * 0.45, (width - 6 * spacing) / 7 * 1.3))
+            height: Math.max(48, Math.min(root.inner.height * (root.look === "classic" ? 0.16 : 0.45), (width - 6 * spacing) / 7 * 1.3))
         }
 
         MonthGrid {
@@ -248,6 +266,13 @@ ModuleBase {
             SecondDots {
                 m: root
                 width: parent.width
+            }
+
+            DayRuler {
+                visible: root.look === "classic"
+                now: root.now
+                width: parent.width
+                figureSize: root.t4
             }
 
             Column {

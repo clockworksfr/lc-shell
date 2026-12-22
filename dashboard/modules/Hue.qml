@@ -214,7 +214,6 @@ ModuleBase {
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
                     on: !slot.isMore && !!slot.room?.on
-                    onAccent: rooms.m.look === "classic" && on
                     onToggled: Qt.callLater(HueBridge.toggleRoom, slot.modelData)
                 }
             }

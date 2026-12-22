@@ -25,7 +25,7 @@ ModuleBase {
     id: root
 
     // Rows: the spectrum over them where it has room.
-    readonly property bool withSpectrum: shape === "box" || shape === "tall" || (shape === "wide" && look === "matrix") || (look === "constellation" && (((shape === "wide" || shape === "strip") && ch >= 130) || (shape === "narrow" && ch >= 240)))
+    readonly property bool withSpectrum: shape === "box" || shape === "tall" || (shape === "wide" && look === "matrix") || ((look === "constellation" || look === "classic") && (((shape === "wide" || shape === "strip") && ch >= 130) || (shape === "narrow" && ch >= 240)))
     readonly property string look: theme.style.module ?? "classic"
     readonly property real gain: options.preVolume ? 1 : Audio.muted ? 0 : Math.pow(Audio.volume, 3)
 
@@ -142,7 +142,7 @@ ModuleBase {
             anchors.right: value.left
             anchors.rightMargin: row.m.gap / 2
             y: (row.rowHeight - height) / 2
-            height: row.look === "constellation" ? 10 : Math.max(8, row.rowHeight * 0.6)
+            height: row.look === "constellation" ? 10 : row.look === "classic" && row.m.withSpectrum ? Math.max(6, row.rowHeight * 0.3) : Math.max(8, row.rowHeight * 0.6)
 
             // classic: segments.
             Row {

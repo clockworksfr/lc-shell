@@ -127,6 +127,12 @@ Column {
         }
     }
 
+    DayRuler {
+        visible: root.look === "classic"
+        now: clock.date
+        width: parent.width
+    }
+
     // Month: title (click: back to today), previous / next.
     Item {
         width: parent.width

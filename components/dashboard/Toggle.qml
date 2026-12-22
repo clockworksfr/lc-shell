@@ -5,7 +5,8 @@ import qs.theme
 
 // A quick-settings tile in the theme's language:
 //   classic        tile: icon on top, label and sub-label at the bottom;
-//                  accent fill when on
+//                  when on, a light accent tint and the icon on an
+//                  accent disc
 //   constellation  centered; accent → accent2 gradient when on
 //   facade         hardware key (metal gradient, black edge) with a LED
 //                  on top (amber when on)
@@ -54,14 +55,16 @@ Item {
     readonly property real labelSize: look === "matrix" ? clamp(11, pillRoom / (longest * 0.645), clamp(14, pill.height * 0.27, 16))
         : look === "modulaire" ? clamp(14, m * 0.17, 20)
         : clamp(15, m * 0.17, 24)
-    readonly property real iconSize: look === "matrix" ? pill.height * 0.34 : clamp(22, m * 0.3, 46)
+    readonly property real iconSize: look === "matrix" ? pill.height * 0.34
+        // Classic: room for the disc over two lines of text.
+        : look === "classic" && !inline && !bare ? clamp(20, m * 0.22, 40) : clamp(22, m * 0.3, 46)
     // Modulaire: the lever's scale.
     readonly property real leverScale: clamp(1, m / 100, 2.2)
     // Low wide tiles (narrow columns, strips): icon (or lever) left, labels
     // right, all vertically centered.
     readonly property bool inline: !bare && look !== "matrix" && height < 110 && width >= height * 1.6
     readonly property bool showSub: !bare && !!sub && look !== "matrix" && (inline ? height >= 64 : width >= 150 && height >= 110)
-    readonly property color onInk: look === "classic" ? theme.color.bg : theme.color.ink
+    readonly property color onInk: theme.color.ink
 
     // The tile (every look but modulaire's switch and matrix's pill).
     Rectangle {
@@ -77,7 +80,7 @@ Item {
         border.color: root.look === "constellation" && root.on ? Qt.alpha(root.theme.color.accent, 0.75) : root.theme.color.line
         gradient: root.look === "facade" ? facadeKey : null
 
-        readonly property color fill: root.on && root.look === "classic" ? root.theme.color.accent
+        readonly property color fill: root.on && root.look === "classic" ? Qt.tint(root.theme.color.surface2, Qt.alpha(root.theme.color.accent, root.theme.variant === "light" ? 0.12 : 0.16))
             : root.look === "constellation" && root.on ? Qt.tint(root.theme.color.surface2, Qt.alpha(root.theme.color.accent, root.theme.variant === "light" ? 0.16 : 0.22))
             : root.theme.color.surface2
 
@@ -135,18 +138,29 @@ Item {
             }
         }
 
+        // Classic, on: the icon's accent disc.
+        Rectangle {
+            visible: root.look === "classic" && root.on
+            anchors.centerIn: tileIcon
+            width: root.iconSize * (root.inline || root.bare ? 1.5 : 1.4)
+            height: width
+            radius: width / 2
+            color: root.theme.color.accent
+        }
+
         // Classic: icon top-left, labels bottom-left. Constellation /
         // facade: centered.
         Icon {
+            id: tileIcon
             visible: root.look !== "modulaire" || root.bare
             // Classic: inset by clamp(12, m × .12, 22).
             x: root.bare ? (root.look === "modulaire" && !root.plain ? lever.x + lever.width + 8 : (parent.width - width) / 2)
-                : root.inline ? root.labelSize * 0.8 + (root.look === "facade" ? 14 : 0) : root.look === "classic" ? root.clamp(12, root.m * 0.12, 22) : (parent.width - width) / 2
-            y: root.bare ? (parent.height - height) / 2 + (root.look === "facade" ? 4 : 0) : root.inline ? (parent.height - height) / 2 : root.look === "classic" ? root.clamp(12, root.m * 0.12, 22) : (parent.height - height - labels.height - root.labelSize * 0.4) / 2 + (root.look === "facade" ? 6 : 0)
+                : root.inline ? root.labelSize * 0.8 + (root.look === "facade" ? 14 : root.look === "classic" ? root.iconSize * 0.2 : 0) : root.look === "classic" ? root.clamp(12, root.m * 0.12, 22) + root.iconSize * 0.2 : (parent.width - width) / 2
+            y: root.bare ? (parent.height - height) / 2 + (root.look === "facade" ? 4 : 0) : root.inline ? (parent.height - height) / 2 : root.look === "classic" ? root.clamp(12, root.m * 0.12, 22) + root.iconSize * 0.2 : (parent.height - height - labels.height - root.labelSize * 0.4) / 2 + (root.look === "facade" ? 6 : 0)
             name: root.icon
             filled: root.on
             size: root.iconSize
-            color: root.on ? (root.look === "constellation" ? root.theme.color.accent : root.onInk) : root.theme.color.ink
+            color: root.on ? (root.look === "classic" ? root.theme.color.onAccent : root.look === "constellation" ? root.theme.color.accent : root.onInk) : root.theme.color.ink
         }
 
         // Modulaire: a vertical lever, up when on (greyed on More /
@@ -195,7 +209,7 @@ Item {
             id: labels
 
             visible: !root.bare
-            x: root.inline ? (root.look === "modulaire" ? lever.x + lever.width : root.labelSize * 0.8 + root.iconSize + (root.look === "facade" ? 14 : 0)) + root.labelSize * 0.6
+            x: root.inline ? (root.look === "modulaire" ? lever.x + lever.width : root.labelSize * 0.8 + root.iconSize * (root.look === "classic" ? 1.4 : 1) + (root.look === "facade" ? 14 : 0)) + root.labelSize * 0.6
                 : root.look === "classic" ? root.clamp(12, root.m * 0.12, 22) : 0
             y: root.inline ? (parent.height - height) / 2
                 : root.look === "classic" ? parent.height - height - root.clamp(12, root.m * 0.12, 22)

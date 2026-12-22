@@ -97,7 +97,12 @@ Clean and neutral: soft rounded shapes, a jade accent, floating islands.
 - **Fonts**: Figtree (text and figures, 700 for large figures) · JetBrains Mono. Sizes 12 / 14 / 17 / 28.
 - **Shapes**: radii control 10, tile 16, panel 20, card 28; 1 px borders; spacing 4 / 8 / 12 / 16 / 24 / 32.
 - **Bar**: floating islands, margin 8, height 40 (vertical 56), radius 14, opacity 0.94, border 1, padding 14, spacing 18, screen corners 14.
-- **Components**: workspaces as dots (active = accent pill); classic module cards; square rounded covers; thick arc gauges; pill progress bars; round buttons (accent when primary); quick-settings tiles with the icon on top and an accent fill when on; native app icons.
+- **Components**:
+  - workspaces as numbers in cells of one width, the active one on an accent pill that slides (`WorkspaceNumbers`); in the module, an outline for the empty ones, urgent in red;
+  - the day as a graduated ruler under the time (`DayRuler`): a tick per half hour, the present in the accent;
+  - full accent on the main thing only (play, today, the active workspace); quick-settings tiles that are on: a light accent tint, the icon on an accent disc;
+  - upload in a paler tone of the accent; the spectrum over thin level rows in the VU meter;
+  - classic module cards; square rounded covers; thick arc gauges; pill progress bars; round buttons (accent when primary); native app icons.
 
 ## 2. Constellation
 

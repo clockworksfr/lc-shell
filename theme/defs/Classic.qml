@@ -83,7 +83,7 @@ Singleton {
             },
             style: {
                 customAccent: true,
-                workspaces: "dots"
+                workspaces: "numbers"
             }
         })
 }

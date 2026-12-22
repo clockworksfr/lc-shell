@@ -112,8 +112,10 @@ ModuleBase {
                     visible: root.look === "classic"
                     anchors.fill: parent
                     radius: root.theme.radius.tile
-                    color: cell.active ? root.theme.color.accent : root.theme.color.surface2
-                    opacity: cell.busy || cell.active ? 1 : 0.55
+                    color: cell.active ? root.theme.color.accent : cell.busy ? root.theme.color.surface2 : "transparent"
+                    // Empty: an outline.
+                    border.width: cell.active || cell.busy ? 0 : 1
+                    border.color: root.theme.color.line
                 }
 
                 // facade: a display cell.
@@ -253,7 +255,7 @@ ModuleBase {
                         font.family: root.look === "classic" ? root.theme.font.display : root.look === "modulaire" ? root.theme.font.family : root.look === "matrix" ? root.theme.font.display : root.theme.font.family
                         font.weight: root.look === "constellation" ? Font.Light : root.look === "modulaire" ? Font.DemiBold : Font.Bold
                         font.pixelSize: root.look === "constellation" ? Math.max(12, Math.min(cell.figureSize * 0.55, 30)) : root.look === "modulaire" ? Math.min(cell.height * 0.42, cell.width * 0.5, 64) : root.look === "matrix" ? Math.min(wsPill.height * 0.5, wsPill.width * 0.5) : cell.figureSize
-                        color: root.look === "classic" ? (cell.active ? root.theme.color.onAccent : root.theme.color.ink)
+                        color: root.look === "classic" ? (cell.active ? root.theme.color.onAccent : cell.urgent ? root.theme.color.urgent : cell.busy ? root.theme.color.ink : root.theme.color.soft)
                             : root.look === "modulaire" ? Qt.alpha("#EFEDE6", cell.active || cell.urgent ? 1 : cell.busy ? 0.7 : 0.3)
                             : root.look === "matrix" ? (cell.active || cell.busy ? root.theme.color.ink : root.theme.color.soft)
                             : root.look === "constellation" && (cell.active || cell.busy) ? root.theme.color.ink

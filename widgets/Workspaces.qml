@@ -27,6 +27,8 @@ Grid {
 
     // "stars" (Constellation): drawn stars joined in a figure.
     readonly property bool stars: theme.style.workspaces === "stars"
+    // "numbers" (Classic): the numbers, the active one on a sliding pill.
+    readonly property bool numbers: theme.style.workspaces === "numbers"
     readonly property bool dots: theme.style.workspaces === "dots" || theme.style.workspaces === "numbered" || stars
     // "numbered" (Matrix): a dot and its number per workspace, empty ones
     // in between (and up to five) shown dim; dots only on a vertical bar.
@@ -54,7 +56,7 @@ Grid {
     readonly property int cell: (crossSize > 0 ? crossSize : theme.bar.height - theme.space.s)
 
     spacing: stars ? 0 : sequencer ? 16 : numbered ? 10 : dots ? theme.space.s : theme.space.xs
-    columns: vertical ? 1 : segments ? 2 : Math.max(1, numbered ? numberedIds.length : workspaces.length)
+    columns: vertical || numbers ? 1 : segments ? 2 : Math.max(1, numbered ? numberedIds.length : workspaces.length)
     horizontalItemAlignment: Grid.AlignHCenter
     verticalItemAlignment: Grid.AlignVCenter
 
@@ -201,7 +203,7 @@ Grid {
     }
 
     Repeater {
-        model: root.numbered || root.segments || root.stars ? [] : root.workspaces
+        model: root.numbered || root.segments || root.stars || root.numbers ? [] : root.workspaces
 
         Rectangle {
             id: item
@@ -263,6 +265,13 @@ Grid {
                 onWheel: wheel => Hyprland.dispatch(`hl.dsp.focus({ workspace = "${wheel.angleDelta.y > 0 ? "m-1" : "m+1"}" })`)
             }
         }
+    }
+
+    WorkspaceNumbers {
+        visible: root.numbers
+        workspaces: root.numbers ? root.workspaces : []
+        vertical: root.vertical
+        screenName: root.screen?.name ?? ""
     }
 
     // --- Constellation: the module's figure, small ---

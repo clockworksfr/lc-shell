@@ -75,10 +75,11 @@ ModuleBase {
         spacing: tempsRow.m.gap
 
         Repeater {
-            model: tempsRow.shown
+            model: tempsRow.shown.length
 
             Column {
-                required property var modelData
+                required property int index
+                readonly property var modelData: tempsRow.shown[index] ?? ({ label: "", value: 0 })
                 width: (tempsRow.width - (tempsRow.shown.length - 1) * tempsRow.spacing) / tempsRow.shown.length
                 spacing: 4
 
@@ -108,7 +109,8 @@ ModuleBase {
                 Gauge {
                     width: parent.width
                     value: (parent.modelData.value - 20) / 80
-                    alarm: 0.8
+                    // Red from 85°, like the figure.
+                    alarm: 0.812
                 }
             }
         }
@@ -200,12 +202,15 @@ ModuleBase {
             }
 
             Repeater {
-                model: root.stats.slice(0, rows.count)
+                // A count, not the list: rebuilt at each measure, the bars
+                // grew again from zero every time.
+                model: Math.min(root.stats.length, rows.count)
 
                 RowLayout {
                     id: line
 
-                    required property var modelData
+                    required property int index
+                    readonly property var modelData: root.stats[index] ?? ({ label: "", value: 0, detail: "" })
                     Layout.fillWidth: true
                     Layout.preferredHeight: rows.rowHeight
                     spacing: root.gap / 1.5
@@ -227,6 +232,17 @@ ModuleBase {
                         value: line.modelData.value
                         alarm: root.look === "facade" ? 0.85 : 0.9
                         color: line.modelData.value > 0.9 ? root.theme.color.urgent : root.look === "facade" && line.modelData.value > 0.85 ? root.theme.color.caution : root.theme.color.accent
+                    }
+
+                    // Classic: the memory used, where there's room.
+                    ThemedText {
+                        visible: root.look === "classic" && root.cw >= 380
+                        Layout.preferredWidth: root.t4 * 6.5
+                        horizontalAlignment: Text.AlignRight
+                        text: line.modelData.label === "RAM" ? line.modelData.detail : ""
+                        font.pixelSize: root.t4 * 1.1
+                        font.features: ({ "tnum": 1 })
+                        color: root.theme.color.soft
                     }
 
                     Column {
@@ -662,10 +678,11 @@ ModuleBase {
 
         Repeater {
             // As many as fit at 110 px each.
-            model: root.layout === "strip" ? root.stats.slice(0, Math.max(1, Math.floor((root.cw + root.gap * 1.5) / (110 + root.gap * 1.5)))) : []
+            model: root.layout === "strip" ? Math.min(root.stats.length, Math.max(1, Math.floor((root.cw + root.gap * 1.5) / (110 + root.gap * 1.5)))) : 0
 
             ColumnLayout {
-                required property var modelData
+                required property int index
+                readonly property var modelData: root.stats[index] ?? ({ label: "", value: 0 })
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignVCenter
                 spacing: 4

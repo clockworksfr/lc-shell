@@ -166,7 +166,7 @@ Singleton {
             style: {
                 // Text case of small labels: "none" | "upper"
                 labelCase: "none",
-                // Workspaces indicator: "labels" | "dots" | "stars"
+                // Workspaces indicator: "labels" | "dots" | "numbers" | "stars"
                 workspaces: "labels",
                 // Glass highlight over the top of islands and panels.
                 glass: false,

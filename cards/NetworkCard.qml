@@ -33,7 +33,7 @@ Column {
         Repeater {
             model: [
                 { label: I18n.tr("card.download"), glyph: "↓", rate: NetworkService.rxRate, history: NetworkService.rxHistory, color: root.theme.color.accent },
-                { label: I18n.tr("card.upload"), glyph: "↑", rate: NetworkService.txRate, history: NetworkService.txHistory, color: root.theme.color.vfd ?? root.theme.color.accent2 }
+                { label: I18n.tr("card.upload"), glyph: "↑", rate: NetworkService.txRate, history: NetworkService.txHistory, color: root.theme.color.vfd ?? (Qt.colorEqual(root.theme.color.accent2, root.theme.color.accent) ? Qt.tint(root.theme.color.surface, Qt.alpha(root.theme.color.accent, root.theme.variant === "light" ? 0.7 : 0.6)) : root.theme.color.accent2) }
             ]
 
             Rectangle {
