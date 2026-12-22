@@ -32,10 +32,10 @@ ModuleBase {
     readonly property var gpu: SystemStats.gpus.find(g => !g.integrated) ?? SystemStats.gpus[0] ?? null
     readonly property var igpu: SystemStats.gpus.length > 1 ? SystemStats.gpus.find(g => g.integrated) ?? null : null
     readonly property var stats: [
-        { label: "CPU", value: SystemStats.cpu, detail: SystemStats.cpuTemp ? `${Math.round(SystemStats.cpuTemp)}°` : "", color: "#9FB8FF" },
-        ...(gpu ? [{ label: "GPU", value: gpu.busy, detail: gpu.temp ? `${Math.round(gpu.temp)}°` : "", color: "#F2A7D8" }] : []),
-        { label: "RAM", value: SystemStats.memory, detail: I18n.tr("system.memory", { used: I18n.number(SystemStats.memoryUsedGiB, 1), total: Math.round(SystemStats.memoryTotalGiB) }), color: "#7EE0B5" },
-        ...(igpu ? [{ label: "iGPU", value: igpu.busy, detail: igpu.temp ? `${Math.round(igpu.temp)}°` : "", color: "#E6E9F5" }] : [])
+        { label: "CPU", value: SystemStats.cpu, detail: SystemStats.cpuTemp ? `${Math.round(SystemStats.cpuTemp)}°` : "", color: theme.color.series1 ?? theme.color.accent },
+        ...(gpu ? [{ label: "GPU", value: gpu.busy, detail: gpu.temp ? `${Math.round(gpu.temp)}°` : "", color: theme.color.series2 ?? theme.color.accent2 }] : []),
+        { label: "RAM", value: SystemStats.memory, detail: I18n.tr("system.memory", { used: I18n.number(SystemStats.memoryUsedGiB, 1), total: Math.round(SystemStats.memoryTotalGiB) }), color: theme.color.series3 ?? theme.color.ok },
+        ...(igpu ? [{ label: "iGPU", value: igpu.busy, detail: igpu.temp ? `${Math.round(igpu.temp)}°` : "", color: theme.color.series4 ?? theme.color.soft }] : [])
     ]
     readonly property bool ringLook: look === "modulaire" || look === "matrix"
     readonly property string layout: shape === "tiny" ? "tiny"
@@ -95,7 +95,7 @@ ModuleBase {
                         text: `${Math.round(parent.parent.modelData.value)}°`
                         font.pixelSize: tempsRow.m.t3
                         font.features: ({ "tnum": 1 })
-                        color: parent.parent.modelData.value >= 85 ? (tempsRow.m.theme.color.signal ?? tempsRow.m.theme.color.urgent) : tempsRow.m.theme.color.ink
+                        color: parent.parent.modelData.value >= 85 ? (tempsRow.m.theme.color.alert ?? tempsRow.m.theme.color.urgent) : tempsRow.m.theme.color.ink
                     }
                 }
 
@@ -128,7 +128,7 @@ ModuleBase {
                 text: `${Math.round(SystemStats.cpu * 100)}`
                 glow: false
                 pixelSize: Math.min(root.cw, root.ch) * 0.26
-                color: SystemStats.cpu > 0.9 ? (root.theme.color.signal ?? root.theme.color.urgent) : root.theme.color.ink
+                color: SystemStats.cpu > 0.9 ? (root.theme.color.alert ?? root.theme.color.urgent) : root.theme.color.ink
             }
 
             ThemedText {
@@ -685,7 +685,9 @@ ModuleBase {
         m: root
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.rightMargin: root.gaugesRight
+        // Facade: inside its screen, clear of the edges.
+        anchors.leftMargin: root.look === "facade" ? 14 : 0
+        anchors.rightMargin: root.gaugesRight + (root.look === "facade" ? 14 : 0)
         anchors.bottom: parent.bottom
         height: root.tempsHeight
     }

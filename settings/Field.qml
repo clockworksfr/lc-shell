@@ -14,6 +14,7 @@ Item {
 
     property string label
     property string hint
+    property color hintColor: theme.color.soft
     default property alias control: slot.data
 
     readonly property bool stacked: slot.width + theme.space.l + Math.min(labelText.implicitWidth, 200) > width
@@ -57,7 +58,7 @@ Item {
             width: parent.width
             visible: !!root.hint
             text: root.hint
-            color: root.theme.color.soft
+            color: root.hintColor
             font.pixelSize: root.theme.font.sizeS
             wrapMode: Text.Wrap
         }

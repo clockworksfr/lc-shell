@@ -82,6 +82,7 @@ Singleton {
                 screenCorners: 14
             },
             style: {
+                customAccent: true,
                 workspaces: "dots"
             }
         })

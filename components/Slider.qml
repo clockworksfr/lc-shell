@@ -6,7 +6,7 @@ import qs.theme
 // handle `moved(value)` and update the source (e.g. PipeWire), which then
 // flows back through the binding. In each theme's language:
 // classic a filled track and a ringed handle; constellation a
-// hairline and a glowing dot; matrix a track of dots and a red pill;
+// hairline and a glowing dot; matrix a track of dots and a pill in the accent;
 // facade and modulaire a fader cap on a recessed slot (no fill).
 Item {
     id: root
@@ -72,7 +72,7 @@ Item {
                 width: 2
                 height: 2
                 radius: 1
-                color: (index + 0.5) / root.dots <= root.ratio ? (root.dimmed ? root.theme.color.soft : root.theme.color.ink) : root.theme.color.surface3
+                color: (index + 0.5) / root.dots <= root.ratio ? (root.dimmed ? root.theme.color.soft : root.theme.color.accent) : root.theme.color.surface3
             }
         }
     }

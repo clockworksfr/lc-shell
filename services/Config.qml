@@ -13,6 +13,7 @@ import Quickshell.Io
 //   appearance  themes (screens: "normal", dashboards: "modules"),
 //               light/dark variant and its schedule
 //   modes       default module config of screens: modes.normal.bar, .osd…
+//               modes.normal.bar.themes.<id>: look of the bar in a theme
 //   dashboards  modules per workspace (dashboard/Dashboard.qml)
 //   screens     profiles, first match wins:
 //               { match: { model: "XENEON EDGE" } | { name: "eDP-*" },
@@ -144,6 +145,17 @@ Singleton {
                 result[key] = Object.assign({}, base[key], profile[key]);
             else
                 result[key] = profile[key];
+        }
+        // Bar looks per theme: a screen's own values win over the mode's
+        // ones made for a theme.
+        if (result.bar && isObject(profile.bar) && base.bar?.themes) {
+            const own = Object.assign({}, profile.bar);
+            for (const zone of ["left", "center", "right", "start", "end", "themes"])
+                delete own[zone];
+            const themes = Object.assign({}, profile.bar.themes ?? {});
+            for (const id in base.bar.themes)
+                themes[id] = Object.assign({}, base.bar.themes[id], own, themes[id] ?? {});
+            result.bar.themes = themes;
         }
         return result;
     }

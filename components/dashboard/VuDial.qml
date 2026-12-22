@@ -51,6 +51,9 @@ Item {
         readonly property real r: Math.min(width * 0.46, height * 0.78)
 
         anchors.fill: parent
+        anchors.margins: 2
+        // The needle's pivot is under the dial.
+        clip: true
 
         // Ticks and figures.
         Canvas {
@@ -106,7 +109,8 @@ Item {
 
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            y: parent.height * 0.5
+            // Between the figures' arc and the pivot, clear of "−5".
+            y: scale.cy - scale.r * 0.45 - height / 2
             text: "VU"
             color: "#222222"
             font.family: root.theme.font.family

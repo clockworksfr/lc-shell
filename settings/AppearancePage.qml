@@ -39,6 +39,36 @@ Column {
         }
     }
 
+    // Themes in use whose accent can be chosen (theme.style.customAccent).
+    Section {
+        visible: accents.count > 0
+        title: I18n.tr("settings.accent")
+
+        Repeater {
+            id: accents
+            model: [...new Set([Themes.themeFor("normal"), Themes.themeFor("modules")])].filter(id => Themes.definitions[id].style?.customAccent)
+
+            AccentField {
+                required property string modelData
+                themeId: modelData
+                label: accents.count > 1 ? I18n.tr("settings.accentOf", { theme: I18n.tr(`theme.${modelData}`) }) : I18n.tr("settings.accent")
+                hint: I18n.tr("settings.accentHint")
+            }
+        }
+
+        // Only once an accent is chosen: the same color otherwise.
+        Field {
+            visible: HyprBorders.enabled && !!Themes.accentOf(Themes.themeFor("normal"))
+            label: I18n.tr("settings.windowBorderColor")
+            hint: I18n.tr("settings.windowBorderColorHint")
+            Choice {
+                model: [{ value: "theme", label: I18n.tr("settings.ofTheme") }, { value: "accent", label: I18n.tr("settings.windowBorderColor.accent") }]
+                value: HyprBorders.source
+                onPicked: value => Config.set("appearance.windowBorderColor", value === "theme" ? undefined : value)
+            }
+        }
+    }
+
     Section {
         title: I18n.tr("settings.appIcons")
 
@@ -186,26 +216,18 @@ Column {
             }
         }
 
-        Field {
+        TimeField {
             visible: Themes.variantMode === "auto" && (root.schedule.type ?? "time") === "time"
             label: I18n.tr("settings.lightFrom")
-            TextField {
-                implicitWidth: 100
-                text: root.schedule.light ?? "07:30"
-                placeholder: "07:30"
-                onCommitted: text => /^\d{1,2}:\d{2}$/.test(text) && Config.set("appearance.schedule.light", text)
-            }
+            value: root.schedule.light ?? "07:30"
+            onPicked: value => Config.set("appearance.schedule.light", value)
         }
 
-        Field {
+        TimeField {
             visible: Themes.variantMode === "auto" && (root.schedule.type ?? "time") === "time"
             label: I18n.tr("settings.darkFrom")
-            TextField {
-                implicitWidth: 100
-                text: root.schedule.dark ?? "19:30"
-                placeholder: "19:30"
-                onCommitted: text => /^\d{1,2}:\d{2}$/.test(text) && Config.set("appearance.schedule.dark", text)
-            }
+            value: root.schedule.dark ?? "19:30"
+            onPicked: value => Config.set("appearance.schedule.dark", value)
         }
 
         Field {

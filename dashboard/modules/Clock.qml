@@ -99,6 +99,7 @@ ModuleBase {
 
         SecondDots {
             m: root
+            width: wideTime.width
             anchors.top: wideTime.bottom
             anchors.topMargin: root.gap / 2
             anchors.horizontalCenter: wideTime.horizontalCenter
@@ -177,6 +178,7 @@ ModuleBase {
 
         SecondDots {
             m: root
+            width: parent.width
         }
 
         Column {
@@ -242,6 +244,7 @@ ModuleBase {
 
             SecondDots {
                 m: root
+                width: parent.width
             }
 
             Column {
@@ -363,25 +366,31 @@ ModuleBase {
         }
     }
 
-    // Matrix: 7 dots under the time, one more lit each second (mod 7).
-    component SecondDots: Row {
+    // Matrix: the minute in dots under the time, 60 (one per second) where
+    // they stay legible, else 12 (one per 5 s). Fills the given width.
+    component SecondDots: Item {
         id: secondDots
 
         property var m
+        readonly property int count: width >= 480 ? 60 : 12
+        readonly property real pitch: Math.min(24, width / count)
+        readonly property real dot: Math.max(3, Math.min(7, pitch * 0.5))
 
         visible: secondDots.m.theme.style.module === "matrix"
-        spacing: 18
+        implicitHeight: 7
 
         Repeater {
-            model: 7
+            model: secondDots.visible ? secondDots.count : 0
 
             Rectangle {
                 required property int index
-                readonly property bool lit: index <= secondDots.m.now.getSeconds() % 7
-                width: 7
-                height: 7
-                radius: 3.5
-                color: lit ? secondDots.m.theme.color.ink : secondDots.m.theme.color.surface3
+                readonly property bool lit: index <= Math.floor(secondDots.m.now.getSeconds() * secondDots.count / 60)
+                x: index * secondDots.pitch
+                anchors.verticalCenter: parent.verticalCenter
+                width: secondDots.dot
+                height: width
+                radius: width / 2
+                color: lit ? secondDots.m.theme.color.accent : secondDots.m.theme.color.surface3
             }
         }
     }
@@ -419,7 +428,7 @@ ModuleBase {
                 readonly property bool today: day.toDateString() === strip.m.now.toDateString()
                 readonly property string look: strip.m.theme.style.module ?? "classic"
                 readonly property color todayFill: look === "facade" ? strip.m.theme.color.ink : look === "matrix" ? (strip.m.theme.color.signal ?? strip.m.theme.color.accent) : strip.m.theme.color.accent
-                readonly property color todayInk: look === "facade" ? "#030505" : look === "modulaire" ? "#111111" : look === "matrix" ? "white" : strip.m.theme.color.onAccent
+                readonly property color todayInk: look === "modulaire" ? "#111111" : strip.m.theme.color.onAccent
                 readonly property color dayInk: look === "modulaire" ? "#E9E7E1" : strip.m.theme.color.ink
 
                 width: (strip.width - strip.spacing * 6) / 7
@@ -563,7 +572,7 @@ ModuleBase {
                     font.pixelSize: slot.header || slot.weekCol ? Math.min(month.m.t4, month.daySize * 0.62) : month.daySize
                     font.weight: slot.today ? Font.Bold : Font.Normal
                     font.features: ({ "tnum": 1 })
-                    color: slot.today ? (month.look === "facade" ? "#030505" : month.look === "modulaire" ? "#111111" : month.look === "matrix" ? "white" : month.m.theme.color.onAccent)
+                    color: slot.today ? (month.look === "modulaire" ? "#111111" : month.m.theme.color.onAccent)
                         : slot.weekCol && slot.weekNumber === month.thisWeek && month.offset === 0 ? month.m.theme.color.ink
                         : slot.header || slot.weekCol || !slot.inMonth || slot.weekend ? month.m.theme.color.soft : month.m.theme.color.ink
                     opacity: slot.weekCol ? (slot.weekNumber === month.thisWeek && month.offset === 0 ? 1 : 0.75) : !slot.header && !slot.inMonth ? 0.28 : 1

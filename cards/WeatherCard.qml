@@ -127,7 +127,7 @@ Column {
         width: parent.width
         elide: Text.ElideRight
         text: Weather.updated > 0
-            ? I18n.tr(Weather.stale ? "weather.sourceStale" : "weather.source", { place: Weather.location?.name ?? "", time: I18n.relativeTime(Weather.updated) })
+            ? I18n.tr(Weather.stale ? "weather.sourceStale" : "weather.sourceFresh", { place: Weather.location?.name ?? "", time: I18n.relativeTime(Weather.updated) })
             : Weather.failed ? I18n.tr("weather.offline") : I18n.tr("weather.loading")
         color: Weather.stale || Weather.failed ? root.theme.color.warn : root.theme.color.soft
         font.pixelSize: root.theme.font.sizeS

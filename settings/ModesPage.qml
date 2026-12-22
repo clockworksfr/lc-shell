@@ -62,26 +62,18 @@ Column {
             }
         }
 
-        Field {
+        TimeField {
             visible: root.schedule.enabled ?? false
             label: I18n.tr("modesset.from")
-            TextField {
-                width: 100
-                text: root.schedule.from ?? "22:00"
-                placeholder: "22:00"
-                onCommitted: text => /^\d{1,2}:\d{2}$/.test(text.trim()) && Config.set("notifications.dndSchedule", Object.assign({}, root.schedule, { from: text.trim() }))
-            }
+            value: root.schedule.from ?? "22:00"
+            onPicked: value => Config.set("notifications.dndSchedule", Object.assign({}, root.schedule, { from: value }))
         }
 
-        Field {
+        TimeField {
             visible: root.schedule.enabled ?? false
             label: I18n.tr("modesset.to")
-            TextField {
-                width: 100
-                text: root.schedule.to ?? "08:00"
-                placeholder: "08:00"
-                onCommitted: text => /^\d{1,2}:\d{2}$/.test(text.trim()) && Config.set("notifications.dndSchedule", Object.assign({}, root.schedule, { to: text.trim() }))
-            }
+            value: root.schedule.to ?? "08:00"
+            onPicked: value => Config.set("notifications.dndSchedule", Object.assign({}, root.schedule, { to: value }))
         }
     }
 }

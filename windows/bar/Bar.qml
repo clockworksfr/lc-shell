@@ -27,7 +27,7 @@ PanelWindow {
     // islands, no own background.
     property bool framed: false
 
-    readonly property var look: Object.assign({}, theme.bar, config)
+    readonly property var look: Themes.barLook(theme, config)
     // "top" | "bottom" | "left" | "right"; read by popups to open inward.
     readonly property string edge: ["top", "bottom", "left", "right"].includes(look.position) ? look.position : "top"
     readonly property bool vertical: edge === "left" || edge === "right"

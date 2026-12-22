@@ -222,14 +222,14 @@ Rectangle {
                 width: parent.width
                 spacing: 8
 
-                // Matrix: the red dot.
+                // Matrix: a dot, red when critical.
                 Rectangle {
                     visible: root.look === "matrix"
                     anchors.verticalCenter: parent.verticalCenter
                     width: 8
                     height: 8
                     radius: 4
-                    color: root.theme.color.signal ?? root.theme.color.urgent
+                    color: root.critical ? root.theme.color.urgent : root.theme.color.signal ?? root.theme.color.urgent
                 }
 
                 ThemedText {

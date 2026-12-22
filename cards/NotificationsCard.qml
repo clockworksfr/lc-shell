@@ -32,17 +32,16 @@ Column {
 
     spacing: theme.space.s
 
-    Switch {
+    ThemedText {
         text: `${I18n.tr("notif.title")} · ${NotificationCenter.count}`
-        checked: !NotificationCenter.dnd
-        onToggled: NotificationCenter.setDnd(checked)
+        font.weight: Font.DemiBold
     }
 
-    ThemedText {
-        visible: NotificationCenter.dnd
+    // Same switch, same meaning as in the panel and the settings.
+    Switch {
         text: I18n.tr("notif.dnd")
-        color: root.theme.color.warn
-        font.pixelSize: root.theme.font.sizeS
+        checked: NotificationCenter.dnd
+        onToggled: NotificationCenter.setDnd(!checked)
     }
 
     ThemedText {

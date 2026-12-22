@@ -23,7 +23,7 @@ Column {
 
             required property ShellScreen modelData
             readonly property var profile: Config.forScreen(modelData)
-            readonly property var bar: Object.assign({}, Themes.resolve(profile.theme ?? Themes.themeFor("normal"), false, "normal").bar, profile.bar ?? {})
+            readonly property var bar: Themes.barLook(Themes.resolve(profile.theme ?? Themes.themeFor("normal"), false, "normal"), profile.bar)
             // "default" (the default bar), "custom" (with this screen's
             // changes), "none".
             readonly property var ownBar: Config.profileFor(modelData).bar

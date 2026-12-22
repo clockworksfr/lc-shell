@@ -17,30 +17,61 @@ Column {
     readonly property var normalScreens: Quickshell.screens.filter(s => (Config.forScreen(s).mode ?? "normal") === "normal")
     readonly property ShellScreen targetScreen: target ? (Quickshell.screens.find(s => s.name === target) ?? null) : null
     readonly property var modeBar: Config.get("modes.normal.bar") ?? {}
-    readonly property var themeBar: Themes.resolve(Themes.themeFor("normal"), false, "normal").bar
+    readonly property var barTheme: Themes.resolve((targetScreen ? Config.forScreen(targetScreen).theme : null) ?? Themes.themeFor("normal"), false, "normal")
     readonly property var screenBar: {
         if (!targetScreen)
             return {};
         const bar = Config.profileFor(targetScreen).bar;
         return bar && typeof bar === "object" ? bar : {};
     }
-    readonly property var look: targetScreen
-        ? Object.assign({}, Themes.resolve(Config.forScreen(targetScreen).theme ?? Themes.themeFor("normal"), false, "normal").bar, modeBar, screenBar)
-        : Object.assign({}, themeBar, modeBar)
+    readonly property var look: Themes.barLook(barTheme, targetScreen ? (Config.forScreen(targetScreen).bar ?? modeBar) : modeBar)
+    // What the settings change for this theme (the position is common to
+    // every theme).
+    readonly property var lookKeys: ["style", "floating", "opacity", "length", "frame"]
+    readonly property var ownBar: targetScreen ? screenBar : modeBar
+    readonly property bool changed: lookKeys.some(key => ownBar[key] !== undefined || (ownBar.themes ?? {})[barTheme.id]?.[key] !== undefined)
+
     // Orientations the bar takes: length choices fit all of them.
     readonly property var orientations: {
         const positions = targetScreen ? [look.position ?? "top"] : [look.position ?? "top", ...(Config.get("screens") ?? []).map(s => s.bar?.position).filter(p => !!p)];
         return [...new Set(positions.map(p => p === "left" || p === "right" ? "vertical" : "horizontal"))];
     }
 
+    function saveBar(bar: var): void {
+        if (targetScreen)
+            Config.setScreen(targetScreen, "bar", Object.keys(bar).length > 0 ? bar : undefined);
+        else
+            Config.set("modes.normal.bar", bar);
+    }
+
+    // User settings only: the defaults are merged under them.
+    function userBar(): var {
+        return JSON.parse(JSON.stringify(targetScreen ? screenBar : (Config.user.modes?.normal?.bar ?? {})));
+    }
+
     function setLook(key: string, value: var): void {
-        if (!targetScreen) {
-            Config.set(`modes.normal.bar.${key}`, value);
-            return;
+        const bar = userBar();
+        if (key === "position") {
+            bar.position = value;
+        } else {
+            bar.themes = bar.themes ?? {};
+            bar.themes[barTheme.id] = Object.assign({}, bar.themes[barTheme.id] ?? {}, { [key]: value });
         }
-        const next = Object.assign({}, screenBar);
-        next[key] = value;
-        Config.setScreen(targetScreen, "bar", next);
+        saveBar(bar);
+    }
+
+    // Back to the theme's own look: this theme's values and older ones made
+    // for every theme.
+    function resetLook(): void {
+        const bar = userBar();
+        for (const key of lookKeys)
+            delete bar[key];
+        if (bar.themes) {
+            delete bar.themes[barTheme.id];
+            if (Object.keys(bar.themes).length === 0)
+                delete bar.themes;
+        }
+        saveBar(bar);
     }
 
     spacing: theme.space.s
@@ -77,6 +108,16 @@ Column {
         title: I18n.tr("settings.barLook")
 
         Field {
+            label: I18n.tr("settings.barOfTheme", { theme: I18n.tr(`theme.${root.barTheme.id}`) })
+            hint: I18n.tr(root.changed ? "settings.barOfThemeChanged" : "settings.barOfThemeHint")
+            Button {
+                visible: root.changed
+                text: I18n.tr("settings.barReset")
+                onClicked: root.resetLook()
+            }
+        }
+
+        Field {
             label: I18n.tr("settings.barStyle")
             Choice {
                 model: [{ value: "islands", label: I18n.tr("settings.barStyle.islands") }, { value: "full", label: I18n.tr("settings.barStyle.full") }]
@@ -111,7 +152,7 @@ Column {
             hint: I18n.tr("settings.barLengthHint")
             Choice {
                 // Lengths that fit the bar's orientation.
-                model: (root.orientations.length > 1 ? [0, 800, 1200, 1600, 2560, 3200] : root.orientations[0] === "vertical" ? [0, 800, 1200, 1600] : [0, 1600, 2560, 3200]).map(v => ({ value: v, label: v ? `${v} px` : I18n.tr("settings.fullWidth") }))
+                model: (root.orientations.length > 1 ? [0, 0.66, 800, 1200, 1600, 2560, 3200] : root.orientations[0] === "vertical" ? [0, 0.66, 800, 1200, 1600] : [0, 0.66, 1600, 2560, 3200]).map(v => ({ value: v, label: v >= 1 ? `${v} px` : v ? I18n.percent(v) : I18n.tr("settings.fullWidth") }))
                 value: root.look.length ?? 0
                 onPicked: value => root.setLook("length", value)
             }

@@ -10,6 +10,10 @@ import qs.services
 TextWidget {
     id: root
 
+    // The load changes every second: never move the neighbours.
+    stableWidth: true
+    reserve: text => text.replace(/\d+(\s?°)?/g, (all, degrees) => degrees ? `88${degrees}` : "100")
+
     Component.onCompleted: SystemStats.refCount++
     Component.onDestruction: SystemStats.refCount--
 

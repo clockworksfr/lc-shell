@@ -70,7 +70,10 @@ ThemedText {
     }
 
     label: stacked && !microStack
-    text: useIcon ? iconText : sigil ? (size === "extended" ? `${microLabel} ${fullText}` : compactText.replace(/\n/g, " ")) : microStack ? micro(size === "extended" ? `${microLabel}\n${fullText}` : compactText) : stacked ? compactText : fullText
+    function compose(full: string, compact: string, iconValue: string): string {
+        return useIcon ? iconValue : sigil ? (size === "extended" ? `${microLabel} ${full}` : compact.replace(/\n/g, " ")) : microStack ? micro(size === "extended" ? `${microLabel}\n${full}` : compact) : stacked ? compact : full;
+    }
+    text: compose(fullText, compactText, iconText)
     textFormat: microStack ? Text.RichText : Text.PlainText
     leftPadding: lcd ? 10 : useIcon && !vertical ? iconItem.width + (iconText ? 6 : 0) : sigil && sigilStyle === "led" ? 15 : 0
     rightPadding: lcd ? 10 : 0
@@ -130,18 +133,35 @@ ThemedText {
     font.capitalization: lcd || microStatus || sigil ? Font.AllUppercase : Font.MixedCase
     lineHeight: stacked || microStack ? 0.9 : 1
     horizontalAlignment: Text.AlignHCenter
-    // Values that change all the time (rates, signal): tabular figures and
-    // the width of the same text with every digit an "8", so the
+    // Values that change on their own (rates, signal, load): tabular
+    // figures and the width of the same text at its widest value, so the
     // neighbours never move as the value changes (and follow the theme and
-    // the format, nothing remembered).
+    // the format, nothing remembered). `reserve` gives a text at its widest;
+    // by default its last number at 100.
     property bool stableWidth: false
-    TextMetrics {
-        id: widest
+    property var reserve: text => text.replace(/\d+(?=\D*$)/, "100")
+    // Measured apart: this text's own implicitWidth depends on its width
+    // (elide), so a width made from both would be a loop.
+    Text {
+        id: natural
+        property real extent: 0
+        visible: false
         font: textWidget.font
-        text: textWidget.stableWidth && textWidget.textFormat !== Text.RichText ? textWidget.text.replace(/[0-9]/g, "8") : ""
+        textFormat: textWidget.textFormat
+        text: textWidget.stableWidth ? textWidget.text : ""
+        onImplicitWidthChanged: extent = Math.ceil(implicitWidth)
+    }
+    Text {
+        id: widest
+        property real extent: 0
+        visible: false
+        font: textWidget.font
+        textFormat: textWidget.textFormat
+        text: textWidget.stableWidth ? textWidget.compose(textWidget.reserve(textWidget.fullText), textWidget.reserve(textWidget.compactText), textWidget.reserve(textWidget.iconText)) : ""
+        onImplicitWidthChanged: extent = Math.ceil(implicitWidth)
     }
     font.features: stableWidth ? ({ "tnum": 1 }) : ({})
-    width: vertical && crossSize > 0 ? crossSize : stableWidth && widest.text ? Math.max(implicitWidth, Math.ceil(widest.advanceWidth) + leftPadding + rightPadding) : implicitWidth
+    width: vertical && crossSize > 0 ? crossSize : stableWidth ? Math.max(natural.extent, widest.extent) + leftPadding + rightPadding : implicitWidth
     elide: Text.ElideRight
 
     Icon {

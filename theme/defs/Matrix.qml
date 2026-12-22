@@ -3,7 +3,8 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-// Matrix: monochrome, dot-matrix numerals, a single red accent
+// Matrix: monochrome, dot-matrix numerals, a white accent the
+// user can change, red for alerts only
 // (Nothing Phone spirit). The author's own design language, docs/themes.md.
 // Fonts bundled: Space Grotesk, Space Mono, Doto Matrix (static Doto,
 // wght 900, ROND 100, made with tools/instance-font.py).
@@ -20,7 +21,7 @@ Singleton {
                     ink: "#F2F2F2",
                     soft: "#8C8C8C",
                     line: "#262626",
-                    // Ink is the accent; red is kept for alerts (spec).
+                    // Ink by default; red is kept for alerts (spec).
                     accent: "#F2F2F2",
                     onAccent: "#0B0B0B",
                     urgent: "#E5323A",
@@ -29,9 +30,11 @@ Singleton {
                     accent2: "#8C8C8C",
                     // Glow of dot-matrix figures (dark only).
                     glow: "#B3F2F2F2",
-                    // Red touches beyond alerts (today, active
-                    // workspace, play, progress head, slider handle).
-                    signal: "#E5323A"
+                    // Accent touches (today, active workspace, play,
+                    // progress head, slider handle): follows the accent.
+                    signal: "#F2F2F2",
+                    // Saturation (load, heat, sound), like urgent.
+                    alert: "#E5323A"
                 },
                 light: {
                     bg: "#E4E4E2",
@@ -39,7 +42,7 @@ Singleton {
                     surface2: "#FFFFFF",
                     surface3: "#ECECEA",
                     ink: "#111111",
-                    soft: "#7A7A78",
+                    soft: "#5D5D59",
                     line: "#DCDCD9",
                     accent: "#111111",
                     onAccent: "#F2F2F0",
@@ -47,7 +50,8 @@ Singleton {
                     warn: "#5C5C5A",
                     ok: "#3E7D52",
                     accent2: "#7A7A78",
-                    signal: "#D71921"
+                    signal: "#111111",
+                    alert: "#D71921"
                 }
             },
             font: {
@@ -99,6 +103,7 @@ Singleton {
                 }
             },
             style: {
+                customAccent: true,
                 labelCase: "upper",
                 // Matrix statuses are text (label over value), no icons.
                 statusIcons: false,

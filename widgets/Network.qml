@@ -11,6 +11,11 @@ TextWidget {
 
     // The rate changes every second: never move the neighbours.
     stableWidth: true
+    // Three figures and the widest unit, whatever the rate is now.
+    reserve: text => {
+        const out = text.replace(`↓${shortRate(NetworkService.rxRate)}`, "↓888M").replace(`↓ ${I18n.bytes(NetworkService.rxRate, true)}`, `↓ ${I18n.bytes(888e6, true)}`);
+        return signal ? out.replace(signal, I18n.percent(1)) : out;
+    }
 
     // Right-click menu (the bar's widget menu).
     readonly property var contextActions: [

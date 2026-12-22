@@ -10,6 +10,8 @@ Rectangle {
 
     property string text
     property string placeholder
+    // The last text committed was refused.
+    property bool invalid: false
 
     signal committed(string text)
     // Every keystroke (live filtering).
@@ -19,8 +21,8 @@ Rectangle {
     implicitHeight: Math.max(theme.hit, 32)
     radius: theme.radius.control
     color: theme.color.surface2
-    border.width: input.activeFocus ? 1 : 0
-    border.color: theme.color.accent
+    border.width: input.activeFocus || invalid ? 1 : 0
+    border.color: invalid ? theme.color.urgent : theme.color.accent
 
     TextInput {
         id: input

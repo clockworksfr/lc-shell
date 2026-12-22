@@ -14,7 +14,8 @@ Item {
 
     signal picked(var value)
 
-    implicitWidth: row.implicitWidth
+    // The row and its 3 px margins.
+    implicitWidth: row.implicitWidth + 6
     implicitHeight: Math.max(theme.hit, 32)
 
     Rectangle {

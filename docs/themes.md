@@ -8,7 +8,8 @@ Colours below are written as in the definitions: `#RRGGBB`, or `#AARRGGBB` (Qt's
 
 ## Common rules
 
-- **Colour roles**: `bg` (desktop background), `surface`, `surface2`, `surface3`, `ink`, `soft` (dimmed ink), `line`, `accent`, `accent2` (second accent: gradients, comets), `onAccent`, `urgent`, `warn`, `ok`, plus `glass`, `star`, `glow` (glow of large figures; transparent = none) and `ghost` (unlit segments behind figures). Some themes add their own roles (`silk`, `nixie`, `lcd`, `signal`…).
+- **Colour roles**: `bg` (desktop background), `surface`, `surface2`, `surface3`, `ink`, `soft` (dimmed ink), `line`, `accent`, `accent2` (second accent: gradients, comets), `onAccent`, `urgent`, `warn`, `ok`, plus `glass`, `star`, `glow` (glow of large figures; transparent = none) and `ghost` (unlit segments behind figures). Some themes add their own roles (`silk`, `nixie`, `lcd`, `signal`, `alert`, `series1`–`series4`…).
+- **Chosen accent**: themes with `style.customAccent` (Classic, Constellation, Matrix) let the user replace `accent` (Settings › Appearance, `appearance.accents.<id>`). `Themes.withAccent` lightens or darkens it to 4.5:1 on the variant's surface and derives the roles that follow it (`onAccent`, `signal`, Constellation's `accent2` and series). Alerts (`urgent`, `alert`) never follow it, and window borders only do with `appearance.windowBorderColor: "accent"` (default: the theme's own accent).
 - **Hit targets** (`hit`): 24 px with a pointer, 48 px on touch screens, 72 px on touch dashboards.
 - **Fonts**: bundled static files only (`assets/fonts`, registered by `theme/Fonts.qml`), since Qt ignores the axes of variable fonts. Variable fonts are instantiated with `tools/instance-font.py`, e.g. Doto → “Doto Matrix” and “Doto LCD”.
 - **Icons**: one icon font for every theme, a subset of Material Symbols Rounded (outlined and filled), built by `tools/gen-icons.py`.
@@ -200,7 +201,7 @@ Both variants: green LCD `lcdInk` #C6F37A on `lcd` #1A2410, amber LCD `lcdAmberI
 
 ## 5. Matrix
 
-Monochrome with dot-matrix numerals and a single red signal colour, in the spirit of Nothing's design. This is the author's own design language.
+Monochrome with dot-matrix numerals and a white accent the user can change, in the spirit of Nothing's design. This is the author's own design language.
 
 | Role | Dark | Light |
 |---|---|---|
@@ -209,7 +210,7 @@ Monochrome with dot-matrix numerals and a single red signal colour, in the spiri
 | surface2 | #121212 | #FFFFFF |
 | surface3 | #1A1A1A | #ECECEA |
 | ink | #F2F2F2 | #111111 |
-| soft | #8C8C8C | #7A7A78 |
+| soft | #8C8C8C | #5D5D59 |
 | line | #262626 | #DCDCD9 |
 | accent (= ink) | #F2F2F2 | #111111 |
 | accent2 | #8C8C8C | #7A7A78 |
@@ -217,10 +218,11 @@ Monochrome with dot-matrix numerals and a single red signal colour, in the spiri
 | urgent | #E5323A | #D71921 |
 | warn | #A6A6A6 | #5C5C5A |
 | ok | #8FCB9F | #3E7D52 |
-| signal (red touches) | #E5323A | #D71921 |
+| signal (= accent) | #F2F2F2 | #111111 |
+| alert (saturation) | #E5323A | #D71921 |
 | glow (dot figures) | #B3F2F2F2 | transparent |
 
-Ink is the accent; red is kept for alerts and a few `signal` touches (today, the active workspace, play, progress head, slider handle).
+Ink is the default accent, and `signal` touches (today, the active workspace, play, progress head, slider handle) follow the chosen one. Red is kept for alerts.
 
 - **Fonts**: Space Grotesk · Space Mono · Doto Matrix (static Doto, round dots) for large figures (`heroScale` 0.8) and lyrics. Base sizes.
 - **Shapes**: pill-shaped controls (radius 999); tiles, panels and cards radius 28; 1 px outlines; drawer fillet 12.

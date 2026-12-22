@@ -10,6 +10,8 @@ import qs.services
 TextWidget {
     id: root
 
+    stableWidth: true
+
     // Right-click menu (the bar's widget menu).
     readonly property var contextActions: [
         { id: "mute", icon: Audio.muted ? "volume_up" : "volume_off", text: I18n.tr(Audio.muted ? "ctx.unmute" : "ctx.mute") },

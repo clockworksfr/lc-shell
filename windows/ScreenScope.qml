@@ -26,7 +26,7 @@ Scope {
     readonly property bool normal: profile.mode === "normal"
     readonly property var theme: Themes.resolve(profile.theme ?? Themes.themeFor(profile.mode), profile.touch, profile.mode, profile.variant)
     readonly property bool fullscreen: Screens.hasFullscreen(modelData.name)
-    readonly property var barLook: Object.assign({}, theme.bar, profile.bar ?? {})
+    readonly property var barLook: Themes.barLook(theme, profile.bar)
     readonly property bool hasBar: normal && !!profile.bar && ShellState.barVisible
     readonly property string barEdge: ["top", "bottom", "left", "right"].includes(barLook.position) ? barLook.position : "top"
     readonly property int barThickness: barEdge === "left" || barEdge === "right" ? barLook.verticalWidth : barLook.height
@@ -35,7 +35,7 @@ Scope {
     // or an object. The bar is its thick side.
     readonly property var frame: {
         const base = theme.bar.frame ?? {};
-        const over = profile.bar?.frame;
+        const over = (profile.bar?.themes ?? {})[theme.id]?.frame ?? profile.bar?.frame;
         if (over === undefined || over === null)
             return base;
         return typeof over === "object" ? Object.assign({}, base, over) : Object.assign({}, base, { enabled: !!over });

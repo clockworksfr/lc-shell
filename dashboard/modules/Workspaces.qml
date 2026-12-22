@@ -192,14 +192,14 @@ ModuleBase {
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.verticalCenterOffset: -cell.height * 0.1
                     text: cell.active ? "✦" : cell.busy ? "✧" : "·"
-                    color: cell.active ? "#9FB8FF" : cell.busy ? "#E6E9F5" : "#9AA3BF"
+                    color: cell.active ? root.theme.color.accent : cell.busy ? root.theme.color.ink : root.theme.color.soft
                     font.pixelSize: Math.min(cell.height, cell.width) * (cell.active ? 0.42 : 0.32)
 
                     layer.enabled: cell.active
                     layer.effect: MultiEffect {
                         autoPaddingEnabled: true
                         shadowEnabled: true
-                        shadowColor: "#CC9FB8FF"
+                        shadowColor: Qt.alpha(root.theme.color.accent, 0.8)
                         shadowBlur: 1.0
                         blurMax: 24
                         shadowHorizontalOffset: 0
@@ -224,7 +224,7 @@ ModuleBase {
                             Rectangle {
                                 width: 3
                                 height: 1
-                                color: Qt.alpha("#9FB8FF", 0.6)
+                                color: Qt.alpha(root.theme.color.accent, 0.6)
                             }
                         }
                     }

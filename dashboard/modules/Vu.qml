@@ -130,7 +130,7 @@ ModuleBase {
             font.family: row.m.theme.font.mono
             font.pixelSize: row.m.t3
             font.features: ({ "tnum": 1 })
-            color: row.ch_.db > -3 ? (row.m.theme.color.signal ?? row.m.theme.color.urgent) : row.m.theme.color.ink
+            color: row.ch_.db > -3 ? (row.m.theme.color.alert ?? row.m.theme.color.urgent) : row.m.theme.color.ink
         }
 
         Item {
@@ -175,7 +175,7 @@ ModuleBase {
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width
                     height: 2
-                    color: "#2A3350"
+                    color: row.m.theme.color.line
                 }
 
                 Rectangle {
@@ -190,7 +190,7 @@ ModuleBase {
                         }
                         GradientStop {
                             position: 1
-                            color: "#9FB8FF"
+                            color: row.m.theme.color.accent
                         }
                     }
                 }
@@ -201,14 +201,14 @@ ModuleBase {
                     width: 8
                     height: 8
                     radius: 4
-                    color: "#FFFFFF"
+                    color: row.m.theme.variant === "light" ? row.m.theme.color.accent : "#FFFFFF"
 
                     Rectangle {
                         anchors.centerIn: parent
                         width: 18
                         height: 18
                         radius: 9
-                        color: Qt.alpha("#9FB8FF", 0.3)
+                        color: Qt.alpha(row.m.theme.color.accent, 0.3)
                     }
                 }
 
@@ -220,7 +220,7 @@ ModuleBase {
                     width: 5
                     height: 5
                     radius: 2.5
-                    color: "#F2A7D8"
+                    color: row.m.theme.color.accent2
                 }
             }
 
@@ -241,7 +241,7 @@ ModuleBase {
                         width: 6
                         height: 6
                         radius: 3
-                        color: lit ? (at * 51 - 48 > -3 ? (row.m.theme.color.signal ?? "#E5323A") : row.m.theme.color.ink) : Qt.alpha(row.m.theme.color.ink, 0.12)
+                        color: lit ? (at * 51 - 48 > -3 ? (row.m.theme.color.alert ?? "#E5323A") : row.m.theme.color.ink) : Qt.alpha(row.m.theme.color.ink, 0.12)
                     }
                 }
             }
@@ -258,7 +258,7 @@ ModuleBase {
                 text: modelData === 0 ? "0" : `−${Math.abs(modelData)}`
                 font.family: row.m.theme.font.mono
                 font.pixelSize: row.m.t4
-                color: modelData >= -3 ? (row.m.theme.color.signal ?? row.m.theme.color.urgent) : row.m.theme.color.soft
+                color: modelData >= -3 ? (row.m.theme.color.alert ?? row.m.theme.color.urgent) : row.m.theme.color.soft
             }
         }
     }
@@ -453,7 +453,7 @@ ModuleBase {
                             radius: width / 2
                             x: ring.size / 2 + Math.cos(ray.angle) * r - width / 2
                             y: ring.size / 2 + Math.sin(ray.angle) * r - height / 2
-                            color: lit ? (index === 2 && Math.max(root.levelL, root.levelR) > -3 ? (root.theme.color.signal ?? root.theme.color.ink) : root.theme.color.ink) : Qt.alpha(root.theme.color.ink, 0.1)
+                            color: lit ? (index === 2 && Math.max(root.levelL, root.levelR) > -3 ? (root.theme.color.alert ?? root.theme.color.ink) : root.theme.color.ink) : Qt.alpha(root.theme.color.ink, 0.1)
                         }
                     }
                 }
@@ -466,7 +466,7 @@ ModuleBase {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: root.label(Math.max(root.levelL, root.levelR))
                     pixelSize: ring.size * 0.16
-                    color: Math.max(root.levelL, root.levelR) > -3 ? (root.theme.color.signal ?? root.theme.color.ink) : root.theme.color.ink
+                    color: Math.max(root.levelL, root.levelR) > -3 ? (root.theme.color.alert ?? root.theme.color.ink) : root.theme.color.ink
                 }
 
                 ThemedText {

@@ -62,14 +62,6 @@ Singleton {
             label: I18n.tr("toggles.caffeine"),
             sub: Idle.caffeine ? I18n.tr("toggles.awake") : "",
             on: Idle.caffeine
-        },
-        {
-            id: "record",
-            icon: "screen_record",
-            label: I18n.tr("toggles.record"),
-            sub: I18n.tr("toggles.soon"),
-            on: false,
-            placeholder: true
         }
     ]
 

@@ -27,7 +27,12 @@ Singleton {
                     warn: "#FFD27A",
                     ok: "#7EE0B5",
                     glass: "#14FFFFFF",
-                    star: "#B0FFFFFF"
+                    star: "#B0FFFFFF",
+                    // CPU, GPU, RAM, iGPU.
+                    series1: "#9FB8FF",
+                    series2: "#F2A7D8",
+                    series3: "#7EE0B5",
+                    series4: "#E6E9F5"
                 },
                 light: {
                     bg: "#EEF0F8",
@@ -44,7 +49,11 @@ Singleton {
                     warn: "#956400",
                     ok: "#23805B",
                     glass: "#99FFFFFF",
-                    star: "#8A3A4680"
+                    star: "#8A3A4680",
+                    series1: "#4255C8",
+                    series2: "#C2408F",
+                    series3: "#23805B",
+                    series4: "#5A6180"
                 }
             },
             font: {
@@ -107,6 +116,7 @@ Singleton {
                 }
             },
             style: {
+                customAccent: true,
                 workspaces: "stars",
                 module: "constellation",
                 cover: "sphere",
