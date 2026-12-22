@@ -9,6 +9,8 @@ Colours below are written as in the definitions: `#RRGGBB`, or `#AARRGGBB` (Qt's
 ## Common rules
 
 - **Colour roles**: `bg` (desktop background), `surface`, `surface2`, `surface3`, `ink`, `soft` (dimmed ink), `line`, `accent`, `accent2` (second accent: gradients, comets), `onAccent`, `urgent`, `warn`, `ok`, plus `glass`, `star`, `glow` (glow of large figures; transparent = none) and `ghost` (unlit segments behind figures). Some themes add their own roles (`silk`, `nixie`, `lcd`, `signal`, `alert`, `series1`–`series4`…).
+- **Contrast**: text roles are at least 4.5:1 on the surfaces they sit on, LEDs and chart series 3:1. `tools/check-contrast.py` checks every palette; run it after changing a colour (`--all` lists every pair).
+- **Text in a screen** takes the ink of its `Display` / `ModuleZone` (`ink`, `soft`), never the panel's `theme.color.ink`.
 - **Chosen accent**: themes with `style.customAccent` (Classic, Constellation, Matrix) let the user replace `accent` (Settings › Appearance, `appearance.accents.<id>`). `Themes.withAccent` lightens or darkens it to 4.5:1 on the variant's surface and derives the roles that follow it (`onAccent`, `signal`, Constellation's `accent2` and series). Alerts (`urgent`, `alert`) never follow it, and window borders only do with `appearance.windowBorderColor: "accent"` (default: the theme's own accent).
 - **Hit targets** (`hit`): 24 px with a pointer, 48 px on touch screens, 72 px on touch dashboards.
 - **Fonts**: bundled static files only (`assets/fonts`, registered by `theme/Fonts.qml`), since Qt ignores the axes of variable fonts. Variable fonts are instantiated with `tools/instance-font.py`, e.g. Doto → “Doto Matrix” and “Doto LCD”.
@@ -127,19 +129,19 @@ A hi-fi amplifier front panel: metal case, condensed silk-screened labels, a VFD
 | surface2 (glass / LCD) | #030505 | #B6BEA1 |
 | surface3 | #2B2F31 | #C3C5C0 |
 | ink (phosphor / segments) | #6EF3D6 | #1D2618 |
-| soft | #996EF3D6 | #A61D2618 |
+| soft | #996EF3D6 | #CC1D2618 |
 | ghost (unlit segments) | #1A6EF3D6 | #141D2618 |
 | silk (silk-screen) | #C9CCC4 | #1E2022 |
 | line | #000000 | #8F9295 |
 | accent | #6EF3D6 | #1D2618 |
 | accent2 | #F1DFAE | #1E2022 |
 | onAccent | #030505 | #FFFFFF |
-| urgent | #FF4A3D | #C8392C |
-| warn (amber) | #FFB547 | #A85A00 |
-| ok | #6EF3D6 | #2E7D3A |
+| urgent | #FF5A4E | #8E1B10 |
+| warn (amber) | #FFB547 | #7A3300 |
+| ok | #6EF3D6 | #184F22 |
 | glow | #8C6EF3D6 | transparent |
 
-Extra roles: `screen` / `screenEdge` (display windows), `caseTop` / `caseMid` / `caseBottom` / `caseEdge` / `caseFlat` (the bar's metal case gradient and edge, the frame's thin sides), `plate` (zone plates), and `card`, `cardBlock`, `cardBubble`, `cardInk`, `cardSoft` (hover cards, which use silk text on their own surfaces while keeping the VFD ink for displays, progress and sliders).
+Extra roles: `caution` (saturation inside a screen), `keyTop` / `keyBottom` / `keyPressed` / `keyHighlight` / `keyEdge` / `keyInk` (metal keys, light aluminium in the light variant), `ledOn` / `ledOff`, `screen` / `screenEdge` (display windows), `caseTop` / `caseMid` / `caseBottom` / `caseEdge` / `caseFlat` (the bar's metal case gradient and edge, the frame's thin sides), `plate` (zone plates), and `card`, `cardBlock`, `cardBubble`, `cardInk`, `cardSoft` (hover cards, which use silk text on their own surfaces while keeping the VFD ink for displays, progress and sliders).
 
 - **Fonts**: IBM Plex Sans Condensed · IBM Plex Mono · DSEG7 Classic, bold italic, for large figures (narrowed: `heroScale` 0.74) · DSEG14 Classic for text inside displays and for lyrics, in uppercase. Sizes 12 / 14 / 17 / 28.
 - **Shapes**: radii control 8, tile / panel / card 6; 2 px borders; cards hang straight under the bar (drawer fillet 0).
@@ -168,18 +170,22 @@ A Eurorack synth: brushed aluminium plates screwed into a dark rack case, orange
 | surface → surface2 (panel gradient) | #2B2C2E → #1D1E20 | #D3D0C8 → #BCB8AE |
 | surface3 | #111212 | #A9A59A |
 | ink (silk-screen) | #E9E7E1 | #18181A |
-| soft | #A9A69E | #4E4C47 |
+| soft | #A9A69E | #494741 |
 | line | #14FFFFFF | #40000000 |
 | ghost | #1AFF8A2A | #14C95E1A |
-| accent (audio) | #E8742A | #C95E1A |
+| accent (audio) | #E8742A | #93400C |
 | accent2 (network) | #5AA0FF | #2F6FB5 |
 | onAccent | #111212 | #FFFFFF |
-| urgent | #D2332B | #B82A23 |
-| warn (system) | #E5C230 | #8A7210 |
-| ok (LED) | #46C46A | #2E8F4C |
+| urgent | #FF6A5C | #9A1B14 |
+| warn (system) | #E5C230 | #5F4C00 |
+| ok | #46C46A | #1B5C30 |
+| ledOk / ledWarn / ledUrgent (LED cells) | #46C46A / #E5C230 / #E0443B | #25803F / #8A7210 / #B82A23 |
+| vivid / onVivid (today, switches) | #E8742A / #111111 | #E8742A / #111111 |
 | nixie | #FF8A2A | #E8742A |
 | glow | #EEFF8A2A | #AAFF8A2A |
 | glass | #0DFFFFFF | #40FFFFFF |
+
+Text roles are dark enough to read on the light aluminium; LEDs and lit marks keep the lamp colours through their own roles.
 
 Both variants: green LCD `lcdInk` #C6F37A on `lcd` #1A2410, amber LCD `lcdAmberInk` #FFB35A on `lcdAmber` #2A1606.
 
@@ -217,7 +223,7 @@ Monochrome with dot-matrix numerals and a white accent the user can change, in t
 | onAccent | #0B0B0B | #F2F2F0 |
 | urgent | #E5323A | #D71921 |
 | warn | #A6A6A6 | #5C5C5A |
-| ok | #8FCB9F | #3E7D52 |
+| ok | #8FCB9F | #36704A |
 | signal (= accent) | #F2F2F2 | #111111 |
 | alert (saturation) | #E5323A | #D71921 |
 | glow (dot figures) | #B3F2F2F2 | transparent |

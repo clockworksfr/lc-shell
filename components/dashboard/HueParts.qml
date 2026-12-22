@@ -66,11 +66,11 @@ QtObject {
             width: sw.look === "facade" ? 40 : 52
             height: sw.look === "facade" ? 30 : 28
             radius: sw.look === "facade" ? 3 : height / 2
-            color: sw.look === "facade" ? "#3A3E41"
-                : sw.on ? (sw.onAccent ? sw.theme.color.onAccent : sw.look === "matrix" ? sw.theme.color.ink : sw.theme.color.accent)
+            color: sw.look === "facade" ? sw.theme.color.keyBottom
+                : sw.on ? (sw.onAccent ? sw.theme.color.onAccent : sw.look === "matrix" ? sw.theme.color.ink : sw.theme.color.vivid ?? sw.theme.color.accent)
                 : (sw.look === "matrix" ? "transparent" : sw.theme.color.surface3)
             border.width: sw.look === "matrix" ? 1.5 : sw.look === "constellation" || sw.look === "facade" ? 1 : 0
-            border.color: sw.look === "matrix" ? sw.theme.color.ink : sw.look === "facade" ? "black" : sw.theme.color.line
+            border.color: sw.look === "matrix" ? sw.theme.color.ink : sw.look === "facade" ? sw.theme.color.keyEdge : sw.theme.color.line
 
             // Facade: a key with its LED.
             Rectangle {
@@ -79,7 +79,7 @@ QtObject {
                 width: 8
                 height: 8
                 radius: 4
-                color: sw.on ? "#FF9D3A" : "#222222"
+                color: (sw.on ? sw.theme.color.ledOn : sw.theme.color.ledOff) ?? "transparent"
             }
 
             // The knob.
@@ -125,14 +125,14 @@ QtObject {
         color: area.pressed ? Qt.darker(fill, 1.15) : fill
         gradient: look === "constellation" && active ? starGradient : null
         border.width: look === "matrix" || look === "constellation" ? 1.5 : look === "facade" ? 2 : 0
-        border.color: look === "facade" ? "black" : look === "matrix" ? (active ? theme.color.ink : theme.color.line) : theme.color.line
+        border.color: look === "facade" ? theme.color.keyEdge : look === "matrix" ? (active ? theme.color.ink : theme.color.line) : theme.color.line
 
         readonly property color fill: look === "modulaire" ? (active ? "#E8742A" : "#2A2B2D")
             : look === "facade" ? theme.color.surface3
             : look === "matrix" ? (active ? theme.color.ink : "transparent")
             : look === "constellation" ? "transparent"
             : active ? theme.color.accent : theme.color.surface2
-        readonly property color ink: look === "modulaire" ? (active ? "#1A0D04" : theme.color.ink)
+        readonly property color ink: look === "modulaire" ? (active ? "#1A0D04" : "#E5E8E1")
             : look === "matrix" ? (active ? theme.color.bg : theme.color.ink)
             : look === "classic" && active ? theme.color.onAccent
             : look === "constellation" && active ? theme.color.bg
@@ -159,7 +159,7 @@ QtObject {
             width: 7
             height: 7
             radius: 3.5
-            color: key.active ? "#FF9D3A" : "#222222"
+            color: (key.active ? key.theme.color.ledOn : key.theme.color.ledOff) ?? "transparent"
         }
 
         Row {

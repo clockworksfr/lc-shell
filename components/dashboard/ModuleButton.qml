@@ -45,7 +45,7 @@ Item {
         radius: root.look === "classic" || root.look === "constellation" ? height / 2 : root.look === "matrix" ? height / 2 : root.look === "modulaire" ? 8 : 4
         color: area.pressed ? Qt.darker(fill, 1.15) : fill
         border.width: root.look === "matrix" && !root.primary ? 1.5 : root.look === "facade" ? 2 : root.primary || root.look === "modulaire" ? 0 : 1
-        border.color: root.look === "matrix" ? root.theme.color.ink : root.look === "facade" ? "black" : root.theme.color.line
+        border.color: root.look === "matrix" ? root.theme.color.ink : root.look === "facade" ? root.theme.color.keyEdge : root.theme.color.line
         gradient: root.look === "constellation" && root.primary ? starGradient : root.look === "modulaire" ? (root.primary ? orangeKey : blackKey) : null
 
         readonly property color fill: root.primary

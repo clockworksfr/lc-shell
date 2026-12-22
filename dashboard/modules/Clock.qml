@@ -340,6 +340,8 @@ ModuleBase {
 
                     MonthGrid {
                         m: root
+                        ink: nextZone.ink
+                        soft: nextZone.soft
                         offset: nextZone.index + 1
                         width: parent.width
                         height: parent.height
@@ -349,6 +351,7 @@ ModuleBase {
         }
 
         ModuleZone {
+            id: monthZone
             x: big.stacked ? 0 : bigLeft.width + root.gap * 1.5
             y: big.stacked ? bigLeft.height + root.gap * 1.5 : 0
             width: parent.width - x
@@ -359,6 +362,8 @@ ModuleBase {
 
             MonthGrid {
                 m: root
+                ink: monthZone.ink
+                soft: monthZone.soft
                 boost: root.poster ? 1.3 : 1.15
                 width: parent.width
                 height: parent.height
@@ -427,8 +432,8 @@ ModuleBase {
                 readonly property date day: new Date(strip.m.monday(strip.m.now).getTime() + index * 86400000 + 3600000)
                 readonly property bool today: day.toDateString() === strip.m.now.toDateString()
                 readonly property string look: strip.m.theme.style.module ?? "classic"
-                readonly property color todayFill: look === "facade" ? strip.m.theme.color.ink : look === "matrix" ? (strip.m.theme.color.signal ?? strip.m.theme.color.accent) : strip.m.theme.color.accent
-                readonly property color todayInk: look === "modulaire" ? "#111111" : strip.m.theme.color.onAccent
+                readonly property color todayFill: look === "facade" ? strip.m.theme.color.ink : look === "matrix" ? (strip.m.theme.color.signal ?? strip.m.theme.color.accent) : strip.m.theme.color.vivid ?? strip.m.theme.color.accent
+                readonly property color todayInk: strip.m.theme.color.onVivid ?? strip.m.theme.color.onAccent
                 readonly property color dayInk: look === "modulaire" ? "#E9E7E1" : strip.m.theme.color.ink
 
                 width: (strip.width - strip.spacing * 6) / 7
@@ -436,7 +441,7 @@ ModuleBase {
                 radius: look === "matrix" ? width / 2 : look === "facade" || look === "modulaire" ? 3 : strip.m.theme.radius.tile
                 color: today ? todayFill : look === "matrix" ? "transparent" : look === "facade" ? strip.m.theme.color.surface2 : look === "modulaire" ? "#1A1B1C" : strip.m.theme.color.surface2
                 border.width: look === "matrix" && !today ? 1 : look === "facade" ? 1 : 0
-                border.color: look === "matrix" ? strip.m.theme.color.line : "#000000"
+                border.color: look === "matrix" ? strip.m.theme.color.line : strip.m.theme.color.screenEdge ?? "#000000"
                 gradient: look === "constellation" && today ? todayGradient : null
 
                 Gradient {
@@ -485,6 +490,9 @@ ModuleBase {
         property int offset: 0
         // Day figures bigger than t3 × 1.1 (big cells).
         property real boost: 1
+        // Text colors (inside a zone's screen: the zone's).
+        property color ink: m.theme.color.ink
+        property color soft: m.theme.color.soft
 
         readonly property date first: new Date(month.m.now.getFullYear(), month.m.now.getMonth() + offset, 1)
         readonly property date start: month.m.monday(first)
@@ -542,7 +550,7 @@ ModuleBase {
                     height: Math.min(parent.height * 0.94, month.daySize * 1.6)
                     width: height
                     radius: month.look === "facade" || month.look === "modulaire" ? 3 : height / 2
-                    color: month.look === "facade" ? month.m.theme.color.ink : month.look === "matrix" ? (month.m.theme.color.signal ?? month.m.theme.color.accent) : month.m.theme.color.accent
+                    color: month.look === "facade" ? month.m.theme.color.ink : month.look === "matrix" ? (month.m.theme.color.signal ?? month.m.theme.color.accent) : month.m.theme.color.vivid ?? month.m.theme.color.accent
                     gradient: month.look === "constellation" ? markGradient : null
 
                     Gradient {
@@ -572,9 +580,9 @@ ModuleBase {
                     font.pixelSize: slot.header || slot.weekCol ? Math.min(month.m.t4, month.daySize * 0.62) : month.daySize
                     font.weight: slot.today ? Font.Bold : Font.Normal
                     font.features: ({ "tnum": 1 })
-                    color: slot.today ? (month.look === "modulaire" ? "#111111" : month.m.theme.color.onAccent)
-                        : slot.weekCol && slot.weekNumber === month.thisWeek && month.offset === 0 ? month.m.theme.color.ink
-                        : slot.header || slot.weekCol || !slot.inMonth || slot.weekend ? month.m.theme.color.soft : month.m.theme.color.ink
+                    color: slot.today ? (month.m.theme.color.onVivid ?? month.m.theme.color.onAccent)
+                        : slot.weekCol && slot.weekNumber === month.thisWeek && month.offset === 0 ? month.ink
+                        : slot.header || slot.weekCol || !slot.inMonth || slot.weekend ? month.soft : month.ink
                     opacity: slot.weekCol ? (slot.weekNumber === month.thisWeek && month.offset === 0 ? 1 : 0.75) : !slot.header && !slot.inMonth ? 0.28 : 1
                 }
             }

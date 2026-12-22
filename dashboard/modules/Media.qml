@@ -229,6 +229,7 @@ ModuleBase {
                 visible: track.withProgress
                 m: track.m
                 ink: track.ink
+                onDisplay: true
                 Layout.fillWidth: true
                 Layout.topMargin: 4
             }
@@ -243,13 +244,15 @@ ModuleBase {
         property bool times: true
         // Text color (inside a display: its ink).
         property color ink: m.theme.color.soft
+        property bool onDisplay: false
 
         spacing: 3
 
         Gauge {
             width: parent.width
             value: progress.m.timed ? progress.m.position / Math.max(1, progress.m.length) : 1
-            color: progress.m.timed ? (progress.m.theme.color.signal ?? progress.m.theme.color.accent) : Qt.alpha(progress.m.theme.color.soft, 0.6)
+            oneInk: progress.onDisplay
+            color: progress.onDisplay && progress.m.theme.style.module === "modulaire" ? progress.ink : progress.m.timed ? (progress.m.theme.color.signal ?? progress.m.theme.color.accent) : Qt.alpha(progress.m.theme.color.soft, 0.6)
             alarm: 2
         }
 
@@ -265,7 +268,7 @@ ModuleBase {
                 font.pixelSize: progress.m.t4
                 font.features: ({ "tnum": 1 })
                 // "Live" in the signal color where the theme has one.
-                color: !progress.m.timed && (progress.m.theme.style.module === "facade" || progress.m.theme.style.module === "matrix") ? (progress.m.theme.color.signal ?? "#FFB547") : progress.ink
+                color: !progress.m.timed && (progress.m.theme.style.module === "facade" || progress.m.theme.style.module === "matrix") ? (progress.m.theme.color.signal ?? progress.m.theme.color.caution) : progress.ink
             }
 
             ThemedText {

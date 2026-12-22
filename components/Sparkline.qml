@@ -14,6 +14,7 @@ Canvas {
     property color color: theme.color.accent
     property real lineWidth: 2
     property real fillAlpha: 0.15
+    property bool dashed: false
     // Dashed continuation from the last value (projection), optional.
     property var projection: []
 
@@ -38,7 +39,9 @@ Canvas {
         ctx.lineWidth = lineWidth;
         ctx.lineJoin = "round";
         ctx.strokeStyle = color;
+        ctx.setLineDash(dashed ? [4, 3] : []);
         ctx.stroke();
+        ctx.setLineDash([]);
 
         ctx.lineTo((values.length - 1) * step, height);
         ctx.lineTo(0, height);

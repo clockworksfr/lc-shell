@@ -19,6 +19,8 @@ Item {
     property real to: 1
     property real wheelStep: 0.05
     property bool dimmed: false
+    // The faders' slot (lighter inside a dark screen).
+    property color slotColor: Qt.alpha("black", look === "modulaire" ? 0.25 : 0.5)
 
     signal moved(real value)
 
@@ -47,7 +49,7 @@ Item {
         radius: root.fader ? 0 : root.theme.radius.full
         // Visible on every card (the background color vanished on dark
         // cards, e.g. a light that's off in Matrix).
-        color: root.fader ? Qt.alpha("black", root.look === "modulaire" ? 0.25 : 0.5) : Qt.alpha(root.theme.color.ink, 0.18)
+        color: root.fader ? root.slotColor : Qt.alpha(root.theme.color.ink, 0.18)
 
         Rectangle {
             visible: !root.fader

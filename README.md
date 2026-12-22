@@ -394,7 +394,7 @@ hl.bind("SUPER + Space", hl.dsp.global("lc:launcher"))
 | `i18n/` | `en.json`, `fr.json` |
 | `config/defaults.json` | Default settings |
 | `assets/` | Bundled fonts, icon fonts, shaders, theme wallpapers |
-| `tools/` | Generators: icon font subset, emoji data, settings search index, wallpaper tiles, shaders |
+| `tools/` | Generators: icon font subset, emoji data, settings search index, wallpaper tiles, shaders; palette contrast check |
 | `contrib/hypr/` | Hyprland bindings and helper scripts |
 | `docs/` | Architecture, themes, bar editing |
 

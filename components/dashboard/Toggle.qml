@@ -67,11 +67,11 @@ Item {
             id: facadeKey
             GradientStop {
                 position: 0
-                color: area.pressed ? "#4A4E51" : "#5A5E61"
+                color: (area.pressed ? root.theme.color.keyPressed : root.theme.color.keyTop) ?? "transparent"
             }
             GradientStop {
                 position: 1
-                color: "#3A3E41"
+                color: root.theme.color.keyBottom ?? "transparent"
             }
         }
         Rectangle {
@@ -80,7 +80,7 @@ Item {
             y: 1
             width: parent.width - 4
             height: 1
-            color: "#33FFFFFF"
+            color: root.theme.color.keyHighlight ?? "transparent"
         }
         Rectangle {
             visible: root.look === "facade"
@@ -88,7 +88,7 @@ Item {
             y: parent.height
             width: parent.width - 2
             height: 3
-            color: "black"
+            color: root.theme.color.keyEdge ?? "black"
         }
 
         Gradient {
@@ -115,7 +115,7 @@ Item {
             // Low wide tiles: on the left, vertically centered.
             x: root.inline ? 8 : root.look === "modulaire" ? lever.x + (lever.width - width) / 2 : (parent.width - width) / 2
             y: root.inline ? (parent.height - height) / 2 : root.look === "modulaire" ? lever.y - height - 6 * root.leverScale : 8
-            color: root.on && !root.plain ? (root.look === "facade" ? "#FF9D3A" : "#46C46A") : root.look === "facade" ? "#222222" : "#3B2A24"
+            color: root.on && !root.plain ? (root.theme.color.ledOn ?? "#46C46A") : root.theme.color.ledOff ?? "#3B2A24"
             border.width: 1
             border.color: Qt.alpha("black", 0.5)
 
@@ -209,7 +209,7 @@ Item {
                 font.pixelSize: root.labelSize
                 font.letterSpacing: root.look === "modulaire" ? root.labelSize * 0.12 : 0
                 font.weight: root.look === "facade" ? Font.Bold : root.look === "constellation" ? Font.Medium : root.look === "modulaire" ? Font.Normal : Font.DemiBold
-                color: root.look === "facade" ? "#E5E8E1" : root.on ? root.onInk : root.theme.color.ink
+                color: root.look === "facade" ? root.theme.color.keyInk : root.on ? root.onInk : root.theme.color.ink
             }
 
             ThemedText {
@@ -219,7 +219,7 @@ Item {
                 elide: Text.ElideRight
                 text: root.sub
                 font.pixelSize: root.labelSize * 0.72
-                color: root.on ? Qt.alpha(root.onInk, 0.75) : root.theme.color.soft
+                color: root.look === "facade" ? Qt.alpha(root.theme.color.keyInk, 0.8) : root.on ? Qt.alpha(root.onInk, 0.75) : root.theme.color.soft
             }
         }
     }

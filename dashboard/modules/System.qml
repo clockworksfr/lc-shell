@@ -219,7 +219,7 @@ ModuleBase {
                         Layout.alignment: Qt.AlignVCenter
                         value: line.modelData.value
                         alarm: root.look === "facade" ? 0.85 : 0.9
-                        color: root.look === "facade" && line.modelData.value > 0.85 ? "#FFB547" : line.modelData.value > 0.9 ? root.theme.color.urgent : root.theme.color.accent
+                        color: line.modelData.value > 0.9 ? root.theme.color.urgent : root.look === "facade" && line.modelData.value > 0.85 ? root.theme.color.caution : root.theme.color.accent
                     }
 
                     Column {

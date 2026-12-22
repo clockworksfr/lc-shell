@@ -16,6 +16,8 @@ Item {
     property real value: 0
     property real alarm: 0.9
     property color color: value > alarm ? theme.color.urgent : theme.color.accent
+    // Inside a one-ink screen: lit cells take `color` (modulaire).
+    property bool oneInk: false
     readonly property real v: Math.max(0, Math.min(1, value))
 
     implicitHeight: look === "modulaire" ? 10 : look === "facade" ? 10 : look === "matrix" ? 6 : 6
@@ -122,8 +124,9 @@ Item {
                 height: root.look === "matrix" ? 5 : root.height
                 anchors.verticalCenter: parent.verticalCenter
                 radius: root.look === "matrix" ? 2.5 : root.look === "modulaire" ? height / 2 : 1
-                color: root.look === "modulaire"
-                    ? (lit ? (at > 0.9 ? root.theme.color.urgent : at > 0.7 ? root.theme.color.warn : root.theme.color.ok) : Qt.alpha(root.theme.color.ink, 0.08))
+                color: root.look === "modulaire" && root.oneInk ? (lit ? root.color : Qt.alpha(root.color, 0.15))
+                    : root.look === "modulaire"
+                    ? (lit ? ((at > 0.9 ? root.theme.color.ledUrgent : at > 0.7 ? root.theme.color.ledWarn : root.theme.color.ledOk) ?? "transparent") : Qt.alpha(root.theme.color.ink, 0.08))
                     : lit ? root.color : (root.look === "facade" ? root.theme.color.ghost : Qt.alpha(root.theme.color.ink, 0.12))
             }
         }

@@ -153,7 +153,7 @@ Item {
                         width: stack.cellW
                         height: stack.cellH
                         radius: 1
-                        color: "#FFB547"
+                        color: root.theme.color.caution ?? root.theme.color.warn
                     }
                 }
             }

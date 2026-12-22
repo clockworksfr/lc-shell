@@ -125,6 +125,7 @@ ModuleBase {
         property real rate
         property var history: []
         property color lineColor
+        property bool dashed: false
         property bool showCurve: height >= lane.m.t2 * 2.6
 
         readonly property string text: I18n.bytes(rate, true)
@@ -201,8 +202,9 @@ ModuleBase {
             fillAlpha: 0.18
             // Its own scale (upload would flatten under download).
             max: Math.max(16 * 1024, ...lane.history)
-            // The curves keep their colors inside the screens.
+            // Inside a one-ink screen (LCD) both take its ink, upload dashed.
             color: lane.lineColor
+            dashed: lane.dashed
         }
 
         // Big cells: the time axis under the curve.
@@ -295,7 +297,9 @@ ModuleBase {
                 history: modelData.rx ? NetworkService.rxHistory : NetworkService.txHistory
                 // Upload: the second accent, or a cool blue where the theme
                 // has a single one (Classic).
-                lineColor: modelData.rx ? root.theme.color.accent : (root.theme.color.accent2 && Qt.colorEqual(root.theme.color.accent2, root.theme.color.accent) === false ? root.theme.color.accent2 : "#5AA0C8")
+                readonly property bool oneInk: root.look === "modulaire" || (root.look === "facade" && root.theme.variant === "light")
+                dashed: oneInk && !modelData.rx
+                lineColor: oneInk ? (root.theme.color.lcdInk ?? root.theme.color.ink) : modelData.rx ? root.theme.color.accent : (root.theme.color.accent2 && Qt.colorEqual(root.theme.color.accent2, root.theme.color.accent) === false ? root.theme.color.accent2 : "#5AA0C8")
             }
         }
     }

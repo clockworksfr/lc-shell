@@ -26,7 +26,7 @@ Singleton {
                     line: "#000000",
                     accent: "#6EF3D6",
                     onAccent: "#030505",
-                    urgent: "#FF4A3D",
+                    urgent: "#FF5A4E",
                     warn: "#FFB547",
                     ok: "#6EF3D6",
                     accent2: "#F1DFAE",
@@ -52,7 +52,18 @@ Singleton {
                     cardBlock: "#24282A",
                     cardBubble: "#2E3335",
                     cardInk: "#C9CCC4",
-                    cardSoft: "#8E928C"
+                    cardSoft: "#8E928C",
+                    // Saturation inside a screen (amber phosphor).
+                    caution: "#FFB547",
+                    // Metal keys: gradient, edge, legend; their LED.
+                    keyTop: "#5A5E61",
+                    keyBottom: "#3A3E41",
+                    keyPressed: "#4A4E51",
+                    keyHighlight: "#33FFFFFF",
+                    keyEdge: "#000000",
+                    keyInk: "#E5E8E1",
+                    ledOn: "#FF9D3A",
+                    ledOff: "#222222"
                 },
                 light: {
                     bg: "#C9CCC6",
@@ -60,16 +71,16 @@ Singleton {
                     surface2: "#B6BEA1",
                     surface3: "#C3C5C0",
                     ink: "#1D2618",
-                    soft: "#A61D2618",
+                    soft: "#CC1D2618",
                     ghost: "#141D2618",
                     silk: "#1E2022",
                     line: "#8F9295",
                     // The light VFD's ink.
                     accent: "#1D2618",
                     onAccent: "#FFFFFF",
-                    urgent: "#C8392C",
-                    warn: "#A85A00",
-                    ok: "#2E7D3A",
+                    urgent: "#8E1B10",
+                    warn: "#7A3300",
+                    ok: "#184F22",
                     accent2: "#1E2022",
                     glow: "#00000000",
                     glass: "#00000000",
@@ -86,7 +97,17 @@ Singleton {
                     cardBlock: "#C9CAC6",
                     cardBubble: "#BFC1BD",
                     cardInk: "#1E2022",
-                    cardSoft: "#4C5052"
+                    cardSoft: "#4C5052",
+                    caution: "#7A3300",
+                    // Light aluminium, like the hover cards' keys.
+                    keyTop: "#F2F3EF",
+                    keyBottom: "#C9CAC6",
+                    keyPressed: "#DADBD7",
+                    keyHighlight: "#FFFFFF",
+                    keyEdge: "#7D8083",
+                    keyInk: "#1E2022",
+                    ledOn: "#E07A14",
+                    ledOff: "#8A8D8A"
                 }
             },
             font: {

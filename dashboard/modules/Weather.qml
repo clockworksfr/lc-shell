@@ -445,7 +445,7 @@ ModuleBase {
                     width: parent.width * 0.3
                     text: I18n.locale.dayName(new Date(modelData.time).getDay(), Locale.ShortFormat)
                     font.pixelSize: root.t3
-                    color: root.theme.color.soft
+                    color: root.softColor
                 }
 
                 Icon {
@@ -453,6 +453,7 @@ ModuleBase {
                     x: parent.width * 0.32
                     name: Weather.icon(modelData.code, true)
                     size: root.t3 * 1.4
+                    color: root.inkColor
                 }
 
                 ThemedText {
@@ -460,6 +461,7 @@ ModuleBase {
                     anchors.verticalCenter: parent.verticalCenter
                     text: `${Weather.temp(modelData.min)} / ${Weather.temp(modelData.max)}`
                     font.pixelSize: root.t3
+                    color: root.inkColor
                     font.features: ({ "tnum": 1 })
                 }
             }

@@ -117,7 +117,7 @@ ModuleBase {
                     radius: 3
                     color: root.theme.color.screen ?? "#030505"
                     border.width: 1
-                    border.color: "#000000"
+                    border.color: root.theme.color.screenEdge ?? "#000000"
                 }
 
                 // modulaire: a hardware key.
@@ -241,7 +241,7 @@ ModuleBase {
                         text: cell.modelData.name
                         pixelSize: cell.figureSize
                         ghost: false
-                        color: cell.urgent ? "#FFB547" : cell.active ? root.theme.color.ink : cell.busy ? Qt.alpha(root.theme.color.ink, 0.45) : Qt.alpha(root.theme.color.ink, 0.2)
+                        color: cell.urgent ? (root.theme.color.caution ?? root.theme.color.urgent) : cell.active ? root.theme.color.ink : cell.busy ? Qt.alpha(root.theme.color.ink, 0.45) : Qt.alpha(root.theme.color.ink, 0.2)
                     }
 
                     ThemedText {

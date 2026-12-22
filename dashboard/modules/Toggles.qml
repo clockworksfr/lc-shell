@@ -50,8 +50,9 @@ ModuleBase {
             QuickToggles.activate(id);
     }
 
-    // Fixed counts (the labels depend on the columns, which depend on them).
-    readonly property int total: 8
+    // Counted on the source, not on `tiles` (its labels depend on the
+    // columns, which depend on this).
+    readonly property int total: QuickToggles.tiles.length
     readonly property int levels: large ? 3 : 2
     // Poster: the audio devices' column.
     // Big cells: tiles on top (60 %, poster 50 %), then a
@@ -130,6 +131,12 @@ ModuleBase {
 
     // Volume (the icon mutes) and brightness, under the tiles.
     Column {
+        id: levelsColumn
+
+        // Over the levels' zone: its screen's colors.
+        readonly property bool onDisplay: root.bigLayout && levelsZone.onDisplay
+        readonly property color ink: onDisplay ? levelsZone.ink : root.theme.color.ink
+        readonly property color soft: onDisplay ? levelsZone.soft : root.theme.color.soft
         visible: root.sliders
         x: root.sideSliders ? parent.width - width : root.bigLayout ? levelsZone.body.x : 0
         y: root.sideSliders ? (parent.height - height) / 2 : root.full ? root.tilesHeight + root.gap * 1.5 : root.bigLayout ? levelsZone.y + levelsZone.body.y + (levelsZone.body.height - height) / 2 : parent.height - height
@@ -159,7 +166,7 @@ ModuleBase {
                     width: root.sliderRow
                     name: level.modelData.icon
                     size: Math.max(22, Math.min(32, root.sliderRow * 0.55))
-                    color: root.theme.color.soft
+                    color: levelsColumn.soft
 
                     MouseArea {
                         anchors.fill: parent
@@ -175,6 +182,7 @@ ModuleBase {
                     anchors.rightMargin: root.gap
                     anchors.verticalCenter: parent.verticalCenter
                     enabled: level.modelData.enabled
+                    slotColor: levelsColumn.onDisplay && root.look === "modulaire" ? Qt.alpha(levelsColumn.ink, 0.22) : Qt.alpha("black", root.look === "modulaire" ? 0.25 : 0.5)
                     value: level.modelData.value
                     to: level.modelData.to
                     dimmed: level.modelData.kind === "volume" && Audio.muted || level.modelData.kind === "mic" && Audio.sourceMuted
@@ -190,7 +198,7 @@ ModuleBase {
                     text: level.modelData.text
                     font.pixelSize: root.t3
                     font.features: ({ "tnum": 1 })
-                    color: root.theme.color.ink
+                    color: levelsColumn.ink
                 }
             }
         }
@@ -249,7 +257,7 @@ ModuleBase {
                             Rectangle {
                                 anchors.fill: parent
                                 radius: root.theme.radius.tile
-                                color: devArea.containsMouse ? Qt.alpha(root.theme.color.ink, 0.06) : "transparent"
+                                color: devArea.containsMouse ? Qt.alpha(devZone.ink, 0.06) : "transparent"
                             }
 
                             Icon {
@@ -258,7 +266,7 @@ ModuleBase {
                                 x: 6
                                 name: devRow.current ? "radio_button_checked" : "radio_button_unchecked"
                                 size: root.t3 * 1.1
-                                color: devRow.current ? (root.look === "matrix" ? root.theme.color.ink : root.theme.color.accent) : root.theme.color.soft
+                                color: devZone.onDisplay ? (devRow.current ? devZone.ink : devZone.soft) : devRow.current ? (root.look === "matrix" ? root.theme.color.ink : root.theme.color.accent) : root.theme.color.soft
                             }
 
                             ThemedText {

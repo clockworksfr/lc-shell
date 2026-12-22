@@ -48,7 +48,7 @@ Singleton {
                     onAccent: "#F2F2F0",
                     urgent: "#D71921",
                     warn: "#5C5C5A",
-                    ok: "#3E7D52",
+                    ok: "#36704A",
                     accent2: "#7A7A78",
                     signal: "#111111",
                     alert: "#D71921"
