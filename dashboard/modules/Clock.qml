@@ -193,6 +193,9 @@ ModuleBase {
 
             ThemedText {
                 width: parent.width
+                // Shrinks before the week number is cut.
+                fontSizeMode: Text.HorizontalFit
+                minimumPixelSize: root.t4
                 elide: Text.ElideRight
                 text: `${I18n.locale.toString(root.now, I18n.tr("format.dateNoDay"))} · ${I18n.tr("clock.week", { n: root.week(root.now) })}`
                 font.pixelSize: root.t3

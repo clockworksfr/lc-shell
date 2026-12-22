@@ -209,7 +209,7 @@ ModuleBase {
 
                 Rectangle {
                     // Dashed link to the next workspace with windows.
-                    visible: root.look === "constellation" && (cell.busy || cell.active) && cell.index < root.slots.length - 1 && grid.columns > 1
+                    visible: root.look === "constellation" && (cell.busy || cell.active) && cell.index < root.slots.length - 1 && cell.index % grid.columns < grid.columns - 1
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.verticalCenterOffset: -cell.height * 0.1
                     x: parent.width * 0.62
@@ -333,7 +333,8 @@ ModuleBase {
                 Rectangle {
                     parent: card
                     anchors.fill: parent
-                    anchors.margins: -3
+                    // Matrix zones have no padding: clear of the text.
+                    anchors.margins: root.look === "matrix" ? -root.gap * 0.45 : -3
                     visible: card.active
                     color: "transparent"
                     radius: root.theme.radius.card + 3

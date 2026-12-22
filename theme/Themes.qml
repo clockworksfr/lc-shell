@@ -138,6 +138,12 @@ Singleton {
         return out;
     }
 
+    // Text for the theme's screen font: segments have no accented letters
+    // (each would fall back to another font), so they are written plain.
+    function screenText(theme: var, text: string): string {
+        return theme.font.segments ? text.normalize("NFD").replace(/[\u0300-\u036f]/g, "") : text;
+    }
+
     function deepMerge(base: var, over: var): var {
         const out = Object.assign({}, base);
         for (const key in over) {

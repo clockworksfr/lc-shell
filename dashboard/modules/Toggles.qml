@@ -65,9 +65,11 @@ ModuleBase {
     // touch target), so even a one-unit-high cell holds two rows of buttons.
     readonly property bool compact: shape === "strip" || shape === "wide" || shape === "narrow"
     readonly property real compactRow: 52
+    // One low row in a short cell: icons alone, three rather than one.
+    readonly property bool bare: compact && shape !== "narrow" && ch < 112 && cw < 440
     // (From the cell's height: compact shapes have no sliders under.)
     readonly property int rowsFit: Math.max(1, Math.floor((ch + gap) / (compactRow + gap)))
-    readonly property int colsFit: Math.max(1, Math.floor((tilesWidth + gap) / ((look === "matrix" ? 120 : 140) + gap)))
+    readonly property int colsFit: Math.max(1, Math.floor((tilesWidth + gap) / ((bare ? 72 : look === "matrix" ? 120 : 140) + gap)))
     readonly property int cols: large && !full ? 4
         : shape === "tiny" || shape === "narrow" ? 1
         : compact ? Math.max(1, Math.min(colsFit, Math.ceil(total / rowsFit)))
@@ -119,6 +121,7 @@ ModuleBase {
                 width: grid.cellW
                 height: grid.cellH
                 opacity: modelData.placeholder ? 0.45 : 1
+                bare: root.bare
                 plain: modelData.id === "more" || !!modelData.placeholder
                 icon: modelData.icon
                 label: modelData.label

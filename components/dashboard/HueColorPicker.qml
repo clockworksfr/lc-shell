@@ -25,21 +25,29 @@ Item {
         return `#${h(c.r)}${h(c.g)}${h(c.b)}`;
     }
 
-    Row {
+    // Wheel over the controls where they don't fit side by side.
+    readonly property bool narrow: width < 700
+
+    Grid {
+        id: picker
+
         anchors.fill: parent
-        anchors.margins: 24
-        spacing: 40
+        anchors.margins: root.narrow ? 0 : 24
+        columns: root.narrow ? 1 : 2
+        spacing: root.narrow ? 24 : 40
+        verticalItemAlignment: Grid.AlignVCenter
+        horizontalItemAlignment: Grid.AlignHCenter
 
         // The wheel.
         Item {
             id: wheelBox
 
-            readonly property real size: Math.min(parent.height, 360)
+            readonly property real size: root.narrow ? Math.min(picker.width, picker.height * 0.45, 420) : Math.min(picker.height, 360)
             property real hue: root.current.hsvHue < 0 ? 0 : root.current.hsvHue
             property real sat: root.current.hsvSaturation
 
             width: size
-            height: parent.height
+            height: root.narrow ? size : picker.height
 
             Canvas {
                 id: wheel
@@ -118,8 +126,7 @@ Item {
         }
 
         Column {
-            width: parent.width - wheelBox.width - parent.spacing
-            anchors.verticalCenter: parent.verticalCenter
+            width: root.narrow ? picker.width : picker.width - wheelBox.width - picker.spacing
             spacing: 22
 
             Row {
@@ -236,7 +243,8 @@ Item {
                 font.pixelSize: 14
             }
 
-            Row {
+            Flow {
+                width: parent.width
                 spacing: 18
 
                 Repeater {

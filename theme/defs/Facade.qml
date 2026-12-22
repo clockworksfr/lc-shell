@@ -122,6 +122,8 @@ Singleton {
                 lcd: "DSEG14 Classic",
                 lyric: "DSEG14 Classic",
                 lyricCaps: true,
+                // No accents, no leading (Themes.screenText, ThemedText).
+                segments: true,
                 heroScale: 0.74,
                 sizeS: 12,
                 sizeM: 14,

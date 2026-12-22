@@ -24,6 +24,9 @@ Item {
     readonly property int caps: kind === "none" || !theme.font.lyricCaps ? Font.MixedCase : Font.AllUppercase
     // VFD phosphor and both LCDs (dark screens, luminous ink) glow.
     readonly property bool glows: (kind === "vfd" && Qt.color(theme.color.glow ?? "#00000000").a > 0) || kind === "lcd"
+    function screenText(text: string): string {
+        return kind === "none" && !theme.font.lyric ? text : Themes.screenText(theme, text);
+    }
     default property alias content: inner.data
 
     Rectangle {

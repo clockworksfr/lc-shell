@@ -46,6 +46,9 @@ ModuleBase {
     Component.onCompleted: HueBridge.refCount++
     Component.onDestruction: HueBridge.refCount--
 
+    // One low row in a short cell: icons alone, three rather than one.
+    readonly property bool bare: mode === "row" && ch < 112 && cw < 440
+
     readonly property string screenName: QsWindow.window?.screen?.name ?? ""
 
     // The lights panel on this screen (one for the shell, HueFallback).
@@ -141,7 +144,7 @@ ModuleBase {
                 readonly property var room: isMore ? null : HueBridge.room(modelData)
                 // Modulaire's tile is a lever already: one action (toggle and
                 // select).
-                readonly property bool dual: rooms.selecting && width >= 240 && rooms.m.look !== "modulaire"
+                readonly property bool dual: rooms.selecting && !isMore && width >= 240 && rooms.m.look !== "modulaire"
                 readonly property bool isSelected: rooms.selecting && !isMore && rooms.m.selected?.id === modelData
 
                 width: (rooms.width - (rooms.cols - 1) * rooms.spacing) / rooms.cols
@@ -159,6 +162,9 @@ ModuleBase {
                     sub: slot.isMore ? I18n.tr("hue.moreSub") : slot.room?.on ? I18n.percent(slot.room.brightness / 100) : I18n.tr("hue.off")
                     on: !slot.isMore && !!slot.room?.on
                     plain: slot.isMore
+                    bare: rooms.m.bare
+                    // Clear of the color dot, whether it shows or not.
+                    trailing: slot.isMore ? 0 : rooms.m.look === "modulaire" ? 16 : 22
                     onTapped: {
                         const m = rooms.m, id = slot.modelData, selecting = rooms.selecting;
                         if (slot.isMore)
@@ -190,7 +196,7 @@ ModuleBase {
                     // Matrix: inside the pill, at its right end; else the tile's
                     // corner.
                     readonly property bool inPill: rooms.m.look === "matrix"
-                    x: slot.dual ? parent.width - sw.width - width - (inPill ? 18 : 14) : parent.width - width - (inPill ? 12 : 12)
+                    x: slot.dual ? parent.width - sw.width - width - (inPill ? 18 : 14) : parent.width - width - (inPill ? 12 : rooms.m.look === "modulaire" ? 2 : 8)
                     y: inPill ? (parent.height - height) / 2 : 12
                     width: inPill ? 8 : 12
                     height: width
@@ -459,20 +465,21 @@ ModuleBase {
         visible: root.mode === "list" || root.mode === "row" || root.mode === "grid"
         m: root
         anchors.fill: parent
-        cols: root.mode === "list" ? 1 : root.mode === "grid" ? 2 : Math.max(1, Math.min(HueBridge.rooms.length + 1, Math.floor((root.cw + root.gap) / ((root.look === "matrix" ? 120 : 140) + root.gap))))
+        cols: root.mode === "list" ? 1 : root.mode === "grid" ? 2 : Math.max(1, Math.min(HueBridge.rooms.length + 1, Math.floor((root.cw + root.gap) / ((root.bare ? 72 : root.look === "matrix" ? 120 : 140) + root.gap))))
     }
 
     // box / tall: rooms on top, the room under.
     Column {
         visible: root.mode === "stack"
         anchors.fill: parent
-        spacing: root.gap
+        spacing: root.gap * 1.6
 
         Rooms {
             id: stackRooms
             m: root
             width: parent.width
-            height: root.shape === "tall" ? Math.min(parent.height * 0.45, HueBridge.rooms.length * (root.hit + root.gap)) : Math.min(parent.height * 0.42, Math.ceil(HueBridge.rooms.length / cols) * (root.hit + root.gap))
+            // Tall: whole rows, so the last one never touches the title under.
+            height: root.shape === "tall" ? Math.max(1, Math.min(HueBridge.rooms.length, Math.floor((parent.height * 0.45 + root.gap) / (root.hit + root.gap)))) * (root.hit + root.gap) - root.gap : Math.min(parent.height * 0.42, Math.ceil(HueBridge.rooms.length / cols) * (root.hit + root.gap))
             cols: root.shape === "tall" ? 1 : root.cw >= 700 ? 4 : 2
             selecting: true
         }

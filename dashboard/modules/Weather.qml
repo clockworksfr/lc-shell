@@ -28,6 +28,9 @@ ModuleBase {
     readonly property color softColor: onLcd ? Qt.alpha(theme.color.lcdInk ?? "#1A2410", 0.65) : theme.color.soft
     readonly property string screenFont: theme.font.lcd ?? theme.font.mono
     readonly property bool screenText: onLcd || vfdBlock
+    function plain(text: string): string {
+        return screenText ? Themes.screenText(theme, text) : text;
+    }
 
     // modulaire: the green LCD under everything.
     Display {
@@ -98,8 +101,10 @@ ModuleBase {
         ThemedText {
             width: parent.width
             horizontalAlignment: details.align
+            fontSizeMode: Text.HorizontalFit
+            minimumPixelSize: details.m.t3
             elide: Text.ElideRight
-            text: details.m.now ? I18n.tr(Weather.condition(details.m.now.code)) : ""
+            text: details.m.now ? details.m.plain(I18n.tr(Weather.condition(details.m.now.code))) : ""
             font.family: details.m.screenText ? details.m.screenFont : details.m.theme.font.family
             font.capitalization: details.m.screenText ? Font.AllUppercase : Font.MixedCase
             font.pixelSize: details.m.t2
@@ -127,8 +132,10 @@ ModuleBase {
             width: parent.width
             horizontalAlignment: details.align
             visible: details.extended && !!Weather.windLine
+            fontSizeMode: Text.HorizontalFit
+            minimumPixelSize: Math.min(10, details.m.t4)
             elide: Text.ElideRight
-            text: Weather.windLine
+            text: details.m.plain(Weather.windLine)
             font.family: details.m.screenText ? details.m.screenFont : details.m.theme.font.family
             font.pixelSize: details.m.t4 * 1.1
             font.features: ({ "tnum": 1 })
@@ -155,9 +162,9 @@ ModuleBase {
                 width: parent.width - rainIcon.width - parent.spacing
                 // The whole sentence (intensity, start, end), on two lines.
                 wrapMode: Text.WordWrap
-                maximumLineCount: 2
+                maximumLineCount: details.m.theme.font.segments ? 3 : 2
                 elide: Text.ElideRight
-                text: Weather.rainText()
+                text: details.m.plain(Weather.rainText())
                 font.family: details.m.screenText ? details.m.screenFont : details.m.theme.font.family
                 font.pixelSize: details.m.t4 * 1.1
                 font.weight: Weather.rainSoon === "dry" ? Font.Normal : Font.DemiBold
@@ -167,7 +174,7 @@ ModuleBase {
 
         // The hour step by step (when it rains or will, and there's room).
         RainStrip {
-            visible: details.extended && details.m.ch >= 200 && !!Weather.rainEpisode
+            visible: details.extended && details.m.ch >= (details.m.shape === "box" ? 420 : 200) && !!Weather.rainEpisode
             width: parent.width
             height: Math.max(30, details.m.t4 * 3)
             wetColor: details.m.onLcd ? details.m.inkColor : (details.m.theme.color.signal ?? details.m.theme.color.accent)
@@ -182,7 +189,7 @@ ModuleBase {
             width: parent.width
             horizontalAlignment: details.align
             elide: Text.ElideRight
-            text: (Weather.location?.name ?? "") + (details.m.now?.station ? ` · ${I18n.tr("weather.stationAt", { time: I18n.locale.toString(new Date(details.m.now.stationTime), "HH:mm") })}` : "")
+            text: details.m.plain((Weather.location?.name ?? "") + (details.m.now?.station ? ` · ${I18n.tr("weather.stationAt", { time: I18n.locale.toString(new Date(details.m.now.stationTime), "HH:mm") })}` : ""))
             font.family: details.m.screenText ? details.m.screenFont : details.m.theme.font.family
             font.capitalization: details.m.screenText ? Font.AllUppercase : Font.MixedCase
             font.pixelSize: details.m.t4
@@ -199,6 +206,9 @@ ModuleBase {
         screen: !m.onLcd
         property int count: 6
         readonly property var list: Weather.hourly.slice(0, count)
+        // Smaller type rather than a column taller than its room.
+        readonly property real need: m.t4 * 2.7 + m.t2 * 1.15 + m.t3 * 1.35 + m.gap * 0.75
+        readonly property real k: Math.max(0.6, Math.min(1, (height - inset * 2) / need))
 
         Row {
             anchors.fill: parent
@@ -223,13 +233,13 @@ ModuleBase {
                     // Compact: hour, sky, temperature, rain chance — centered.
                     Column {
                         anchors.centerIn: parent
-                        spacing: hours.m.gap / 4
+                        spacing: hours.m.gap / 4 * hours.k
 
                         ThemedText {
                             anchors.horizontalCenter: parent.horizontalCenter
                             label: true
                             text: I18n.locale.toString(new Date(hour.modelData.time), "HH")
-                            font.pixelSize: hours.m.t4
+                            font.pixelSize: hours.m.t4 * hours.k
                             font.weight: hour.now ? Font.Bold : Font.Normal
                             color: hour.now ? hour.signal : (hours.m.onLcd ? hours.m.softColor : hours.soft)
                         }
@@ -237,14 +247,14 @@ ModuleBase {
                         Icon {
                             anchors.horizontalCenter: parent.horizontalCenter
                             name: Weather.icon(hour.modelData.code, hour.modelData.isDay)
-                            size: hours.m.t2 * 1.15
+                            size: hours.m.t2 * 1.15 * hours.k
                             color: hour.ink
                         }
 
                         ThemedText {
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: Weather.temp(hour.modelData.temp)
-                            font.pixelSize: hours.m.t3
+                            font.pixelSize: hours.m.t3 * hours.k
                             font.features: ({ "tnum": 1 })
                             color: hour.ink
                         }
@@ -259,14 +269,14 @@ ModuleBase {
                                 anchors.verticalCenter: parent.verticalCenter
                                 name: "water_drop"
                                 filled: hour.wet
-                                size: hours.m.t4 * 1.1
+                                size: hours.m.t4 * 1.1 * hours.k
                                 color: hour.wet ? hour.signal : (hours.m.onLcd ? hours.m.softColor : hours.soft)
                             }
 
                             ThemedText {
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: I18n.percent(hour.modelData.rain / 100)
-                                font.pixelSize: hours.m.t4
+                                font.pixelSize: hours.m.t4 * hours.k
                                 color: hour.wet ? hour.signal : (hours.m.onLcd ? hours.m.softColor : hours.soft)
                             }
                         }
@@ -353,7 +363,7 @@ ModuleBase {
             // icon (0.97 × size with its gap) and the figure, measured in the
             // theme's display font (wide in Constellation, Matrix, Façade).
             readonly property real detailsWidth: Math.min(root.cw * 0.3, 340)
-            readonly property real room: root.cw - detailsWidth - 4 * root.hourWidth - 2 * root.gap - (root.vfdBlock ? 40 : 0)
+            readonly property real room: root.cw - detailsWidth - (root.cw < 400 ? 2 : 4) * root.hourWidth - 2 * root.gap - (root.vfdBlock ? 40 : 0)
             readonly property real perSize: 0.97 + figureMetrics.advanceWidth / 100 * (root.theme.font.displayItalic ? 1.25 : 1) + 0.4
             size: Math.max(root.t2, Math.min(root.figure(root.shape === "strip" ? 0.7 : 0.5, 0.16), room / perSize))
 
@@ -380,7 +390,8 @@ ModuleBase {
         Hours {
             m: root
             anchors.left: wideDetails.right
-            anchors.leftMargin: root.gap
+            // Clear of the VFD around the current block.
+            anchors.leftMargin: root.gap + (root.vfdBlock ? 10 : 0)
             anchors.right: parent.right
             height: parent.height
             count: Math.max(1, Math.min(12, Math.floor(width / root.hourWidth)))
@@ -425,15 +436,17 @@ ModuleBase {
         }
 
         Hours {
+            id: boxHours
             m: root
             width: parent.width
-            height: root.shape === "tall" ? root.inner.height * 0.36 : root.inner.height - y
+            // Tall: no more than the columns need, the days get the rest.
+            height: root.shape === "tall" ? Math.min(root.inner.height * 0.36, need + inset * 2 + root.gap) : root.inner.height - y
             count: Math.max(3, Math.min(8, Math.floor(width / root.hourWidth)))
         }
 
         // Next days (tall).
         Repeater {
-            model: root.shape === "tall" ? Weather.daily.slice(1, 1 + root.fit(root.t3 * 2.2, 5)) : []
+            model: root.shape === "tall" ? Weather.daily.slice(1, 1 + Math.max(0, Math.min(5, Math.floor((root.ch - boxTop.implicitHeight - root.gap - boxHours.height) / (root.t3 * 2 + root.gap))))) : []
 
             Item {
                 required property var modelData
@@ -502,9 +515,12 @@ ModuleBase {
 
                 ThemedText {
                     width: parent.width
+                    // Segments are wide: shrinks before it's cut.
+                    fontSizeMode: Text.HorizontalFit
+                    minimumPixelSize: 9
                     elide: Text.ElideRight
                     label: true
-                    text: dg.m.screenText ? modelData.label.toUpperCase() : modelData.label
+                    text: dg.m.plain(dg.m.screenText ? modelData.label.toUpperCase() : modelData.label)
                     font.family: dg.m.zoneFont
                     font.pixelSize: dg.m.t4
                     color: dg.m.softColor
@@ -512,6 +528,8 @@ ModuleBase {
 
                 ThemedText {
                     width: parent.width
+                    fontSizeMode: Text.HorizontalFit
+                    minimumPixelSize: dg.m.t4
                     elide: Text.ElideRight
                     text: modelData.value
                     font.family: dg.m.zoneFont
@@ -760,7 +778,8 @@ ModuleBase {
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width * 0.16
                     elide: Text.ElideRight
-                    text: I18n.locale.dayName(new Date(dayRow.modelData.time).getDay(), Locale.LongFormat)
+                    // Segments are too wide for the long names.
+                    text: drow.m.plain(I18n.locale.dayName(new Date(dayRow.modelData.time).getDay(), drow.m.theme.font.segments ? Locale.ShortFormat : Locale.LongFormat))
                     font.family: drow.m.zoneFont
                     font.capitalization: drow.m.screenText ? Font.AllUppercase : Font.Capitalize
                     font.pixelSize: drow.m.t3
@@ -911,7 +930,7 @@ ModuleBase {
                     wrapMode: Text.WordWrap
                     maximumLineCount: 2
                     elide: Text.ElideRight
-                    text: Weather.rainText()
+                    text: root.plain(Weather.rainText())
                     font.family: root.zoneFont
                     font.pixelSize: root.t3
                     color: Weather.rainSoon === "dry" ? root.softColor : root.signalColor

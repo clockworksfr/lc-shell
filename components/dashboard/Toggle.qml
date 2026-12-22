@@ -26,6 +26,10 @@ Item {
     property bool on: false
     // Not a switch (More, a placeholder): no lever or LED, the icon instead.
     property bool plain: false
+    // Very small tiles: the icon alone.
+    property bool bare: false
+    // Room kept on the right of the labels (a mark drawn over the tile).
+    property real trailing: 0
 
     signal tapped
 
@@ -43,8 +47,8 @@ Item {
     readonly property real leverScale: clamp(1, m / 100, 2.2)
     // Low wide tiles (narrow columns, strips): icon (or lever) left, labels
     // right, all vertically centered.
-    readonly property bool inline: look !== "matrix" && height < 110 && width >= height * 1.6
-    readonly property bool showSub: !!sub && look !== "matrix" && (inline ? height >= 64 : width >= 150 && height >= 110)
+    readonly property bool inline: !bare && look !== "matrix" && height < 110 && width >= height * 1.6
+    readonly property bool showSub: !bare && !!sub && look !== "matrix" && (inline ? height >= 64 : width >= 150 && height >= 110)
     readonly property color onInk: look === "classic" || look === "constellation" ? theme.color.bg : theme.color.ink
 
     // The tile (every look but modulaire's switch and matrix's pill).
@@ -107,7 +111,7 @@ Item {
         // Facade: the key's LED, centered on top. Modulaire: above the
         // lever (greyed on More / placeholders).
         Rectangle {
-            visible: (root.look === "facade" && !root.plain) || root.look === "modulaire"
+            visible: (root.look === "facade" && !root.plain) || (root.look === "modulaire" && !(root.bare && root.plain))
             readonly property real d: root.look === "facade" ? 7 : 9
             width: d
             height: d
@@ -132,10 +136,11 @@ Item {
         // Classic: icon top-left, labels bottom-left. Constellation /
         // facade: centered.
         Icon {
-            visible: root.look !== "modulaire"
+            visible: root.look !== "modulaire" || root.bare
             // Classic: inset by clamp(12, m × .12, 22).
-            x: root.inline ? root.labelSize * 0.8 + (root.look === "facade" ? 14 : 0) : root.look === "classic" ? root.clamp(12, root.m * 0.12, 22) : (parent.width - width) / 2
-            y: root.inline ? (parent.height - height) / 2 : root.look === "classic" ? root.clamp(12, root.m * 0.12, 22) : (parent.height - height - labels.height - root.labelSize * 0.4) / 2 + (root.look === "facade" ? 6 : 0)
+            x: root.bare ? (root.look === "modulaire" && !root.plain ? lever.x + lever.width + 8 : (parent.width - width) / 2)
+                : root.inline ? root.labelSize * 0.8 + (root.look === "facade" ? 14 : 0) : root.look === "classic" ? root.clamp(12, root.m * 0.12, 22) : (parent.width - width) / 2
+            y: root.bare ? (parent.height - height) / 2 + (root.look === "facade" ? 4 : 0) : root.inline ? (parent.height - height) / 2 : root.look === "classic" ? root.clamp(12, root.m * 0.12, 22) : (parent.height - height - labels.height - root.labelSize * 0.4) / 2 + (root.look === "facade" ? 6 : 0)
             name: root.icon
             filled: root.on
             size: root.iconSize
@@ -147,12 +152,12 @@ Item {
         Rectangle {
             id: lever
 
-            visible: root.look === "modulaire"
+            visible: root.look === "modulaire" && !(root.bare && root.plain)
             opacity: root.plain ? 0.45 : 1
             width: 22 * root.leverScale
             height: 40 * root.leverScale
-            x: root.inline ? 24 : (parent.width - width) / 2
-            y: root.inline ? (parent.height - height) / 2 : (parent.height - height - labels.height - root.labelSize * 0.6 + 15 * root.leverScale) / 2
+            x: root.bare ? (parent.width - width - 8 - root.iconSize) / 2 : root.inline ? 24 : (parent.width - width) / 2
+            y: root.bare ? (parent.height - height) / 2 + 8 : root.inline ? (parent.height - height) / 2 : (parent.height - height - labels.height - root.labelSize * 0.6 + 15 * root.leverScale) / 2
             radius: width / 2
             color: "#111111"
             border.width: 2
@@ -187,13 +192,14 @@ Item {
         Column {
             id: labels
 
+            visible: !root.bare
             x: root.inline ? (root.look === "modulaire" ? lever.x + lever.width : root.labelSize * 0.8 + root.iconSize + (root.look === "facade" ? 14 : 0)) + root.labelSize * 0.6
                 : root.look === "classic" ? root.clamp(12, root.m * 0.12, 22) : 0
             y: root.inline ? (parent.height - height) / 2
                 : root.look === "classic" ? parent.height - height - root.clamp(12, root.m * 0.12, 22)
                 : root.look === "modulaire" ? lever.y + lever.height + root.labelSize * 0.6
                 : (parent.height - height - root.iconSize - root.labelSize * 0.4) / 2 + root.iconSize + root.labelSize * 0.4
-            width: root.inline ? parent.width - x - root.labelSize * 0.6 : parent.width - x * (root.look === "classic" ? 2 : 1)
+            width: root.inline ? parent.width - x - Math.max(root.labelSize * 0.6, root.trailing) : parent.width - x * (root.look === "classic" ? 2 : 1)
             spacing: 2
 
             ThemedText {
@@ -202,7 +208,7 @@ Item {
                 elide: Text.ElideRight
                 // Shrinks a little before eliding (long names in small tiles).
                 fontSizeMode: Text.HorizontalFit
-                minimumPixelSize: 11
+                minimumPixelSize: root.look === "modulaire" ? 9 : 11
                 text: root.label
                 font.family: root.look === "modulaire" ? root.theme.font.mono : root.theme.font.family
                 font.capitalization: root.look === "facade" || root.look === "modulaire" ? Font.AllUppercase : Font.MixedCase
@@ -218,7 +224,7 @@ Item {
                 horizontalAlignment: root.look === "classic" || root.inline ? Text.AlignLeft : Text.AlignHCenter
                 elide: Text.ElideRight
                 text: root.sub
-                font.pixelSize: root.labelSize * 0.72
+                font.pixelSize: Math.max(11, root.labelSize * 0.72)
                 color: root.look === "facade" ? Qt.alpha(root.theme.color.keyInk, 0.8) : root.on ? Qt.alpha(root.onInk, 0.75) : root.theme.color.soft
             }
         }
@@ -239,7 +245,11 @@ Item {
         border.color: root.on ? root.theme.color.ink : root.theme.color.line
 
         Row {
+            // Centered in what the trailing mark leaves.
+            readonly property real endPad: Math.max(pill.height * 0.25, root.bare ? 0 : root.trailing)
+
             anchors.centerIn: parent
+            anchors.horizontalCenterOffset: -(endPad - pill.height * 0.25) / 2
             spacing: pill.height * 0.16
 
             Icon {
@@ -255,7 +265,9 @@ Item {
             // (two lines of data: "SALON / 70 %").
             Column {
                 // Measured apart (the texts' own widths follow the column).
-                readonly property real room: pill.width - pill.height * 0.6 - pillIcon.width - pill.height * 0.16
+                readonly property real room: pill.width - pill.height * (root.trailing > 0 ? 0.25 : 0.35) - pillIcon.width - pill.height * 0.16 - parent.endPad
+
+                visible: !root.bare
 
                 anchors.verticalCenter: parent.verticalCenter
                 // The label's letter spacing counted (TextMetrics ignores it):

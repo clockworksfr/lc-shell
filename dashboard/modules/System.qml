@@ -39,6 +39,7 @@ ModuleBase {
     ]
     readonly property bool ringLook: look === "modulaire" || look === "matrix"
     readonly property string layout: shape === "tiny" ? "tiny"
+        : (look === "modulaire" || look === "constellation") && shape === "wide" && ch < 130 ? "strip"
         : look === "modulaire" && (shape !== "strip" || ch >= 150) ? "ladders"
         : shape === "strip" && !(ringLook && ch >= 150) ? "strip"
         : look === "constellation" && shape !== "narrow" ? "orbits"
@@ -265,7 +266,7 @@ ModuleBase {
             readonly property real size: Math.min(height, width)
 
             Layout.fillHeight: true
-            Layout.preferredWidth: Math.min(height, root.cw * 0.55)
+            Layout.preferredWidth: Math.min(height, root.cw * (root.cw < 340 ? 0.45 : 0.55))
 
             Repeater {
                 model: root.stats.slice(0, 3)
@@ -633,7 +634,8 @@ ModuleBase {
         spacing: root.gap * 1.5
 
         Repeater {
-            model: root.layout === "strip" ? root.stats : []
+            // As many as fit at 110 px each.
+            model: root.layout === "strip" ? root.stats.slice(0, Math.max(1, Math.floor((root.cw + root.gap * 1.5) / (110 + root.gap * 1.5)))) : []
 
             ColumnLayout {
                 required property var modelData
@@ -674,6 +676,7 @@ ModuleBase {
         visible: root.showTemps && root.look === "facade"
         anchors.left: parent.left
         anchors.right: parent.right
+        anchors.rightMargin: root.gaugesRight
         anchors.bottom: parent.bottom
         anchors.bottomMargin: -6
         height: root.tempsHeight + 12
@@ -783,10 +786,13 @@ ModuleBase {
 
         readonly property color tone: hzone.onDisplay ? hzone.ink : hzone.value > 0.9 ? hzone.m.theme.color.urgent : (hzone.m.theme.color.signal ?? hzone.m.theme.color.accent)
 
-        Row {
+        Item {
             id: hzHead
+
+            // Average and peak beside the figure, under it when too narrow.
+            readonly property bool beside: hzFigure.implicitWidth + hzone.m.gap + hzStats.implicitWidth <= width
             width: parent.width
-            spacing: hzone.m.gap
+            height: hzFigure.height + (beside ? 0 : hzStats.height)
 
             ThemedText {
                 id: hzFigure
@@ -798,7 +804,11 @@ ModuleBase {
             }
 
             ThemedText {
-                anchors.baseline: hzFigure.baseline
+                id: hzStats
+                x: hzHead.beside ? hzFigure.width + hzone.m.gap : 0
+                y: hzHead.beside ? hzFigure.baselineOffset - baselineOffset : hzFigure.height
+                width: Math.min(implicitWidth, hzHead.width - x)
+                elide: Text.ElideRight
                 text: I18n.tr("system.avgPeak", { avg: I18n.percent(hzone.m.average(hzone.values)), peak: I18n.percent(Math.max(0, ...hzone.values)) }) + (hzone.temp > 0 ? ` · ${Math.round(hzone.temp)}°` : "")
                 font.family: hzone.textFont
                 font.pixelSize: hzone.m.t4 * 1.1
@@ -833,10 +843,12 @@ ModuleBase {
         ]
 
         Repeater {
-            model: root.large ? curves.series : []
+            // By index: a reading updates the curves, it doesn't rebuild them.
+            model: root.large ? curves.series.length : 0
 
             HistoryZone {
-                required property var modelData
+                required property int index
+                readonly property var modelData: curves.series[index] ?? { name: "", value: 0, values: [], temp: 0 }
                 m: root
                 width: (curves.width - (curves.series.length - 1) * curves.spacing) / curves.series.length
                 height: curves.height

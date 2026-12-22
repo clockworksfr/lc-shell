@@ -126,7 +126,9 @@ ModuleBase {
     readonly property real keyAspect: theme.style.module === "matrix" || theme.style.module === "modulaire" ? 1.5 : 1
     // Controls go under the track in wide cells; strips keep one
     // line (cover, track, spectrum, controls).
-    readonly property bool stacked: shape === "wide"
+    readonly property bool stacked: shape === "wide" && !mini
+    // Low short cells: cover, one line of title, the play key.
+    readonly property bool mini: (shape === "wide" || shape === "strip") && ch < 130 && cw < 520
 
     function time(seconds: real): string {
         const s = Math.max(0, Math.round(seconds));
@@ -171,6 +173,8 @@ ModuleBase {
         property bool big: false
         property bool withSpectrum: false
         property bool withProgress: false
+        // Small cells: one line of title, no source line.
+        property bool brief: false
 
         tint: "amber"
         implicitHeight: col.implicitHeight + inset * 2
@@ -182,7 +186,7 @@ ModuleBase {
 
             // Facade / modulaire: the source line on top of the screen.
             ThemedText {
-                visible: track.kind !== "none"
+                visible: track.kind !== "none" && !track.brief
                 Layout.fillWidth: true
                 elide: Text.ElideRight
                 text: `SRC ▸ ${track.m.player?.identity ?? ""}${Players.list.length > 1 ? ` ${Players.list.indexOf(track.m.player) + 1}/${Players.list.length}` : ""}`
@@ -196,9 +200,9 @@ ModuleBase {
             ThemedText {
                 Layout.fillWidth: true
                 elide: Text.ElideRight
-                maximumLineCount: 2
-                wrapMode: Text.Wrap
-                text: track.m.player?.trackTitle || track.m.player?.identity || ""
+                maximumLineCount: track.brief ? 1 : 2
+                wrapMode: track.brief ? Text.NoWrap : Text.Wrap
+                text: track.screenText(track.m.player?.trackTitle || track.m.player?.identity || "")
                 font.family: track.textFont
                 font.capitalization: track.caps
                 // A bit smaller: more of the title fits before the ellipsis.
@@ -210,7 +214,7 @@ ModuleBase {
             ThemedText {
                 Layout.fillWidth: true
                 elide: Text.ElideRight
-                text: track.m.player?.trackArtist ?? ""
+                text: track.screenText(track.m.player?.trackArtist ?? "")
                 font.family: track.textFont
                 font.capitalization: track.caps
                 font.pixelSize: track.m.t3 * (track.big ? 1 : 0.9)
@@ -289,6 +293,8 @@ ModuleBase {
         property var m
         property real size: 56
         property bool full: true
+        // Façade: the names under the keys.
+        property bool legends: true
         // Modulaire: three equal keys across this width.
         property real span: 0
         readonly property real keyWidth: span > 0 ? (span - 2 * spacing) / 3 : 0
@@ -306,7 +312,7 @@ ModuleBase {
         }
         ModuleButton {
             icon: transport.m.playing ? "pause" : "play_arrow"
-            legend: I18n.tr("media.play")
+            legend: transport.legends ? I18n.tr("media.play") : ""
             primary: true
             keyWidth: transport.keyWidth
             size: transport.size
@@ -332,12 +338,10 @@ ModuleBase {
 
         Track {
             m: root
-            // Modulaire: the play key alone.
-            visible: root.theme.style.module !== "modulaire"
+            // In a screen: title and artist, over the play key.
+            brief: root.screenFills
 
-            withSpectrum: root.spectrumInside
-
-            withProgress: root.progressInside
+            withProgress: root.progressInside && !root.screenFills
 
             Layout.fillHeight: root.screenFills
             Layout.fillWidth: true
@@ -367,13 +371,19 @@ ModuleBase {
             Transport {
                 m: root
                 full: false
-                size: Math.min(root.buttonSize, parent.height)
+                // From the cell: the row's own height follows its keys.
+                size: Math.min(root.buttonSize, root.ch * 0.42)
             }
         }
     }
 
     // narrow / box / tall: a column; the spectrum takes the room left.
     ColumnLayout {
+        id: column
+
+        // A low box with a screen: no room for a cover, the screen takes it.
+        readonly property bool full: root.screenFills && root.shape === "box" && root.ch < 360
+
         visible: !!root.player && !root.large && (root.shape === "narrow" || root.shape === "box" || root.shape === "tall")
         anchors.fill: parent
         spacing: root.gap / 1.5
@@ -383,7 +393,7 @@ ModuleBase {
         // hidden when too small.
         Item {
             // No cover (modulaire): no slot either.
-            visible: root.coverShown
+            visible: root.coverShown && !column.full
             Layout.fillWidth: true
             Layout.fillHeight: true
             Layout.minimumHeight: 0
@@ -408,6 +418,8 @@ ModuleBase {
             withProgress: root.progressInside
 
             Layout.fillHeight: root.screenFills
+            // The cover gives way first, never the screen's lines.
+            Layout.minimumHeight: root.screenFills ? implicitHeight : -1
             // In a screen, a moderate title leaves room for the spectrum.
             big: root.shape !== "narrow" && !root.spectrumInside
             Layout.fillWidth: true
@@ -503,9 +515,51 @@ ModuleBase {
         }
     }
 
+    // mini: cover, title and artist, play.
+    RowLayout {
+        visible: !!root.player && !root.large && root.mini
+        anchors.fill: parent
+        spacing: root.gap
+
+        Cover {
+            visible: root.coverShown
+            Layout.alignment: Qt.AlignVCenter
+            source: root.player?.trackArtUrl ?? ""
+            playing: root.playing
+            size: Math.min(root.ch, root.cw * 0.25)
+        }
+
+        ColumnLayout {
+            Layout.fillWidth: true
+            Layout.alignment: Qt.AlignVCenter
+            spacing: root.gap / 2
+
+            Track {
+                m: root
+                brief: true
+                Layout.fillWidth: true
+            }
+
+            Progress {
+                m: root
+                visible: !root.progressInside && root.ch >= 60
+                times: false
+                Layout.fillWidth: true
+            }
+        }
+
+        Transport {
+            m: root
+            full: false
+            Layout.alignment: Qt.AlignVCenter
+            legends: false
+            size: Math.min(56, root.ch * 0.6)
+        }
+    }
+
     // strip: one line.
     RowLayout {
-        visible: !!root.player && !root.large && root.shape === "strip" && !root.stacked
+        visible: !!root.player && !root.large && root.shape === "strip" && !root.mini
         anchors.fill: parent
         spacing: root.gap
 
@@ -761,7 +815,7 @@ ModuleBase {
                         required property var modelData
                         width: parent.width
                         elide: Text.ElideRight
-                        text: modelData.text
+                        text: Themes.screenText(root.theme, modelData.text)
                         font.family: root.theme.font.lyric ?? root.theme.font.family
                         font.capitalization: root.theme.font.lyricCaps ? Font.AllUppercase : Font.MixedCase
                         font.pixelSize: root.t3 * (modelData.current ? 1.15 : 1)
@@ -787,7 +841,9 @@ ModuleBase {
 
             Item {
                 Layout.fillWidth: true
-                Layout.preferredHeight: Math.max(bigKeys.height, bigVolume.height)
+                // Beside the keys when there's room, else under them.
+                readonly property bool beside: !bigKeys.visible || !bigVolume.visible || width - bigKeys.width - root.gap * 2 >= 180
+                Layout.preferredHeight: beside ? Math.max(bigKeys.height, bigVolume.height) : bigKeys.height + root.gap * 0.7 + bigVolume.height
 
                 BigKeys {
                     id: bigKeys
@@ -798,9 +854,9 @@ ModuleBase {
                 BigVolume {
                     id: bigVolume
                     m: root
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: Math.min(parent.width * 0.35, 420)
+                    x: parent.beside ? parent.width - width : 0
+                    y: parent.beside ? (parent.height - height) / 2 : parent.height - height
+                    width: !parent.beside ? parent.width : Math.min(parent.width * 0.35, 420, parent.width - (bigKeys.visible ? bigKeys.width + root.gap * 2 : 0))
                 }
             }
         }

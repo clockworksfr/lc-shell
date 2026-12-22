@@ -14,4 +14,6 @@ Text {
     font.pixelSize: label ? theme.font.sizeS : theme.font.sizeM
     font.capitalization: label && theme.style.labelCase === "upper" ? Font.AllUppercase : Font.MixedCase
     verticalAlignment: Text.AlignVCenter
+    // Segment fonts have no leading: wrapped lines would touch.
+    lineHeight: wrapMode !== Text.NoWrap && theme.font.segments && font.family === theme.font.lcd ? 1.35 : 1
 }
