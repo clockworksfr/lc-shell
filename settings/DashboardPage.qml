@@ -25,7 +25,8 @@ Column {
     }
 
     function screenOf(ws: string): string {
-        return Hyprland.workspaces.values.find(w => w.name === ws)?.monitor?.name ?? "";
+        const name = Hyprland.workspaces.values.find(w => w.name === ws)?.monitor?.name ?? "";
+        return Quickshell.screens.find(s => s.name === name)?.model || name;
     }
 
     spacing: theme.space.s

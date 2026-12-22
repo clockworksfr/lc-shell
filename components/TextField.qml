@@ -16,6 +16,12 @@ Rectangle {
     signal committed(string text)
     // Every keystroke (live filtering).
     signal edited(string text)
+    // Up (-1) or down (1), for a list under the field.
+    signal stepped(int by)
+
+    function takeFocus(): void {
+        input.forceActiveFocus();
+    }
 
     implicitWidth: 240
     implicitHeight: Math.max(theme.hit, 32)
@@ -40,6 +46,8 @@ Rectangle {
         font.pixelSize: root.theme.font.sizeM
         onAccepted: root.committed(text)
         onTextEdited: root.edited(text)
+        Keys.onUpPressed: root.stepped(-1)
+        Keys.onDownPressed: root.stepped(1)
         onActiveFocusChanged: if (!activeFocus && text !== root.text) root.committed(text)
 
         ThemedText {

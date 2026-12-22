@@ -107,8 +107,8 @@ Column {
     }
 
     CardParts.Footer {
-        page: "modes"
-        pageName: I18n.tr("settings.modes")
+        page: "notifications"
+        pageName: I18n.tr("settings.page.notifications")
         hints: I18n.tr("card.hintsModes")
     }
 }

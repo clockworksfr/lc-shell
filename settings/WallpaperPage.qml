@@ -5,11 +5,23 @@ import qs.i18n
 import qs.services
 import qs.theme
 
-// Wallpaper: on/off, directory, picker grid (applies to every screen).
+// Wallpaper: on/off, directory, picker grid (every screen, or one).
 Column {
     id: root
 
     readonly property var theme: QsWindow.window?.theme ?? Themes.fallback
+
+    // "" = every screen, else a screen's name.
+    property string target: ""
+    readonly property ShellScreen targetScreen: target ? (Quickshell.screens.find(s => s.name === target) ?? null) : null
+    readonly property string current: targetScreen ? Wallpaper.pathFor(targetScreen) : Wallpaper.state.all ?? ""
+
+    function change(run: var): void {
+        const before = Wallpaper.state;
+        run();
+        if (JSON.stringify(before) !== JSON.stringify(Wallpaper.state))
+            Settings.offerUndo(I18n.tr("settings.undoWallpaper"), () => Wallpaper.save(before));
+    }
 
     spacing: theme.space.s
 
@@ -51,12 +63,23 @@ Column {
         ListRow {
             visible: Wallpaper.themeDefaults && (!!Wallpaper.state.all || Object.keys(Wallpaper.state.screens ?? {}).length > 0)
             title: I18n.tr("settings.wallpaperUseTheme")
-            onClicked: Wallpaper.useThemes()
+            onClicked: root.change(() => Wallpaper.useThemes())
         }
 
         ListRow {
             title: I18n.tr("settings.wallpaperRandom")
-            onClicked: Wallpaper.random(null)
+            onClicked: root.change(() => Wallpaper.random(root.targetScreen))
+        }
+
+        Field {
+            visible: Quickshell.screens.length > 1
+            label: I18n.tr("settings.wallpaperTarget")
+            hint: I18n.tr(root.target ? "settings.wallpaperTargetOneHint" : "settings.wallpaperTargetAllHint")
+            Choice {
+                model: [{ value: "", label: I18n.tr("settings.wallpaperTargetAll") }, ...Quickshell.screens.map(s => ({ value: s.name, label: s.model || s.name }))]
+                value: root.target
+                onPicked: value => root.target = value
+            }
         }
     }
 
@@ -81,7 +104,7 @@ Column {
                 radius: Math.min(root.theme.radius.control, 8)
                 color: root.theme.color.surface2
                 clip: true
-                border.width: Wallpaper.state.all === parent.modelData ? 2 : 0
+                border.width: root.current === parent.modelData ? 2 : 0
                 border.color: root.theme.color.accent
 
                 Image {
@@ -97,7 +120,7 @@ Column {
                 MouseArea {
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: Wallpaper.set(parent.parent.modelData, null)
+                    onClicked: root.change(() => Wallpaper.set(parent.parent.modelData, root.targetScreen))
                 }
             }
         }

@@ -43,7 +43,7 @@ Scope {
 
     function themeOf(screen: ShellScreen): var {
         const profile = Config.forScreen(screen);
-        return Themes.resolve(profile.theme ?? Themes.themeFor(profile.mode), profile.touch, profile.mode);
+        return Themes.resolve(profile.theme ?? Themes.themeFor(profile.mode), profile.touch, profile.mode, profile.variant);
     }
 
     Connections {

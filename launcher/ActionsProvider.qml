@@ -138,6 +138,20 @@ Singleton {
                 activate: action.run
             });
         }
+        // Settings by name ("opacity"), under the actions.
+        if (query.length >= 2)
+            for (const e of Find.results(Launcher.term, 5)) {
+                if (e.score < 40)
+                    continue;
+                out.push({
+                    key: `setting:${e.page}:${e.key}`,
+                    title: I18n.tr(e.key),
+                    subtitle: `${I18n.tr("settings.title")} › ${I18n.tr(`settings.page.${e.page}`)}`,
+                    icon: "preferences-system",
+                    score: e.score * 0.6 + Launcher.usageBonus(`setting:${e.page}:${e.key}`),
+                    activate: () => Settings.show(e.page, e.key)
+                });
+            }
         return out;
     }
 }

@@ -121,7 +121,7 @@ Column {
 
     CardParts.Footer {
         page: "notifications"
-        pageName: I18n.tr("settings.page.notifications")
+        pageName: I18n.tr("notif.title")
         hints: I18n.tr("card.hintsNotifications")
     }
 }

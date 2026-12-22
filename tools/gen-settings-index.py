@@ -8,7 +8,7 @@ import os
 import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PAGES = ["appearance", "bar", "screens", "dashboard", "wallpaper", "notifications", "modes", "network", "bluetooth", "sound", "clipboard", "screenshot", "lock", "weather", "lights", "system", "shortcuts"]
+PAGES = ["appearance", "wallpaper", "icons", "bar", "dashboard", "screens", "network", "bluetooth", "sound", "lights", "notifications", "clipboard", "screenshot", "lock", "system", "weather", "shortcuts"]
 KEY = re.compile(r'\b(label|title|hint): I18n\.tr\("([^"]+)"')
 
 entries = []
@@ -17,12 +17,22 @@ for page in PAGES:
     if not os.path.exists(path):
         continue
     last = None
-    for kind, key in KEY.findall(open(path, encoding="utf-8").read()):
+    seen = {}
+    text = open(path, encoding="utf-8").read()
+    for match in KEY.finditer(text):
+        kind, key = match.groups()
+        # A choice's options ({ value: …, label: … }) aren't settings.
+        if "value:" in text[text.rfind("\n", 0, match.start()):match.start()]:
+            continue
         if kind == "hint":
             if last:
                 last["hint"] = key
             continue
-        last = {"page": page, "key": key, "hint": ""}
+        # A section named after its only field: one entry.
+        if key in seen:
+            last = seen[key]
+            continue
+        last = seen[key] = {"page": page, "key": key, "hint": ""}
         entries.append(last)
 
 lines = [f'        {{ page: "{e["page"]}", key: "{e["key"]}", hint: "{e["hint"]}" }}' for e in entries]

@@ -23,6 +23,13 @@ Item {
     width: parent?.width ?? 0
     implicitHeight: stacked ? texts.implicitHeight + theme.space.xs + slot.height + theme.space.xs : Math.max(texts.implicitHeight, slot.height, theme.hit, 36)
 
+    // Wide choices wrap within the row.
+    Component.onCompleted: {
+        for (const child of slot.children)
+            if ("maxWidth" in child)
+                child.maxWidth = Qt.binding(() => root.width);
+    }
+
     onFlaggedChanged: if (flagged) Settings.reveal(root)
 
     // Search highlight.

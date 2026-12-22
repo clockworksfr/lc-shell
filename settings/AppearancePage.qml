@@ -5,122 +5,80 @@ import qs.i18n
 import qs.services
 import qs.theme
 
-// Themes per screen mode, light/dark and its schedule.
+// The theme (gallery; the same everywhere, or one for the screens and one
+// for the dashboards), light/dark and its schedule, the accent.
 Column {
     id: root
 
     readonly property var theme: QsWindow.window?.theme ?? Themes.fallback
-    readonly property var themeChoices: Object.keys(Themes.definitions).map(id => ({ value: id, label: I18n.tr(`theme.${id}`) }))
     readonly property var schedule: Config.appearance.schedule ?? {}
 
     spacing: theme.space.s
 
+    // What the gallery sets: both, the normal screens or the dashboards.
+    property bool linked: Themes.themeFor("normal") === Themes.themeFor("modules")
+    property string part: "normal"
+
+    function pick(id: string): void {
+        const paths = linked ? ["appearance.themes.normal", "appearance.themes.modules"] : [`appearance.themes.${part}`];
+        Settings.track(paths, I18n.tr("settings.undoTheme", { theme: I18n.tr(`theme.${id}`) }), () => {
+            for (const path of paths)
+                Themes.setTheme(path.split(".").pop(), id);
+        });
+    }
+
     Section {
         title: I18n.tr("settings.themes")
 
-        Field {
-            label: I18n.tr("settings.themeNormal")
-            hint: I18n.tr("settings.themeNormalHint")
-            Choice {
-                model: root.themeChoices
-                value: Themes.themeFor("normal")
-                onPicked: value => Themes.setTheme("normal", value)
+        Grid {
+            id: gallery
+
+            width: parent.width
+            columns: Math.max(2, Math.min(5, Math.floor((width + columnSpacing) / (168 + columnSpacing))))
+            columnSpacing: 18
+            rowSpacing: 16
+            topPadding: 6
+            leftPadding: 4
+            rightPadding: 4
+
+            Repeater {
+                model: Object.keys(Themes.definitions)
+
+                ThemePreview {
+                    required property string modelData
+                    themeId: modelData
+                    width: (gallery.width - 8 - (gallery.columns - 1) * gallery.columnSpacing) / gallery.columns
+                    selected: Themes.themeFor(root.linked ? "normal" : root.part) === modelData
+                    onPicked: root.pick(modelData)
+                }
             }
         }
 
         Field {
-            label: I18n.tr("settings.themeModules")
-            hint: I18n.tr("settings.themeModulesHint")
-            Choice {
-                model: root.themeChoices
-                value: Themes.themeFor("modules")
-                onPicked: value => Themes.setTheme("modules", value)
-            }
-        }
-    }
-
-    // Themes in use whose accent can be chosen (theme.style.customAccent).
-    Section {
-        visible: accents.count > 0
-        title: I18n.tr("settings.accent")
-
-        Repeater {
-            id: accents
-            model: [...new Set([Themes.themeFor("normal"), Themes.themeFor("modules")])].filter(id => Themes.definitions[id].style?.customAccent)
-
-            AccentField {
-                required property string modelData
-                themeId: modelData
-                label: accents.count > 1 ? I18n.tr("settings.accentOf", { theme: I18n.tr(`theme.${modelData}`) }) : I18n.tr("settings.accent")
-                hint: I18n.tr("settings.accentHint")
-            }
-        }
-
-        // Only once an accent is chosen: the same color otherwise.
-        Field {
-            visible: HyprBorders.enabled && !!Themes.accentOf(Themes.themeFor("normal"))
-            label: I18n.tr("settings.windowBorderColor")
-            hint: I18n.tr("settings.windowBorderColorHint")
-            Choice {
-                model: [{ value: "theme", label: I18n.tr("settings.ofTheme") }, { value: "accent", label: I18n.tr("settings.windowBorderColor.accent") }]
-                value: HyprBorders.source
-                onPicked: value => Config.set("appearance.windowBorderColor", value === "theme" ? undefined : value)
-            }
-        }
-    }
-
-    Section {
-        title: I18n.tr("settings.appIcons")
-
-        Field {
-            label: I18n.tr("settings.appIcons")
-            hint: I18n.tr("settings.appIconsHint")
-            Choice {
-                model: [{ value: "", label: I18n.tr("settings.ofTheme") }, ...["native", "tinted", "mono"].map(v => ({ value: v, label: I18n.tr(`settings.appIcons.${v}`) }))]
-                value: Config.get("appearance.appIcons") ?? ""
-                onPicked: value => Config.set("appearance.appIcons", value || undefined)
-            }
-        }
-
-        Field {
-            label: I18n.tr("settings.appIconTint")
-            hint: I18n.tr("settings.appIconTintHint")
-            Slider {
-                width: 220
-                from: 0.2
-                to: 1
-                value: Config.get("appearance.appIconTint") ?? 0.6
-                onMoved: value => Config.set("appearance.appIconTint", Math.round(value * 100) / 100)
-            }
-        }
-
-        Field {
-            label: I18n.tr("settings.appIconContrast")
-            hint: I18n.tr("settings.appIconContrastHint")
-            Slider {
-                width: 220
-                from: 0.1
-                to: 0.8
-                value: Config.get("appearance.appIconContrast") ?? 0.35
-                onMoved: value => Config.set("appearance.appIconContrast", Math.round(value * 100) / 100)
-            }
-        }
-
-        Field {
-            label: I18n.tr("settings.appIconGuard")
-            hint: I18n.tr("settings.appIconGuardHint")
+            label: I18n.tr("settings.themeLinked")
+            hint: I18n.tr("settings.themeLinkedHint")
             Switch {
-                checked: Config.get("appearance.appIconGuard") ?? true
-                onToggled: Config.set("appearance.appIconGuard", !checked)
+                width: 60
+                checked: root.linked
+                onToggled: {
+                    if (root.linked) {
+                        root.linked = false;
+                        return;
+                    }
+                    root.linked = true;
+                    root.pick(Themes.themeFor("normal"));
+                }
             }
         }
 
         Field {
-            label: I18n.tr("settings.windowBorders")
-            hint: I18n.tr("settings.windowBordersHint")
-            Switch {
-                checked: Config.get("appearance.windowBorders") ?? true
-                onToggled: Config.set("appearance.windowBorders", !checked)
+            visible: !root.linked
+            label: I18n.tr("settings.themePart")
+            hint: I18n.tr(root.part === "normal" ? "settings.themeNormalHint" : "settings.themeModulesHint")
+            Choice {
+                model: [{ value: "normal", label: `${I18n.tr("settings.themeNormal")} · ${I18n.tr(`theme.${Themes.themeFor("normal")}`)}` }, { value: "modules", label: `${I18n.tr("settings.themeModules")} · ${I18n.tr(`theme.${Themes.themeFor("modules")}`)}` }]
+                value: root.part
+                onPicked: value => root.part = value
             }
         }
     }
@@ -134,7 +92,7 @@ Column {
             Choice {
                 model: ["dark", "light", "auto"].map(v => ({ value: v, label: I18n.tr(`settings.variant.${v}`) }))
                 value: Themes.variantMode
-                onPicked: value => Themes.setVariant(value)
+                onPicked: value => Settings.track(["appearance.variant"], I18n.tr("settings.undoVariant", { variant: I18n.tr(`settings.variant.${value}`) }), () => Themes.setVariant(value))
             }
         }
 
@@ -264,6 +222,36 @@ Column {
                 text: root.schedule.longitude !== undefined ? `${root.schedule.longitude}` : ""
                 placeholder: "2.35"
                 onCommitted: text => !isNaN(parseFloat(text)) && Config.set("appearance.schedule.longitude", parseFloat(text))
+            }
+        }
+    }
+
+    // Themes in use whose accent can be chosen (theme.style.customAccent).
+    Section {
+        visible: accents.count > 0
+        title: I18n.tr("settings.accent")
+
+        Repeater {
+            id: accents
+            model: [...new Set([Themes.themeFor("normal"), Themes.themeFor("modules")])].filter(id => Themes.definitions[id].style?.customAccent)
+
+            AccentField {
+                required property string modelData
+                themeId: modelData
+                label: accents.count > 1 ? I18n.tr("settings.accentOf", { theme: I18n.tr(`theme.${modelData}`) }) : I18n.tr("settings.accent")
+                hint: I18n.tr("settings.accentHint")
+            }
+        }
+
+        // Only once an accent is chosen: the same color otherwise.
+        Field {
+            visible: HyprBorders.enabled && !!Themes.accentOf(Themes.themeFor("normal"))
+            label: I18n.tr("settings.windowBorderColor")
+            hint: I18n.tr("settings.windowBorderColorHint")
+            Choice {
+                model: [{ value: "theme", label: I18n.tr("settings.ofTheme") }, { value: "accent", label: I18n.tr("settings.windowBorderColor.accent") }]
+                value: HyprBorders.source
+                onPicked: value => Config.set("appearance.windowBorderColor", value === "theme" ? undefined : value)
             }
         }
     }

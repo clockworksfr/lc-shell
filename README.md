@@ -18,7 +18,7 @@ It provides a bar, dashboards, a launcher, a lock screen, notifications, OSDs, a
 - **Notifications:** a notification server with history, Do Not Disturb, and no popups over full-screen windows.
 - **Clipboard manager:** history with pins, tags, previews and direct paste. Copies flagged as sensitive by password managers are ignored.
 - **Screenshot tool:** frozen screens, area or window selection, and annotation in place.
-- **Settings app:** applied live, with keyboard search.
+- **Settings app:** applied live, in a window you can drag anywhere; previews of the themes, keyboard search that forgives a typo, undo after a change of look.
 - **Languages:** English and French interface.
 
 > [!NOTE]
@@ -124,7 +124,7 @@ Hot reload picks up most changes. After an update that adds fonts or singletons,
 
 ## Configuration
 
-Most settings are available in the **Settings** app (`Super+Space`, then "Settings", or `qs -c lc ipc call settings toggle`). Settings apply live.
+Most settings are available in the **Settings** app (`Super+Space`, then "Settings", or `qs -c lc ipc call settings toggle`). Settings apply live. The launcher also finds a setting by its name ("opacity"). The window opens in the center; drag it by its header to put it anywhere (it stays there), double-click the header to center it again.
 
 Configuration has two layers, both reloaded live:
 

@@ -37,11 +37,17 @@ Column {
         return [...new Set(positions.map(p => p === "left" || p === "right" ? "vertical" : "horizontal"))];
     }
 
-    function saveBar(bar: var): void {
-        if (targetScreen)
-            Config.setScreen(targetScreen, "bar", Object.keys(bar).length > 0 ? bar : undefined);
+    function saveBar(bar: var, text: string): void {
+        const change = () => {
+            if (targetScreen)
+                Config.setScreen(targetScreen, "bar", Object.keys(bar).length > 0 ? bar : undefined);
+            else
+                Config.set("modes.normal.bar", bar);
+        };
+        if (text)
+            Settings.track([targetScreen ? "screens" : "modes.normal.bar"], text, change);
         else
-            Config.set("modes.normal.bar", bar);
+            change();
     }
 
     // User settings only: the defaults are merged under them.
@@ -57,7 +63,8 @@ Column {
             bar.themes = bar.themes ?? {};
             bar.themes[barTheme.id] = Object.assign({}, bar.themes[barTheme.id] ?? {}, { [key]: value });
         }
-        saveBar(bar);
+        // Not while the opacity slides.
+        saveBar(bar, key === "opacity" ? "" : I18n.tr("settings.undoBar"));
     }
 
     // Back to the theme's own look: this theme's values and older ones made
@@ -71,7 +78,7 @@ Column {
             if (Object.keys(bar.themes).length === 0)
                 delete bar.themes;
         }
-        saveBar(bar);
+        saveBar(bar, I18n.tr("settings.undoBarReset"));
     }
 
     spacing: theme.space.s
@@ -83,7 +90,7 @@ Column {
             label: I18n.tr("settings.barTargetLabel")
             hint: root.target ? I18n.tr("settings.barTargetScreenHint") : I18n.tr("settings.barTargetAllHint")
             Choice {
-                model: [{ value: "", label: I18n.tr("settings.barTargetAll") }, ...root.normalScreens.map(s => ({ value: s.name, label: s.name }))]
+                model: [{ value: "", label: I18n.tr("settings.barTargetAll") }, ...root.normalScreens.map(s => ({ value: s.name, label: s.model || s.name }))]
                 value: root.target
                 onPicked: value => root.target = value
             }

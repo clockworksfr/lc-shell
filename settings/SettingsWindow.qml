@@ -4,12 +4,18 @@ import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.components
 import qs.i18n
-import qs.launcher
+import qs.services
 import qs.theme
 
-// Settings app: a centered panel on the focused screen (layer surface, so
-// Hyprland never tiles it over the user's windows), sidebar on the left:
-// search (every setting, Index.qml) and the pages. Every change is applied live and written to the user settings.
+// Settings app: a panel centered on the focused screen, dragged anywhere by
+// its header (the place is kept; double click: back to the center), clear of
+// the bar. A layer surface, so Hyprland never tiles it over the user's
+// windows; it covers the screen and only the panel takes the pointer, so
+// that dragging moves an item, not the surface under the cursor.
+// Sidebar on the left: search (every setting, Find.qml; arrows and Enter)
+// and the pages by group. Every change is applied live and written to the
+// user settings.
+// The last change of look can be undone for a few seconds (Settings.track).
 // Close: the × button, Escape, or `settings close`. Clicking elsewhere keeps
 // it open (to watch a change apply).
 PanelWindow {
@@ -19,21 +25,42 @@ PanelWindow {
 
     // Screen chosen at opening (not following focus afterwards).
     screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
-    implicitWidth: Math.min(980, (screen?.width ?? 1200) - 64)
-    implicitHeight: Math.min(720, (screen?.height ?? 900) - 96)
     color: "transparent"
-    exclusionMode: ExclusionMode.Ignore
+    // Clear of the bar and frame: they show what changes.
+    exclusionMode: ExclusionMode.Normal
+    anchors.left: true
+    anchors.right: true
+    anchors.top: true
+    anchors.bottom: true
+    // Everything while dragging: the pointer may outrun the panel.
+    mask: Region {
+        item: dragArea.pressed ? everything : frame
+    }
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.namespace: "lc-settings"
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
 
     Component.onCompleted: screen = screen // freeze the binding
 
+    Item {
+        id: everything
+        anchors.fill: parent
+    }
+
     Rectangle {
         id: frame
 
+        readonly property real roomX: Math.max(0, parent.width - width)
+        readonly property real roomY: Math.max(0, parent.height - height)
+        // Being dragged: { x, y } in px, else null.
+        property var held: null
+
+        width: Math.min(960, parent.width - 32)
+        height: Math.min(960, parent.height - 32)
+        x: Math.round(held ? held.x : roomX * Settings.position.x)
+        y: Math.round(held ? held.y : roomY * Settings.position.y)
+
         // Entrance: scale 0.98 → 1 and fade.
-        anchors.fill: parent
         opacity: 0
         scale: Motion.reduced ? 1 : 0.98
         Component.onCompleted: frameEnter.start()
@@ -60,18 +87,43 @@ PanelWindow {
         border.color: win.theme.color.line
         clip: true
 
-        Keys.onEscapePressed: Settings.opened = false
-        focus: true
+        // Escape: the search first, then the window.
+        Keys.onEscapePressed: Settings.query ? Settings.query = "" : Settings.opened = false
+        Keys.onPressed: event => {
+            if (event.key === Qt.Key_Z && event.modifiers === Qt.ControlModifier && Settings.undoable) {
+                Settings.undo();
+                event.accepted = true;
+            } else if (event.key === Qt.Key_F && event.modifiers === Qt.ControlModifier) {
+                searchField.takeFocus();
+                event.accepted = true;
+            }
+        }
 
         Rectangle {
             id: sidebar
 
             readonly property string query: Settings.query
-            readonly property var results: {
-                const q = Search.normalize(query.trim());
-                if (!q)
-                    return [];
-                return Index.entries.filter(e => Search.normalize(I18n.tr(e.key)).includes(q) || (e.hint && Search.normalize(I18n.tr(e.hint)).includes(q))).slice(0, 12);
+            readonly property var results: Find.results(query, 12)
+            // The result Enter opens.
+            property int cursor: 0
+            onQueryChanged: cursor = 0
+
+            // Titles and pages in one list.
+            readonly property var rows: query.trim() ? results : Settings.groups.reduce((all, g) => all.concat([{ group: g.id }], g.pages), [])
+
+            // Arrows: through the results, else through the pages.
+            function step(by: int): void {
+                if (query.trim()) {
+                    cursor = Math.max(0, Math.min(results.length - 1, cursor + by));
+                    return;
+                }
+                const at = Settings.pages.indexOf(Settings.page) + by;
+                Settings.page = Settings.pages[Math.max(0, Math.min(Settings.pages.length - 1, at))];
+            }
+
+            function see(item: Item): void {
+                const y = item.mapToItem(navList, 0, 0).y;
+                navFlick.contentY = Math.max(0, Math.min(Math.max(y + item.height - navFlick.height, Math.min(y, navFlick.contentY)), Math.max(0, navFlick.contentHeight - navFlick.height)));
             }
 
             anchors.top: parent.top
@@ -112,21 +164,26 @@ PanelWindow {
                 }
 
                 TextField {
+                    id: searchField
+
+                    Component.onCompleted: takeFocus()
+                    onStepped: by => sidebar.step(by)
                     width: parent.width
                     text: Settings.query
                     placeholder: I18n.tr("settings.search")
                     onEdited: text => Settings.query = text
                     onCommitted: text => {
                         Settings.query = text;
-                        if (sidebar.results.length)
-                            Settings.show(sidebar.results[0].page, sidebar.results[0].key);
+                        const found = sidebar.results[sidebar.cursor];
+                        if (found)
+                            Settings.show(found.page, found.key);
                     }
                 }
 
             }
 
             // Search results (the query is set) or the pages, scrolling
-            // when they don't fit; filets between groups of pages.
+            // when they don't fit; a title over each group of pages.
             Flickable {
                 id: navFlick
                 anchors.top: sideHead.bottom
@@ -176,35 +233,42 @@ PanelWindow {
                 }
 
                 Repeater {
-                    model: sidebar.query.trim() ? sidebar.results : Settings.pages
+                    model: sidebar.rows
 
-                    // First page of a group: a filet above it.
                     Item {
                         id: navItem
+
                         required property var modelData
-                        readonly property bool result: typeof modelData === "object"
-                        readonly property bool groupStart: !result && ["notifications", "clipboard", "system"].includes(modelData)
+                        required property int index
+                        readonly property bool title: !!modelData.group
+                        readonly property bool result: !title && typeof modelData === "object"
+                        readonly property string pageId: result ? modelData.page : title ? "" : modelData
+                        readonly property bool current: result ? sidebar.cursor === index : !title && Settings.page === pageId
+
+                        onCurrentChanged: if (current) sidebar.see(navItem)
 
                         width: parent.width
-                        height: navRow.height + (groupStart ? win.theme.space.s * 2 + 1 : 0)
+                        height: title ? groupTitle.implicitHeight + (index > 0 ? win.theme.space.m : win.theme.space.xs) + win.theme.space.xs : navRow.height
 
-                        Rectangle {
-                            visible: navItem.groupStart
+                        ThemedText {
+                            id: groupTitle
+                            visible: navItem.title
+                            label: true
                             x: win.theme.space.s
-                            width: parent.width - win.theme.space.s * 2
-                            height: 1
-                            y: win.theme.space.s
-                            color: win.theme.color.line
+                            anchors.bottom: parent.bottom
+                            anchors.bottomMargin: win.theme.space.xs
+                            text: navItem.title ? I18n.tr(`settings.group.${navItem.modelData.group}`) : ""
+                            color: win.theme.color.soft
                         }
 
                         NavRow {
                             id: navRow
-                            y: navItem.groupStart ? win.theme.space.s * 2 + 1 : 0
-                            icon: navItem.result ? Settings.icons[navItem.modelData.page] : Settings.icons[navItem.modelData]
-                            title: navItem.result ? I18n.tr(navItem.modelData.key) : I18n.tr(`settings.page.${navItem.modelData}`)
-                            subtitle: navItem.result ? I18n.tr(`settings.page.${navItem.modelData.page}`) : ""
-                            selected: !navItem.result && Settings.page === navItem.modelData
-                            onClicked: navItem.result ? Settings.show(navItem.modelData.page, navItem.modelData.key) : Settings.page = navItem.modelData
+                            visible: !navItem.title
+                            icon: Settings.icons[navItem.pageId] ?? ""
+                            title: navItem.title ? "" : navItem.result ? I18n.tr(navItem.modelData.key, { theme: "" }).trim() : I18n.tr(`settings.page.${navItem.pageId}`)
+                            subtitle: navItem.result ? I18n.tr(`settings.page.${navItem.pageId}`) : ""
+                            selected: navItem.current
+                            onClicked: navItem.result ? Settings.show(navItem.pageId, navItem.modelData.key) : Settings.page = navItem.pageId
                         }
                     }
                 }
@@ -321,28 +385,108 @@ PanelWindow {
             radius: win.theme.radius.panel
         }
 
-        // Close.
-        Rectangle {
+        // The header moves the window.
+        MouseArea {
+            id: dragArea
+
+            property point grabbed
+
+            function at(mouse: var): point {
+                return mapToItem(everything, mouse.x, mouse.y);
+            }
+
+            width: parent.width
+            height: win.theme.space.s * 2 + 28
+            cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+            onPressed: mouse => {
+                const p = at(mouse);
+                grabbed = Qt.point(p.x - frame.x, p.y - frame.y);
+            }
+            onPositionChanged: mouse => {
+                const p = at(mouse);
+                const x = p.x - grabbed.x, y = p.y - grabbed.y;
+                // A few px of play: a click doesn't move it.
+                if (!frame.held && Math.abs(x - frame.x) + Math.abs(y - frame.y) < 5)
+                    return;
+                frame.held = {
+                    x: Math.max(0, Math.min(frame.roomX, x)),
+                    y: Math.max(0, Math.min(frame.roomY, y))
+                };
+            }
+            onReleased: {
+                if (!frame.held)
+                    return;
+                Config.set("settings", {
+                    position: {
+                        x: frame.roomX > 0 ? frame.held.x / frame.roomX : 0.5,
+                        y: frame.roomY > 0 ? frame.held.y / frame.roomY : 0.5
+                    }
+                });
+                frame.held = null;
+            }
+            onCanceled: frame.held = null
+            onDoubleClicked: Config.set("settings", undefined)
+        }
+
+        HeadButton {
             anchors.top: parent.top
             anchors.right: parent.right
             anchors.margins: win.theme.space.s
-            width: 32
-            height: 32
-            radius: 16
-            color: closeArea.containsMouse ? win.theme.color.surface3 : "transparent"
+            icon: "close"
+            name: I18n.tr("settings.close")
+            onClicked: Settings.opened = false
+        }
 
-            Icon {
-                anchors.centerIn: parent
-                name: "close"
-                size: 20
+        // The last change, to take back.
+        Rectangle {
+            id: undoBar
+
+            readonly property bool shown: !!Settings.undoable
+            property string text: ""
+
+            Connections {
+                target: Settings
+                // Kept while it fades out.
+                function onUndoableChanged(): void {
+                    if (Settings.undoable)
+                        undoBar.text = Settings.undoable.text;
+                }
             }
 
-            MouseArea {
-                id: closeArea
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: Settings.opened = false
+            x: sidebar.width + (parent.width - sidebar.width - width) / 2
+            y: parent.height - height - win.theme.space.l
+            width: undoRow.implicitWidth + win.theme.space.m + win.theme.space.xs
+            height: undoButton.implicitHeight + win.theme.space.xs * 2
+            radius: Math.min(win.theme.radius.control + win.theme.space.xs, height / 2)
+            color: win.theme.color.surface3
+            border.width: 1
+            border.color: win.theme.color.line
+            opacity: shown ? 1 : 0
+            visible: opacity > 0
+
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: Motion.ms(win.theme, "fast", "")
+                }
+            }
+
+            Row {
+                id: undoRow
+                x: win.theme.space.m
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: win.theme.space.m
+
+                ThemedText {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: undoBar.text
+                }
+
+                Button {
+                    id: undoButton
+                    icon: "undo"
+                    text: I18n.tr("settings.undo")
+                    onClicked: Settings.undo()
+                }
             }
         }
     }
@@ -370,7 +514,7 @@ PanelWindow {
         signal clicked
 
         width: parent?.width ?? 0
-        height: Math.max(win.theme.hit + 8, subtitle ? 48 : 38)
+        height: Math.max(win.theme.hit + 8, subtitle ? 48 : 36)
         radius: win.theme.radius.control
         color: selected ? Qt.alpha(win.theme.color.accent, 0.16) : rowArea.containsMouse ? win.theme.color.surface2 : "transparent"
 

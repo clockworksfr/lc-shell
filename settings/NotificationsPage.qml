@@ -2,14 +2,17 @@ import QtQuick
 import Quickshell
 import qs.components
 import qs.i18n
+import qs.lock
 import qs.services
 import qs.theme
 
-// Where notifications pop up (picked on a screen diagram), do not disturb.
+// Where notifications pop up (picked on a screen diagram), do not disturb
+// and its daily schedule, caffeine (idle actions held).
 Column {
     id: root
 
     readonly property var theme: QsWindow.window?.theme ?? Themes.fallback
+    readonly property var schedule: Config.get("notifications.dndSchedule") ?? {}
     readonly property string position: Config.get("notifications.position") ?? "top-right"
 
     spacing: theme.space.s
@@ -74,14 +77,65 @@ Column {
                 }
             }
         }
+    }
+
+    Section {
+        title: I18n.tr("ctx.dnd")
 
         Field {
-            label: I18n.tr("notif.dnd")
-            hint: I18n.tr("settings.dndHint")
+            label: I18n.tr("ctx.dnd")
+            hint: NotificationCenter.dnd && NotificationCenter.dndUntil > 0 ? I18n.tr("modes.until", { time: I18n.locale.toString(new Date(NotificationCenter.dndUntil), "HH:mm") }) : I18n.tr("settings.dndHint")
             Switch {
                 width: 60
                 checked: NotificationCenter.dnd
                 onToggled: NotificationCenter.setDnd(!checked)
+            }
+        }
+
+        Field {
+            label: I18n.tr("modesset.schedule")
+            hint: I18n.tr("modesset.scheduleHint")
+            Switch {
+                width: 60
+                checked: root.schedule.enabled ?? false
+                onToggled: Config.set("notifications.dndSchedule", Object.assign({ from: "22:00", to: "08:00" }, root.schedule, { enabled: !checked }))
+            }
+        }
+
+        TimeField {
+            visible: root.schedule.enabled ?? false
+            label: I18n.tr("modesset.from")
+            value: root.schedule.from ?? "22:00"
+            onPicked: value => Config.set("notifications.dndSchedule", Object.assign({}, root.schedule, { from: value }))
+        }
+
+        TimeField {
+            visible: root.schedule.enabled ?? false
+            label: I18n.tr("modesset.to")
+            value: root.schedule.to ?? "08:00"
+            onPicked: value => Config.set("notifications.dndSchedule", Object.assign({}, root.schedule, { to: value }))
+        }
+    }
+
+    Section {
+        title: I18n.tr("toggles.caffeine")
+
+        Field {
+            label: I18n.tr("toggles.caffeine")
+            hint: I18n.tr("modesset.caffeineHint")
+            Switch {
+                width: 60
+                checked: Idle.caffeine
+                onToggled: Idle.setCaffeine(!checked, 0)
+            }
+        }
+
+        Field {
+            label: I18n.tr("modesset.duration")
+            Choice {
+                model: [{ value: 30, label: I18n.tr("modes.min", { n: 30 }) }, { value: 60, label: I18n.tr("modes.hours", { n: 1 }) }, { value: 120, label: I18n.tr("modes.hours", { n: 2 }) }, { value: 0, label: I18n.tr("modes.always") }]
+                value: Idle.caffeine && Idle.caffeineUntil > 0 ? Idle.caffeineMinutes : 0
+                onPicked: value => Idle.setCaffeine(true, value)
             }
         }
     }

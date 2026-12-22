@@ -33,7 +33,11 @@ Column {
                 const current = Config.profileFor(modelData).bar;
                 const next = Object.assign({}, current && typeof current === "object" ? current : {});
                 next[key] = value;
-                Config.setScreen(modelData, "bar", next);
+                change("bar", next);
+            }
+
+            function change(key: string, value: var): void {
+                Settings.track(["screens"], I18n.tr("settings.undoScreen", { screen: modelData.model || modelData.name }), () => Config.setScreen(modelData, key, value));
             }
 
             width: root.width
@@ -51,8 +55,17 @@ Column {
                 spacing: root.theme.space.s
 
                 ThemedText {
-                    text: `${card.modelData.name} · ${card.modelData.model || "?"} · ${card.modelData.width}×${card.modelData.height}`
+                    width: parent.width
+                    elide: Text.ElideRight
+                    text: card.modelData.model || card.modelData.name
+                    font.pixelSize: root.theme.font.sizeL
                     font.weight: Font.DemiBold
+                }
+
+                ThemedText {
+                    text: `${card.modelData.width} × ${card.modelData.height} · ${card.modelData.name}`
+                    color: root.theme.color.soft
+                    font.pixelSize: root.theme.font.sizeS
                 }
 
                 Field {
@@ -61,7 +74,7 @@ Column {
                     Choice {
                         model: [{ value: "default", label: I18n.tr("settings.bar.default") }, { value: "custom", label: I18n.tr("settings.bar.custom") }, { value: "none", label: I18n.tr("settings.bar.none") }]
                         value: card.barKind
-                        onPicked: value => Config.setScreen(card.modelData, "bar", value === "default" ? undefined : value === "none" ? false : (card.barKind === "custom" ? card.ownBar : {}))
+                        onPicked: value => card.change("bar", value === "default" ? undefined : value === "none" ? false : (card.barKind === "custom" ? card.ownBar : {}))
                     }
                 }
 
@@ -70,7 +83,16 @@ Column {
                     Choice {
                         model: [{ value: "", label: I18n.tr("settings.themeDefault") }, ...Object.keys(Themes.definitions).map(id => ({ value: id, label: I18n.tr(`theme.${id}`) }))]
                         value: card.profile.theme ?? ""
-                        onPicked: value => Config.setScreen(card.modelData, "theme", value || undefined)
+                        onPicked: value => card.change("theme", value || undefined)
+                    }
+                }
+
+                Field {
+                    label: I18n.tr("settings.variant")
+                    Choice {
+                        model: [{ value: "", label: I18n.tr("settings.themeDefault") }, ...["dark", "light"].map(v => ({ value: v, label: I18n.tr(`settings.variant.${v}`) }))]
+                        value: card.profile.variant ?? ""
+                        onPicked: value => card.change("variant", value || undefined)
                     }
                 }
 
