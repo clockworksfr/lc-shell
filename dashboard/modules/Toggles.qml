@@ -53,6 +53,8 @@ ModuleBase {
     // Counted on the source, not on `tiles` (its labels depend on the
     // columns, which depend on this).
     readonly property int total: QuickToggles.tiles.length
+    // Slots to lay out: compact cells without sliders always have More.
+    readonly property int slots: compact && !sideSliders && !full ? total + 1 : total
     readonly property int levels: large ? 3 : 2
     // Poster: the audio devices' column.
     // Big cells: tiles on top (60 %, poster 50 %), then a
@@ -72,7 +74,7 @@ ModuleBase {
     readonly property int colsFit: Math.max(1, Math.floor((tilesWidth + gap) / ((bare ? 72 : look === "matrix" ? 120 : 140) + gap)))
     readonly property int cols: large && !full ? 4
         : shape === "tiny" || shape === "narrow" ? 1
-        : compact ? Math.max(1, Math.min(colsFit, Math.ceil(total / rowsFit)))
+        : compact ? Math.max(1, Math.min(colsFit, Math.ceil(slots / rowsFit)))
         : shape === "tall" ? 2
         : cw / 3 >= 160 ? 3 : 2
     // Rows never under the touch target size (72 px on the modules screen).
@@ -93,12 +95,13 @@ ModuleBase {
         : sliders && !sideSliders ? ch - sliderBlock : ch
     readonly property int rows: shape === "tiny" ? 1
         : full ? Math.ceil(total / cols)
-        : compact ? Math.max(1, Math.min(rowsFit, Math.ceil(total / cols)))
+        : compact ? Math.max(1, Math.min(rowsFit, Math.ceil(slots / cols)))
         : Math.max(1, Math.min(Math.ceil(total / cols), Math.floor((tilesHeight + gap) / (minRow + gap))))
     readonly property int capacity: shape === "tiny" ? 1 : cols * rows
-    // Everything in view, or the first tiles and More in the last slot.
+    // Everything in view, or the tiles and More after them; More takes a
+    // tile's slot only when none is free.
     readonly property bool complete: full || (capacity >= total && sliders)
-    readonly property var shown: complete ? tiles : [...tiles.slice(0, Math.max(0, Math.min(total, capacity) - 1)), more]
+    readonly property var shown: complete ? tiles : [...tiles.slice(0, Math.max(0, capacity - 1)), more]
 
     Grid {
         id: grid
