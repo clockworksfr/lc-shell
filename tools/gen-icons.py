@@ -9,7 +9,11 @@ with an installed Material Symbols:
     assets/fonts/symbols/lcSymbols-Filled.ttf    family "lc Symbols Filled"
     assets/fonts/symbols/icons.json              { name: codepoint }
 
-Needs fontTools. Usage:
+At FILL 1 some icons keep contours lying exactly on each other (the sun of
+partly_cloudy_day): Qt's text renderer shows the seam as holes, so contours
+are merged.
+
+Needs fontTools and skia-pathops. Usage:
     gen-icons.py "MaterialSymbolsRounded[FILL,GRAD,opsz,wght].ttf" [codepoints]
 Codepoints are read from the font's glyph names; the optional codepoints
 file (github.com/google/material-design-icons, variablefont/) only fills
@@ -20,7 +24,9 @@ import json
 import os
 import sys
 
+import pathops
 from fontTools import subset
+from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
 from fontTools.varLib import instancer
 
@@ -43,6 +49,21 @@ def rename(font, family):
             record.string = family.replace(" ", "")
         elif record.nameID == 17:
             record.string = "Regular"
+
+
+def merge_contours(font):
+    """Merge each glyph's overlapping contours into one clean outline."""
+    glyphs = font.getGlyphSet()
+    merged = {}
+    for name in font.getGlyphOrder():
+        path = pathops.Path()
+        glyphs[name].draw(path.getPen(glyphSet=glyphs))
+        path.simplify(fix_winding=True, clockwise=True)
+        pen = TTGlyphPen(None)
+        path.draw(pen)
+        merged[name] = pen.glyph()
+    for name, glyph in merged.items():
+        font["glyf"][name] = glyph
 
 
 def main():
@@ -74,6 +95,8 @@ def main():
         subsetter = subset.Subsetter(options)
         subsetter.populate(unicodes=codepoints)
         subsetter.subset(font)
+        if fill:
+            merge_contours(font)
         rename(font, family)
         font.save(os.path.join(OUT, file))
 
