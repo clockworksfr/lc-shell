@@ -245,6 +245,7 @@ Configure it in Settings › Lock, or in the `lock` and `idle` sections of `sett
 - **Other triggers:** `loginctl lock-session`, idle, and before suspend (`lock.beforeSleep`, using a `systemd-inhibit` delay lock).
 - **Idle**, in seconds (0 means never):
   - `lock` 900, `screenOff` 930, `lockedScreenOff` 30, `suspend` 1800;
+  - screens turn off `lockedScreenOff` after the lock; `screenOff` is only used when `lock` is 0;
   - `inhibitWhenAudio` keeps the session awake while an MPRIS player is playing;
   - `inhibitWhenCharging` does the same on AC power;
   - idle inhibitors from apps and Hyprland are respected;

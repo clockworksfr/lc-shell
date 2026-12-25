@@ -13,6 +13,8 @@ import qs.services
 //   "idle": { "enabled": true, "lock": 900, "screenOff": 930,
 //             "lockedScreenOff": 30, "suspend": 1800,
 //             "inhibitWhenAudio": true, "inhibitWhenCharging": false }
+// screenOff only counts when lock is 0: otherwise the session locks first,
+// then lockedScreenOff turns the screens off.
 // inhibitWhenAudio: nothing happens while a player plays (MPRIS);
 // inhibitWhenCharging: nor while the battery charges (or on AC power).
 Singleton {
@@ -106,7 +108,7 @@ Singleton {
     }
 
     IdleMonitor {
-        enabled: root.active && root.screenOffAfter > 0
+        enabled: root.active && root.lockAfter <= 0 && root.screenOffAfter > 0
         timeout: Math.max(1, root.screenOffAfter)
         respectInhibitors: true
         onIsIdleChanged: root.screens(!isIdle)

@@ -179,7 +179,9 @@ Column {
         }
 
         Field {
+            // Without an idle lock only: else the row below follows the lock.
             label: I18n.tr("settings.idleScreenOff")
+            visible: Idle.lockAfter <= 0
             Choice {
                 model: root.delays([600, 930, 1800, 3600, 0], Idle.screenOffAfter)
                 value: Idle.screenOffAfter
