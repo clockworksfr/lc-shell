@@ -27,7 +27,7 @@ Theme defaults, overridable in the bar config of `modes.normal` or of a screen p
 | `position` | `top` · `bottom` · `left` · `right` | `top` |
 | `style` | `full` (one band) · `islands` (one background per group) | `full` |
 | `floating` | detached from the screen edges by `margin` | `false` |
-| `margin` | px | 0 |
+| `margin` | px, used when floating (and between islands) | 8 |
 | `radius` | px | 0 |
 | `opacity` | background opacity, 0–1 (content stays opaque) | 1 |
 | `border` | px, colour `line` | 0 |
@@ -270,7 +270,7 @@ Ink is the default accent, and `signal` touches (today, the active workspace, pl
 - **Dots**: data is drawn in dots (gauges, rings, curves, rain); text only from 18 px up (`ModuleBase.dotFont`), smaller text and secondary lines take Space Grotesk. A load above 90 % turns red.
 - **Workspaces**: the active pill slides from one to the next, in the bar and in the module.
 - **Shapes**: pill-shaped controls (radius 999); tiles, panels and cards radius 28; 1 px outlines; drawer fillet 12.
-- **Bar**: full and docked, height 40 (vertical 56), opaque, no border, spacing 22, screen corners 32. **Frame on** by default (thickness 10, inner radius 24, no outline).
+- **Bar**: full and docked (radius 20 when floating or in islands), height 40 (vertical 56), opaque, no border, spacing 22, screen corners 32. **Frame on** by default (thickness 10, inner radius 24, no outline).
 - **Components**:
   - small labels in uppercase;
   - statuses as micro stacks, a small soft label over the value (“VOL / 64”), with no icons;
@@ -310,7 +310,11 @@ Per-theme defaults:
   - Fill colour: `caseFlat` (Façade), the bar's `caseColor` (Modulaire), otherwise `surface`.
   - Outline colour: `caseEdge` where the theme has one, otherwise `line`.
 - **Reservation**: the bar reserves its own side. Each other side with a thickness above 0 gets an invisible `FrameEdge` surface with `exclusiveZone` = its thickness.
-- **Bar in a frame**: docked, no islands, no floating, full length. Façade keeps its case gradient on the bar side, and Modulaire keeps its rails on the bar side only.
+- **Bar in a frame**: docked, never floating.
+  - Full length and `full`: the bar is one thick side.
+  - With a `length`, or `islands`, that side is as thin as the others, with rounded notches under the bar or under each island (`Bar.notches`, drawn by `FrameWindow`). Windows still stop below the notches.
+  - A notch stretches to carry a drawer wider than itself.
+  - Façade keeps its case gradient on the bar side, and Modulaire keeps its rails on the bar side only.
 - **Concentric corners**: set `innerRadius` to about Hyprland's `rounding` + `gaps_out` (e.g. 10 + 8 = 18) so window corners follow the frame.
 - **Screen corners**: the theme's `screenCorners` when above 0. Otherwise, with a frame, min(`innerRadius` + thickness, 32).
 - **Fullscreen**: the frame and its reservations are removed while a fullscreen window is shown on that screen. A maximised window keeps them.

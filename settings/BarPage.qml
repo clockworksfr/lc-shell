@@ -25,6 +25,7 @@ Column {
         return bar && typeof bar === "object" ? bar : {};
     }
     readonly property var look: Themes.barLook(barTheme, targetScreen ? (Config.forScreen(targetScreen).bar ?? modeBar) : modeBar)
+    readonly property bool framed: typeof look.frame === "object" ? !!look.frame?.enabled : !!look.frame
     // What the settings change for this theme (the position is common to
     // every theme).
     readonly property var lookKeys: ["style", "floating", "opacity", "length", "frame"]
@@ -121,6 +122,17 @@ Column {
             }
         }
 
+        // First: a framed bar never floats.
+        Field {
+            label: I18n.tr("settings.frame")
+            hint: I18n.tr("settings.frameHint")
+            Switch {
+                width: 60
+                checked: root.framed
+                onToggled: root.setLook("frame", !checked)
+            }
+        }
+
         Field {
             label: I18n.tr("settings.barStyle")
             Choice {
@@ -131,6 +143,7 @@ Column {
         }
 
         Field {
+            visible: !root.framed
             label: I18n.tr("settings.barFloating")
             Switch {
                 width: 60
@@ -140,6 +153,8 @@ Column {
         }
 
         Field {
+            // A metal case (Façade) is always opaque.
+            visible: !root.barTheme.color.caseTop
             label: I18n.tr("settings.barOpacity")
             hint: I18n.percent(root.look.opacity ?? 1)
             Slider {
@@ -168,16 +183,6 @@ Column {
                 model: ["top", "bottom", "left", "right"].map(v => ({ value: v, label: I18n.tr(`settings.edge.${v}`) }))
                 value: root.look.position ?? "top"
                 onPicked: value => root.setLook("position", value)
-            }
-        }
-
-        Field {
-            label: I18n.tr("settings.frame")
-            hint: I18n.tr("settings.frameHint")
-            Switch {
-                width: 60
-                checked: typeof root.look.frame === "object" ? !!root.look.frame.enabled : !!root.look.frame
-                onToggled: root.setLook("frame", !checked)
             }
         }
     }

@@ -26,7 +26,31 @@ Item {
     readonly property var groups: BarEditor.groups(entries)
     readonly property bool empty: groups.every(g => g.length === 0)
     // Gap between islands (or between groups of a full bar).
-    readonly property int groupGap: islands ? look.margin || theme.space.s : look.spacing * 2
+    // In a frame, room for both notches' ends and some wallpaper.
+    readonly property int groupGap: islands ? (host.framed ? 2 * (host.flare + host.notchRadius) + 24 : look.margin || theme.space.s) : look.spacing * 2
+    readonly property real endRadius: host.framed ? host.notchRadius : look.radius
+    // Notches of the frame under this zone's islands (see Bar.notches). At
+    // the bar's ends, they reach the screen's edge.
+    readonly property var notches: {
+        const out = [];
+        if (!islands || !host.framed || !visible)
+            return out;
+        const at = host.frameShift + (vertical ? y : x);
+        for (let i = 0; i < islandsList.count; i++) {
+            const g = islandsList.itemAt(i);
+            if (!g?.visible)
+                continue;
+            const start = at + (vertical ? row.y + g.y : row.x + g.x);
+            out.push({ start: start - host.flare - g.growStart, end: start + g.length + host.flare + g.growEnd });
+        }
+        if (out.length && host.frameLength === 0) {
+            if (name === "left")
+                out[0].start = 0;
+            if (name === "right")
+                out[out.length - 1].end = host.edgeLength;
+        }
+        return out;
+    }
     // Modulaire: each group on an aluminium plate: 74 %
     // of the bar thick, 19 px padding at its ends, radius 6 (4 if the bar
     // is rounded).
@@ -64,6 +88,7 @@ Item {
         verticalItemAlignment: Grid.AlignVCenter
 
         Repeater {
+            id: islandsList
             model: zone.groups
 
             Item {
@@ -90,8 +115,8 @@ Item {
                     return zone.vertical ? p.y : p.x;
                 }
                 readonly property real length: zone.vertical ? group.height : group.width
-                property real growStart: carries && !span.squareLow ? Math.max(0, startOnBar - (span.start - zone.look.radius)) : 0
-                property real growEnd: carries && !span.squareHigh ? Math.max(0, (span.end + zone.look.radius) - (startOnBar + length)) : 0
+                property real growStart: carries && !span.squareLow ? Math.max(0, startOnBar - zone.host.flare - (span.start - zone.endRadius)) : 0
+                property real growEnd: carries && !span.squareHigh ? Math.max(0, (span.end + zone.endRadius) - (startOnBar + length + zone.host.flare)) : 0
                 // Corners on the drawer's side turn square where the drawer
                 // continues the island's end (case B).
                 readonly property bool squareLow: carries && !!span.squareLow
@@ -113,20 +138,23 @@ Item {
 
                 Rectangle {
                     anchors.fill: parent
-                    anchors.leftMargin: zone.vertical ? 0 : -group.growStart
-                    anchors.rightMargin: zone.vertical ? 0 : -group.growEnd
-                    anchors.topMargin: zone.vertical ? -group.growStart : 0
-                    anchors.bottomMargin: zone.vertical ? -group.growEnd : 0
-                    visible: zone.islands
-                    radius: zone.look.radius
-                    topLeftRadius: (group.edge === "bottom" && group.squareLow) || (group.edge === "right" && group.squareLow) ? 0 : radius
-                    topRightRadius: (group.edge === "bottom" && group.squareHigh) || (group.edge === "left" && group.squareLow) ? 0 : radius
-                    bottomLeftRadius: (group.edge === "top" && group.squareLow) || (group.edge === "right" && group.squareHigh) ? 0 : radius
-                    bottomRightRadius: (group.edge === "top" && group.squareHigh) || (group.edge === "left" && group.squareHigh) ? 0 : radius
+                    anchors.leftMargin: zone.vertical ? 0 : -group.growStart - zone.host.flare
+                    anchors.rightMargin: zone.vertical ? 0 : -group.growEnd - zone.host.flare
+                    anchors.topMargin: zone.vertical ? -group.growStart - zone.host.flare : 0
+                    anchors.bottomMargin: zone.vertical ? -group.growEnd - zone.host.flare : 0
+                    // In a frame, FrameWindow draws the notch; only a case
+                    // with its own metal goes on top of it.
+                    readonly property bool framed: zone.host.framed
+                    visible: zone.islands && (!framed || !!zone.theme.color.caseTop || !!zone.look.rails)
+                    radius: zone.endRadius
+                    topLeftRadius: (framed && (group.edge === "top" || group.edge === "left")) || (group.edge === "bottom" && group.squareLow) || (group.edge === "right" && group.squareLow) ? 0 : radius
+                    topRightRadius: (framed && (group.edge === "top" || group.edge === "right")) || (group.edge === "bottom" && group.squareHigh) || (group.edge === "left" && group.squareLow) ? 0 : radius
+                    bottomLeftRadius: (framed && (group.edge === "bottom" || group.edge === "left")) || (group.edge === "top" && group.squareLow) || (group.edge === "right" && group.squareHigh) ? 0 : radius
+                    bottomRightRadius: (framed && (group.edge === "bottom" || group.edge === "right")) || (group.edge === "top" && group.squareHigh) || (group.edge === "left" && group.squareHigh) ? 0 : radius
                     color: Qt.alpha(zone.look.caseColor || zone.theme.color.surface, zone.look.opacity)
                     // Façade: each island its own metal case.
                     gradient: zone.theme.color.caseTop ? islandCase : null
-                    border.width: zone.look.border
+                    border.width: framed ? 0 : zone.look.border
                     border.color: zone.theme.color.caseEdge ?? (zone.look.caseColor ? "black" : zone.theme.color.line)
 
                     Gradient {
@@ -147,7 +175,9 @@ Item {
                     }
                     clip: !!zone.look.rails && radius > 0
 
-                    Glass {}
+                    Glass {
+                        visible: theme.style.glass === true && !parent.framed
+                    }
 
                     BarRails {
                         visible: !!zone.look.rails

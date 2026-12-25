@@ -127,7 +127,7 @@ Singleton {
                 plates: true,
                 style: "full",
                 floating: false,
-                margin: 0,
+                margin: 8,
                 radius: 0,
                 opacity: 1,
                 border: 0,

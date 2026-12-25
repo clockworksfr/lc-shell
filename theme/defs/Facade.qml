@@ -160,7 +160,7 @@ Singleton {
                 plates: true,
                 style: "full",
                 floating: false,
-                margin: 0,
+                margin: 8,
                 radius: 6,
                 opacity: 1,
                 border: 2,

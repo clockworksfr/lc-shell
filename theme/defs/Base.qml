@@ -130,7 +130,7 @@ Singleton {
                 style: "full",
                 // Detached from the screen edges by `margin`.
                 floating: false,
-                margin: 0,
+                margin: 8,
                 radius: 0,
                 // Background opacity (content stays opaque).
                 opacity: 1,

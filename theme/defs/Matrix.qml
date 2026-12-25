@@ -88,8 +88,9 @@ Singleton {
                 verticalWidth: 56,
                 style: "full",
                 floating: false,
-                margin: 0,
-                radius: 0,
+                // Floating or in islands only.
+                margin: 8,
+                radius: 20,
                 opacity: 1,
                 border: 0,
                 // Micro-label stacks are narrow: generous room between them.

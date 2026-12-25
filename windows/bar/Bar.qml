@@ -23,15 +23,23 @@ PanelWindow {
 
     property var config: ({})
     property var theme: Themes.fallback
-    // Part of a frame (FrameWindow draws the background): docked, no
-    // islands, no own background.
+    // Part of a frame (FrameWindow draws the background): docked, no own
+    // background. A length or islands make the bar's side of the frame as
+    // thin as the others, with thick notches under the widgets (`notches`).
     property bool framed: false
+    // Thickness of the frame beside the notches.
+    property int frameSide: 0
+    // Thickness of the frame's side at the bar's start (left or top).
+    property int frameStart: 0
+    // The compositor fits the bar between the frame's other sides: where it
+    // starts along the edge, from its real length.
+    readonly property real frameShift: framed && (vertical ? height : width) < edgeLength ? frameStart : 0
 
     readonly property var look: Themes.barLook(theme, config)
     // "top" | "bottom" | "left" | "right"; read by popups to open inward.
     readonly property string edge: ["top", "bottom", "left", "right"].includes(look.position) ? look.position : "top"
     readonly property bool vertical: edge === "left" || edge === "right"
-    readonly property bool islands: look.style === "islands" && !framed
+    readonly property bool islands: look.style === "islands"
     readonly property int thickness: vertical ? look.verticalWidth : look.height
     readonly property int gap: look.floating && !framed ? look.margin : 0
     // Space taken from the screen edge (what popups must clear).
@@ -40,7 +48,39 @@ PanelWindow {
     // `length`: px, or a share of the edge when under 1 (0.62: a centered
     // front panel, Facade / Modulaire).
     readonly property real edgeLength: vertical ? (screen?.height ?? 0) : (screen?.width ?? 0)
-    readonly property int fixedLength: framed ? 0 : Math.max(0, Math.min((look.length ?? 0) > 0 && (look.length ?? 0) < 1 ? Math.round(edgeLength * look.length) : (look.length ?? 0), edgeLength - 2 * Math.max(gap, 8)))
+    readonly property int fixedLength: framed ? 0 : wantedLength
+    readonly property int wantedLength: Math.max(0, Math.min((look.length ?? 0) > 0 && (look.length ?? 0) < 1 ? Math.round(edgeLength * look.length) : (look.length ?? 0), edgeLength - 2 * Math.max(gap, 8)))
+
+    // In a frame, the window stays full length and its content is centered
+    // on `frameLength` (0 = whole edge, also when only a sliver of thin
+    // side would be left).
+    readonly property int frameLength: framed && wantedLength > 0 && wantedLength < edgeLength - 160 ? wantedLength : 0
+    readonly property real inset: frameLength > 0 ? (edgeLength - frameLength) / 2 - frameShift : 0
+    // A notch's rounding, and what it adds around an island's content.
+    readonly property real notchRadius: framed ? Math.max(0, (thickness - frameSide) / 2) : 0
+    readonly property real flare: framed && islands ? 10 : 0
+    // The single notch of a fixed length; it stretches to carry a drawer
+    // wider than itself.
+    readonly property bool singleNotch: frameLength > 0 && !islands
+    property real notchStart: drawerSpan ? Math.min(inset, drawerSpan.start - notchRadius) : inset
+    property real notchEnd: drawerSpan ? Math.max(inset + frameLength, drawerSpan.end + notchRadius) : inset + frameLength
+    Behavior on notchStart {
+        enabled: !!bar.drawerSpan || bar.notchStart < bar.inset
+        NumberAnimation {
+            duration: Motion.reduced ? 0 : bar.theme.motion.duration
+            easing.type: Easing.OutCubic
+        }
+    }
+    Behavior on notchEnd {
+        enabled: !!bar.drawerSpan || bar.notchEnd > bar.inset + bar.frameLength
+        NumberAnimation {
+            duration: Motion.reduced ? 0 : bar.theme.motion.duration
+            easing.type: Easing.OutCubic
+        }
+    }
+    // Thick parts of the frame's bar side, [{ start, end }] along the
+    // edge, from the screen's corner; null = all of it.
+    readonly property var notches: !framed ? null : islands ? [...startZone.notches, ...centerZone.notches, ...endZone.notches] : singleNotch ? [{ start: frameShift + notchStart, end: frameShift + notchEnd }] : null
 
     // Top-left of the bar window on its screen (popups and IPC need it).
     // Reviews (bar geometry IPC): bar and open card, global coordinates.
@@ -155,18 +195,36 @@ PanelWindow {
         }
     }
 
+    // The thick part of the frame: the whole bar, or its single notch.
+    Item {
+        id: notch
+        readonly property real radius: bar.singleNotch ? bar.notchRadius : 0
+        x: bar.singleNotch && !bar.vertical ? bar.notchStart : 0
+        y: bar.singleNotch && bar.vertical ? bar.notchStart : 0
+        width: bar.singleNotch && !bar.vertical ? bar.notchEnd - bar.notchStart : bar.width
+        height: bar.singleNotch && bar.vertical ? bar.notchEnd - bar.notchStart : bar.height
+    }
+
     // In a frame, the case gradient on the bar's side (Façade).
     Rectangle {
-        visible: bar.framed && bar.metalCase
-        anchors.fill: parent
+        visible: bar.framed && bar.metalCase && !bar.islands
+        x: notch.x
+        y: notch.y
+        width: notch.width
+        height: notch.height
+        topLeftRadius: bar.edge === "bottom" || bar.edge === "right" ? notch.radius : 0
+        topRightRadius: bar.edge === "bottom" || bar.edge === "left" ? notch.radius : 0
+        bottomLeftRadius: bar.edge === "top" || bar.edge === "right" ? notch.radius : 0
+        bottomRightRadius: bar.edge === "top" || bar.edge === "left" ? notch.radius : 0
         gradient: caseGradient
     }
 
     // In a frame, the rails on the bar's side only (the thin
     // sides stay plain case).
     BarRails {
-        visible: bar.framed && !!bar.look.rails
-        anchors.fill: parent
+        visible: bar.framed && !!bar.look.rails && !bar.islands
+        anchors.fill: notch
+        radius: notch.radius
         vertical: bar.vertical
     }
 
@@ -226,14 +284,18 @@ PanelWindow {
         host: bar
     }
 
+    // Room between the bar's ends and its first and last widgets (rounded
+    // ends of a notch take a little more).
+    readonly property real zoneInset: frameLength > 0 ? inset + (islands ? flare : look.padding + notchRadius / 2) : islands ? 0 : look.padding
+
     // Start / center / end zones, along the bar.
     BarZone {
         id: startZone
         host: bar
         name: "left"
         entries: bar.look.start ?? bar.look.top ?? bar.look.left ?? []
-        x: bar.vertical ? 0 : (bar.islands ? 0 : bar.look.padding)
-        y: bar.vertical ? (bar.islands ? 0 : bar.look.padding) : 0
+        x: bar.vertical ? 0 : bar.zoneInset
+        y: bar.vertical ? bar.zoneInset : 0
     }
 
     BarZone {
@@ -250,8 +312,8 @@ PanelWindow {
         host: bar
         name: "right"
         entries: bar.look.end ?? (bar.vertical ? bar.look.bottom : undefined) ?? bar.look.right ?? []
-        x: bar.vertical ? 0 : bar.width - width - (bar.islands ? 0 : bar.look.padding)
-        y: bar.vertical ? bar.height - height - (bar.islands ? 0 : bar.look.padding) : 0
+        x: bar.vertical ? 0 : bar.width - width - bar.zoneInset
+        y: bar.vertical ? bar.height - height - bar.zoneInset : 0
     }
 
     // Open drawer (panel or card), so its island grows to carry it:
@@ -280,7 +342,8 @@ PanelWindow {
         let squareLow = false;
         let squareHigh = false;
         const group = slot.parent?.parent ?? null;
-        if (islands && group) {
+        // (Not in a frame: its notches stretch as needed.)
+        if (islands && group && !framed) {
             const gp = group.mapToItem(contentItem, 0, 0);
             const i0 = vertical ? gp.y : gp.x;
             const i1 = i0 + (vertical ? group.height : group.width);

@@ -71,7 +71,14 @@ Scope {
         }
     }
 
+    // The frame's bar side beside the bar's notches.
+    readonly property int frameBarSide: {
+        const t = frame.thickness;
+        return Math.min(barThickness, typeof t === "object" ? (t[barEdge] ?? 0) : (t ?? 0));
+    }
+
     LazyLoader {
+        id: barLoader
         active: root.normal && !!root.profile.bar && ShellState.barVisible
 
         Bar {
@@ -79,6 +86,8 @@ Scope {
             config: BarEditor.barConfig(root.modelData, root.profile.bar)
             theme: root.theme
             framed: root.framed
+            frameSide: root.frameBarSide
+            frameStart: root.barEdge === "left" || root.barEdge === "right" ? root.frameSides.top : root.frameSides.left
         }
     }
 
@@ -104,6 +113,9 @@ Scope {
                 screen: root.modelData
                 theme: root.theme
                 sides: root.frameSides
+                barEdge: root.barEdge
+                barSide: root.frameBarSide
+                notches: barLoader.item?.notches ?? null
                 innerRadius: root.frame.innerRadius
                 outline: root.frame.outline
                 fillOpacity: root.barLook.opacity
