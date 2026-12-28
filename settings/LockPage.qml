@@ -201,6 +201,7 @@ Column {
 
         Field {
             label: I18n.tr("settings.idleSuspend")
+            hint: Idle.suspendAfter > 0 && Idle.locksBeforeSuspend ? I18n.tr("settings.idleSuspendHint") : ""
             Choice {
                 model: root.delays([900, 1800, 3600, 0], Idle.suspendAfter)
                 value: Idle.suspendAfter

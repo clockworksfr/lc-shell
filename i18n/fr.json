@@ -891,6 +891,7 @@
   "settings.idleLockedScreenOff": "Une fois verrouillé, éteindre les écrans après",
   "settings.idleLockedScreenOffHint": "Sans activité sur l'écran de verrouillage.",
   "settings.idleSuspend": "Mettre en veille après",
+  "settings.idleSuspendHint": "La session se verrouille et les écrans s'éteignent juste avant, quels que soient les délais ci-dessus.",
   "settings.idleAudio": "Pas pendant la lecture audio",
   "settings.idleAudioHint": "Rien ne se passe tant qu'un lecteur joue (musique, vidéo).",
   "settings.idleCharging": "Pas sur secteur",

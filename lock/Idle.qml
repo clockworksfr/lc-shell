@@ -15,6 +15,8 @@ import qs.services
 //             "inhibitWhenAudio": true, "inhibitWhenCharging": false }
 // screenOff only counts when lock is 0: otherwise the session locks first,
 // then lockedScreenOff turns the screens off.
+// suspend: the session locks and the screens go off shortly before, whatever
+// the other delays (see "Suspend, in order").
 // inhibitWhenAudio: nothing happens while a player plays (MPRIS);
 // inhibitWhenCharging: nor while the battery charges (or on AC power).
 Singleton {
@@ -108,7 +110,8 @@ Singleton {
     }
 
     IdleMonitor {
-        enabled: root.active && root.lockAfter <= 0 && root.screenOffAfter > 0
+        id: unlockedDark
+        enabled: root.active && !root.rearming && root.lockAfter <= 0 && root.screenOffAfter > 0
         timeout: Math.max(1, root.screenOffAfter)
         respectInhibitors: true
         onIsIdleChanged: root.screens(!isIdle)
@@ -117,16 +120,89 @@ Singleton {
     // Once locked, screens go off sooner (the lock itself is no reason to
     // keep them lit). Not held by audio: the session is locked.
     IdleMonitor {
-        enabled: root.enabled && Lock.locked && root.lockedScreenOffAfter > 0
+        id: lockedDark
+        enabled: root.enabled && !root.rearming && Lock.locked && root.lockedScreenOffAfter > 0
         timeout: Math.max(1, root.lockedScreenOffAfter)
         respectInhibitors: true
         onIsIdleChanged: root.screens(!isIdle)
     }
 
+    // --- Suspend, in order: lock, screens off, suspend ---
+    // One sequence started `suspendLead` before the delay, not monitors of
+    // their own: equal delays, or a suspend shorter than the lock, would
+    // otherwise suspend with the screens on. Activity, an inhibitor or
+    // caffeine (the monitor is no longer idle) stops it at any step.
+    readonly property int suspendLead: 15
+    // After the lock, so that its frame is shown before the screens go off.
+    readonly property int darkDelay: 5
+    // Never locked if the user wants no lock at all, idle or before sleep.
+    readonly property bool locksBeforeSuspend: lockAfter > 0 || Lock.beforeSleep
+    property bool darkened: false
+
+    function cancelSuspend(): void {
+        darkTimer.stop();
+        suspendTimer.stop();
+        // Screens already off for their own delay stay off (their monitor
+        // turns them on again).
+        if (darkened && !lockedDark.isIdle && !unlockedDark.isIdle)
+            screens(true);
+        darkened = false;
+    }
+
     IdleMonitor {
         enabled: root.active && root.suspendAfter > 0
-        timeout: Math.max(1, root.suspendAfter)
+        timeout: Math.max(1, root.suspendAfter - root.suspendLead)
         respectInhibitors: true
-        onIsIdleChanged: if (isIdle) Lock.suspend()
+        onIsIdleChanged: {
+            if (!isIdle) {
+                root.cancelSuspend();
+                return;
+            }
+            if (root.locksBeforeSuspend)
+                Lock.lockQuiet("before idle suspend");
+            darkTimer.restart();
+            suspendTimer.restart();
+        }
+    }
+
+    Timer {
+        id: darkTimer
+        interval: root.darkDelay * 1000
+        onTriggered: {
+            root.darkened = true;
+            root.screens(false);
+        }
+    }
+
+    Timer {
+        id: suspendTimer
+        interval: root.suspendLead * 1000
+        onTriggered: Lock.suspend()
+    }
+
+    // Sleep, from idle or not: a pending sequence must not suspend again
+    // right after the wake-up. Then the screens come back on even without
+    // input (power button, lid), and their delays start over.
+    property bool rearming: false
+
+    Connections {
+        target: Logind
+
+        function onPrepareForSleep(sleeping: bool): void {
+            darkTimer.stop();
+            suspendTimer.stop();
+            if (sleeping)
+                return;
+            root.darkened = false;
+            root.rearming = true;
+            root.screens(true);
+            rearm.restart();
+        }
+    }
+
+    Timer {
+        id: rearm
+        interval: 500
+        onTriggered: root.rearming = false
     }
 }

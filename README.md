@@ -246,6 +246,7 @@ Configure it in Settings › Lock, or in the `lock` and `idle` sections of `sett
 - **Idle**, in seconds (0 means never):
   - `lock` 900, `screenOff` 930, `lockedScreenOff` 30, `suspend` 1800;
   - screens turn off `lockedScreenOff` after the lock; `screenOff` is only used when `lock` is 0;
+  - before an idle suspend, the session locks (15 s before) and the screens turn off (10 s before), whatever the other delays; it does not lock if `lock` is 0 and `lock.beforeSleep` is off;
   - `inhibitWhenAudio` keeps the session awake while an MPRIS player is playing;
   - `inhibitWhenCharging` does the same on AC power;
   - idle inhibitors from apps and Hyprland are respected;

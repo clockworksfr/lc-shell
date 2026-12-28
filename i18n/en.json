@@ -888,6 +888,7 @@
   "settings.idleLockedScreenOff": "Once locked, screens off after",
   "settings.idleLockedScreenOffHint": "Without activity on the lock screen.",
   "settings.idleSuspend": "Suspend after",
+  "settings.idleSuspendHint": "The session locks and the screens turn off just before, whatever the delays above.",
   "settings.idleAudio": "Not while audio plays",
   "settings.idleAudioHint": "Nothing happens while a player plays (music, video).",
   "settings.idleCharging": "Not on AC power",
