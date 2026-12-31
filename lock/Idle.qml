@@ -128,60 +128,64 @@ Singleton {
     }
 
     // --- Suspend, in order: lock, screens off, suspend ---
-    // One sequence started `suspendLead` before the delay, not monitors of
-    // their own: equal delays, or a suspend shorter than the lock, would
-    // otherwise suspend with the screens on. Activity, an inhibitor or
-    // caffeine (the monitor is no longer idle) stops it at any step.
+    // Three monitors tied to the suspend delay, not to the lock and screen
+    // delays: with equal delays, or a suspend shorter than the lock, the
+    // machine would otherwise suspend with the screens on. Activity, an
+    // inhibitor or caffeine (the monitors are no longer idle) stops it at
+    // any step.
+    // No QML Timer here: with the screens off they stall, and only fire
+    // when the user comes back (awake all night, suspended on return).
     readonly property int suspendLead: 15
     // After the lock, so that its frame is shown before the screens go off.
     readonly property int darkDelay: 5
     // Never locked if the user wants no lock at all, idle or before sleep.
     readonly property bool locksBeforeSuspend: lockAfter > 0 || Lock.beforeSleep
+    readonly property bool suspends: active && suspendAfter > 0
     property bool darkened: false
 
-    function cancelSuspend(): void {
-        darkTimer.stop();
-        suspendTimer.stop();
-        // Screens already off for their own delay stay off (their monitor
-        // turns them on again).
-        if (darkened && !lockedDark.isIdle && !unlockedDark.isIdle)
-            screens(true);
-        darkened = false;
-    }
-
     IdleMonitor {
-        enabled: root.active && root.suspendAfter > 0
+        enabled: root.suspends
         timeout: Math.max(1, root.suspendAfter - root.suspendLead)
         respectInhibitors: true
         onIsIdleChanged: {
-            if (!isIdle) {
-                root.cancelSuspend();
+            if (isIdle) {
+                if (root.locksBeforeSuspend)
+                    Lock.lockQuiet("before idle suspend");
                 return;
             }
-            if (root.locksBeforeSuspend)
-                Lock.lockQuiet("before idle suspend");
-            darkTimer.restart();
-            suspendTimer.restart();
+            // Screens already off for their own delay stay off (their
+            // monitor turns them on again).
+            if (root.darkened && !lockedDark.isIdle && !unlockedDark.isIdle)
+                root.screens(true);
+            root.darkened = false;
         }
     }
 
-    Timer {
-        id: darkTimer
-        interval: root.darkDelay * 1000
-        onTriggered: {
+    IdleMonitor {
+        enabled: root.suspends
+        timeout: Math.max(1, root.suspendAfter - root.suspendLead + root.darkDelay)
+        respectInhibitors: true
+        onIsIdleChanged: {
+            if (!isIdle)
+                return;
             root.darkened = true;
             root.screens(false);
         }
     }
 
-    Timer {
-        id: suspendTimer
-        interval: root.suspendLead * 1000
-        onTriggered: Lock.suspend()
+    IdleMonitor {
+        enabled: root.suspends
+        timeout: Math.max(1, root.suspendAfter)
+        respectInhibitors: true
+        onIsIdleChanged: {
+            if (!isIdle)
+                return;
+            console.info("idle: suspend");
+            Lock.suspend();
+        }
     }
 
-    // Sleep, from idle or not: a pending sequence must not suspend again
-    // right after the wake-up. Then the screens come back on even without
+    // After a sleep, from idle or not: the screens come back on even without
     // input (power button, lid), and their delays start over.
     property bool rearming: false
 
@@ -189,8 +193,6 @@ Singleton {
         target: Logind
 
         function onPrepareForSleep(sleeping: bool): void {
-            darkTimer.stop();
-            suspendTimer.stop();
             if (sleeping)
                 return;
             root.darkened = false;
